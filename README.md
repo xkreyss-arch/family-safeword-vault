@@ -10,7 +10,7 @@ Phase 2 core contract is **live on Stellar testnet** and smoke-tested end to end
 - Explorer: https://stellar.expert/explorer/testnet/contract/CD3N653PHBSCWWR7Y74IN6XYSUOJEL4QQHCVXRDB3OR4FEUXWAPWHRQV
 - WASM hash: `22223bb515c4face3fc32542c34cb4314a58c5d0623597ac6e6561e93c89f682`
 - Token allowlist (immutable, set in constructor, readable via `get_token_allowlist`): XLM native SAC `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`, USDC SAC `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`. Smoke used XLM; USDC is allowlisted but not yet smoked end to end (trustlines required, see `INTERFACE.md` §3/§8).
-- Unit tests: 17/17 green (`cargo test` in `contracts/escrow`), covering the QC negative cases (unfunded-refund drain, double release, wrong actor, accept gate, allowlist, 14-day dispute fallback, TTL constants, bounds, accounting on every terminal path).
+- Unit tests: 35/35 green (`cargo test` in `contracts/escrow` = 17 builder tests + 18 QC adversarial probes in `contracts/escrow/tests/`), covering the QC negative cases (unfunded-refund drain, double release, wrong actor, accept gate, allowlist, 14-day dispute fallback, TTL constants, bounds, accounting on every terminal path). QC verdict and frontend conditions: `docs/qc-fase2.md`; independent QA closure (fresh clone + live contract check): `docs/qa-fase2.md`.
 - Smoke evidence (tx hashes, balances, accounting): `docs/fase2-core.md`. The 14-day dispute fallback cannot be demoed live; it is proven by unit test and stated as a contract rule, not a demo.
 
 Earlier toolchain proof (counter skeleton, superseded): `CAFHIDINVCE7MGIVHR2DE33XWMQYD6GEB7J544DHXCI7ZGXUA6YTQPVB`.
@@ -27,6 +27,8 @@ Earlier toolchain proof (counter skeleton, superseded): `CAFHIDINVCE7MGIVHR2DE33
 Honest positioning: escrow milestone products already exist on Stellar (e.g. Trustless Work). TitipTuntas does not claim to be first. The difference is a peer-to-peer link flow with on-chain term acceptance, contract-enforced auto-release and dispute fallback, no platform fee, and a focus on Indonesian freelancers outside platforms.
 
 ## Run it
+
+Prerequisites: Rust toolchain (cargo) and Stellar CLI on PATH.
 
 ```bash
 # Unit tests

@@ -27,6 +27,8 @@ PM bertanggung jawab ke Naufal. Perintah: 15 Des 2026 13:53 WIB "stellar aja". T
 - Deploy testnet: contract `CD3N653PHBSCWWR7Y74IN6XYSUOJEL4QQHCVXRDB3OR4FEUXWAPWHRQV`, WASM hash `22223bb515c4face3fc32542c34cb4314a58c5d0623597ac6e6561e93c89f682`, `get_token_allowlist()` persis konstanta INTERFACE §2 (derivasi SAC diverifikasi cocok sebelum deploy).
 - Smoke 3 akun lolos (`scripts/smoke-testnet.sh`): escrow 0 approve 1 XLM + claim_timeout 2 XLM (review demo 60 dtk), escrow 1 dispute→resolve 70/30 (2,1/0,9 XLM); kedua escrow Completed, saldo kontrak 0. Semua tx hash di docs/fase2-core.md. Fallback 14 hari hanya unit test (jujur); USDC allowlisted belum smoke; arbiter multisig belum dibuktikan, jangan diklaim.
 - Frontend belum dibangun. Berikutnya sesuai rundown: QC putaran 2 (spare 18 Des), frontend 19-20 Des.
+- QC fase 2 (15 Des malam): GO frontend, 18 probe adversarial hijau (total 35 test), tanpa Critical/High; syarat wajib frontend 10 poin di docs/qc-fase2.md §5 (termasuk TTL keeper M-QC1). Judgement fase 2 di docs/judgement-fase2.md.
+- QA penutup fase 2 (15 Des malam, persetujuan Naufal 19:53 WIB): **QA PASS** — fresh clone publik 17/17 test, build clone WASM hash sama persis ter-deploy, allowlist live persis INTERFACE, escrow 0+1 Completed, explorer 200, secret scan bersih, workspace 35/35. Bukti docs/qa-fase2.md. **Fase 2 DITUTUP, lanjut frontend.**
 
 ## Log
 - 15 Des 13:54 WIB Fase 1 dimulai, 7 divisi selesai, revisi interface diluncurkan.
