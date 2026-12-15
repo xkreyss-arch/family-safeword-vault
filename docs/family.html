@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family SafeWord Vault — Brankas Keluarga 2-of-3 (Stellar TESTNET)</title>
+<meta name="description" content="Brankas darurat keluarga di Soroban Stellar testnet: pencairan butuh 2 dari 3 guardian, menunggu delay wajib, bisa di-veto guardian mana pun, dibatasi cap darurat. Safeword hanya lapisan tambahan, bukan bukti identitas.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="testnet-banner">⚠️ STELLAR <strong>TESTNET</strong> — dana uji coba, bukan uang nyata. Bukan mainnet.</div>
+<header>
+  <h1>Family SafeWord Vault</h1>
+  <p class="tagline">Brankas darurat keluarga yang tidak bisa dikuras oleh satu orang — dan tidak bisa
+  dikuras oleh suara kloningan (deepfake) yang menelepon sambil menangis minta transfer sekarang juga.
+  Uang hanya bergerak bila <strong>2 dari 3 guardian</strong> menyetujui, <strong>delay wajib</strong> lewat,
+  <strong>tidak ada guardian yang memveto</strong>, dan jumlahnya di bawah <strong>cap darurat</strong>.</p>
+  <div class="disclosure"><strong>Safeword is a shared secret, not proof of identity. The vault protects
+  you even if the safeword leaks: no single person can move the money, every release waits, and any
+  guardian can veto.</strong></div>
+  <p class="hint">Urutan pertahanan (persis urutan ini, safeword paling akhir):
+  <strong>1)</strong> 2-of-3 guardian — tidak ada yang bisa bergerak sepihak ·
+  <strong>2)</strong> delay wajib — memberi waktu sadar, approve cepat tidak memotong delay ·
+  <strong>3)</strong> veto 1 guardian membatalkan request ·
+  <strong>4)</strong> cap darurat membatasi jumlah per request ·
+  <strong>5)</strong> safeword — lapisan tambahan terakhir, bukan bukti identitas.</p>
+  <div id="allowlist-status" class="status-line">Memeriksa kontrak &amp; allowlist token di testnet…</div>
+  <div class="wallet-bar">
+    <button id="btn-connect" type="button">Hubungkan Freighter (testnet)</button>
+    <span id="wallet-info">Wallet belum terhubung — demo baca vault 0 di bawah tetap bisa dipakai tanpa wallet.</span>
+  </div>
+  <p class="hint">Belum punya akun testnet? Buat akun di Freighter, ganti jaringan ke <em>Testnet</em>,
+  lalu danai gratis via <a href="https://friendbot.stellar.org" target="_blank" rel="noopener">Friendbot</a>.
+  Tiga guardian = tiga orang berbeda, tiga perangkat berbeda — jangan pernah membuatkan wallet untuk
+  guardian lain (2-of-3 semu runtuh jadi satu kunci). Jangan kirim token manual ke alamat kontrak —
+  dana hanya masuk lewat tombol <em>Fund</em> di halaman ini.</p>
+</header>
+
+<main>
+<section id="demo" class="card highlight">
+  <h2>🎬 Demo juri — dua jalur, tanpa wallet</h2>
+  <p>Vault <strong>0</strong> di bawah adalah vault smoke testnet asli (cap 2 XLM, delay
+  <span class="badge warn">60 detik DEMO</span>, saldo tercatat 4 XLM), dibaca langsung dari RPC testnet
+  sekarang — bukan data contoh. Dua request-nya menunjukkan dua jalur:</p>
+  <ul>
+    <li><strong>Jalur A — serangan deepfake diblokir:</strong> request <strong>#1</strong> memakai safeword
+    yang <em>benar</em> (anggap saja sudah bocor ke penipu). Uang tetap tidak cair: request menunggu delay,
+    dan guardian ketiga mem-<strong>veto</strong> — status <span class="badge bad">Vetoed</span> permanen.
+    Safeword benar hanya membuka <em>request</em>, tidak pernah mencairkan.</li>
+    <li><strong>Jalur B — pencairan sah:</strong> request <strong>#0</strong> diminta guardian 1, disetujui
+    guardian 2 (2-of-3), menunggu delay demo lewat tanpa veto, lalu di-execute — 1 XLM cair ke recipient
+    tercatat, status <span class="badge ok">Executed</span>.</li>
+  </ul>
+  <div class="row">
+    <button type="button" id="btn-demo">Lihat vault 0 (request #0 cair sah + request #1 diveto)</button>
+  </div>
+  <p class="hint">Delay 60 detik pada vault demo hanya untuk demonstrasi. Vault keluarga sungguhan wajib
+  memakai delay jam/hari — pilihan aman itu yang ditegakkan formulir setup di bawah.</p>
+</section>
+
+<section class="card">
+  <h2>Buka vault</h2>
+  <div class="row">
+    <label>ID vault <input id="open-id" type="number" min="0" step="1" placeholder="mis. 0"></label>
+    <button id="btn-open" type="button">Buka</button>
+  </div>
+  <p class="hint">Link vault berbentuk <code>?vault=ID</code>. State, request, countdown delay, dan timeline
+  dibaca ulang dari rantai setiap kali dibuka; tombol approve/veto/execute hanya aktif sesudah field request
+  di layar dicocokkan ulang dengan state on-chain.</p>
+</section>
+
+<section id="detail-section" class="card" hidden>
+  <h2 id="detail-title">Detail vault</h2>
+  <div id="detail-body">Memuat dari RPC testnet…</div>
+</section>
+
+<section class="card">
+  <h2>Setup vault keluarga baru (owner)</h2>
+  <p class="hint">Owner adalah wallet yang terhubung. Tiga guardian harus tiga alamat berbeda (checksum
+  StrKey divalidasi; duplikat ditolak di UI dan di kontrak). Safeword di-hash SHA-256 <em>di browser ini</em>
+  dan hanya hash-nya yang dikirim saat setup — safeword asli tidak pernah naik rantai saat setup.
+  <strong>Namun jujur:</strong> saat <em>request</em> pencairan, safeword yang diketik ikut terkirim dalam
+  transaksi dan terlihat publik selamanya; hash on-chain juga bisa ditebak offline. Karena itu safeword
+  harus frasa panjang yang tidak bisa ditebak dari medsos, dan pertahanan sebenarnya tetap
+  2-of-3 + delay + veto — anggap safeword suatu hari bocor.</p>
+  <form id="create-form">
+    <label>Guardian 1 (G…) <input id="f-g1" required spellcheck="false" placeholder="G..."></label>
+    <label>Guardian 2 (G…) <input id="f-g2" required spellcheck="false" placeholder="G..."></label>
+    <label>Guardian 3 (G…) <input id="f-g3" required spellcheck="false" placeholder="G..."></label>
+    <p class="warn">⚠️ Tiga guardian = tiga orang, tiga perangkat, tiga seed phrase yang masing-masing
+    dijaga sendiri. Bila satu orang memegang 2–3 kunci, seluruh model runtuh. Satu kunci hilang masih
+    tertoleransi 2-of-3; <strong>dua kunci hilang = dana terkunci permanen</strong> (tidak ada admin/recovery).</p>
+    <label>Token
+      <select id="f-token">
+        <option value="XLM" selected>XLM native testnet (default, jalur demo terbukti)</option>
+        <option value="USDC">USDC testnet — allowlisted, BELUM dibuktikan di vault ini; butuh trustline</option>
+      </select>
+    </label>
+    <label>Cap darurat per request (maks 7 desimal) <input id="f-cap" inputmode="decimal" placeholder="mis. 50" required></label>
+    <p class="hint">Cap membatasi jumlah maksimum <em>per request</em>. Kontrak v1 belum punya cap kumulatif
+    per periode — request kecil berulang di bawah cap tetap butuh 2-of-3 + delay + lolos veto setiap kali,
+    dan riwayatnya publik, tetapi batas itu dinyatakan apa adanya di bawah.</p>
+    <label>Delay wajib sebelum cair
+      <select id="f-delay">
+        <option value="86400" selected>24 jam (default keluarga)</option>
+        <option value="3600">1 jam (jalur darurat cap kecil)</option>
+        <option value="21600">6 jam</option>
+        <option value="259200">72 jam</option>
+        <option value="604800">7 hari</option>
+        <option value="60">60 detik — MODE DEMO saja, bukan untuk keluarga</option>
+      </select>
+    </label>
+    <label>Safeword keluarga (frasa panjang, min. 8 karakter) <input id="f-safeword" type="password" required minlength="8" autocomplete="off" placeholder="frasa yang hanya keluarga tahu"></label>
+    <label>Ulangi safeword <input id="f-safeword2" type="password" required minlength="8" autocomplete="off"></label>
+    <div id="disclosure-create"></div>
+    <button id="btn-create" type="submit">Buat vault (tanda tangan Freighter)</button>
+    <div id="create-result"></div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Batas jujur produk ini (baca sebelum mendanai)</h2>
+  <ul>
+    <li><strong>Bukan “anti-deepfake” mutlak:</strong> deepfake yang berhasil meyakinkan 2 guardian sekaligus
+    tetap bisa mencairkan dana — kontrak tidak bisa menilai kebenaran cerita. Delay + veto + cap memperkecil
+    risiko itu, tidak menghapusnya. Sebelum approve, hubungi peminta lewat nomor lama yang dikenal.</li>
+    <li><strong>Kolusi 2-of-3:</strong> dua guardian yang bersekongkol (atau satu orang menguasai 2 kunci)
+    bisa mencairkan sesudah delay bila guardian ketiga lalai memveto. Vault ini melindungi dari penipu luar
+    dan kepanikan sepihak, bukan dari mayoritas keluarga yang jahat.</li>
+    <li><strong>Tidak ada rotasi guardian / recovery di v1:</strong> satu guardian yang memveto terus-menerus
+    bisa menahan pencairan sah (request baru selalu bisa dibuat, veto hanya membatalkan request itu), dan
+    dua kunci hilang berarti dana terkunci permanen. Tidak ada admin yang bisa menyelamatkan.</li>
+    <li><strong>Cap per request saja:</strong> belum ada cap kumulatif per periode di kontrak v1.</li>
+    <li><strong>Safeword bukan identitas:</strong> safeword benar tidak mempercepat delay dan tidak mengurangi
+    ambang 2-of-3. Safeword yang diketik saat request terlihat publik di transaksi; hash-nya bisa ditebak
+    offline bila frasanya lemah.</li>
+    <li><strong>Privasi:</strong> saldo, jumlah, waktu, alamat guardian, dan veto publik on-chain selamanya.
+    Jangan tulis alasan darurat atau data pribadi di mana pun pada halaman ini — tidak ada kolomnya, dan
+    memang tidak boleh ada.</li>
+    <li><strong>TTL/keeper:</strong> data vault diperpanjang ±60 hari tiap mutasi. Vault yang diam lebih lama
+    butuh keeper berkala (<code>extend_vault_ttl</code>, permissionless; pembayar rent adalah pemanggil) —
+    tombolnya ada di detail vault. Dana tidak hilang bila terarsip, tetapi tidak bisa cair sampai di-restore.</li>
+    <li><strong>USDC:</strong> allowlisted di kontrak, tetapi belum dibuktikan end-to-end di vault keluarga
+    ini; butuh trustline USDC pihak terkait. Demo terbukti memakai XLM.</li>
+    <li>Testnet bisa di-reset SDF; ini bukan mainnet, belum ada pengguna nyata, dan angka delay demo
+    (60 detik) berlabel DEMO di mana pun ia muncul.</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <p>Kontrak testnet <code id="contract-id"></code> (ID kontrak untuk verifikasi — <strong>bukan</strong>
+  alamat tujuan transfer manual) ·
+  <a id="contract-explorer" target="_blank" rel="noopener">explorer</a> ·
+  <a href="index.html">TitipTuntas (escrow milestone)</a> ·
+  <a href="https://github.com/xkreyss-arch/titiptuntas" target="_blank" rel="noopener">source &amp; bukti smoke</a></p>
+  <p id="toast" role="status"></p>
+</footer>
+
+<script src="vendor/stellar-sdk.min.js"></script>
+<script src="vendor/freighter-api.min.js"></script>
+<script src="family.js"></script>
+</body>
+</html>
