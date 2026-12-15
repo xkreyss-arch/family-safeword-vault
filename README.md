@@ -4,7 +4,7 @@ Milestone escrow for Indonesian freelancers who work outside platforms, built on
 
 ## Status (honest)
 
-Phase 2 core contract is **live on Stellar testnet** and smoke-tested end to end with three accounts (client / freelancer / arbiter). The frontend is **not built yet** — today the contract is driven via the Stellar CLI (`scripts/smoke-testnet.sh`). Testnet only; no mainnet deployment, no real funds.
+Phase 2 core contract is **live on Stellar testnet** and smoke-tested end to end with three accounts (client / freelancer / arbiter). Phase 3 adds a zero-build static frontend (`docs/`, GitHub Pages): **https://xkreyss-arch.github.io/titiptuntas/** — judge demo without a wallet, Freighter wallet flow for create/accept/fund/submit/approve/timeout/dispute/resolve/fallback/refund/cancel. Testnet only; no mainnet deployment, no real funds. USDC is allowlisted but not yet smoked end to end (trustline preflight in UI, XLM default); no multisig claim.
 
 - Escrow contract (testnet): `CD3N653PHBSCWWR7Y74IN6XYSUOJEL4QQHCVXRDB3OR4FEUXWAPWHRQV`
 - Explorer: https://stellar.expert/explorer/testnet/contract/CD3N653PHBSCWWR7Y74IN6XYSUOJEL4QQHCVXRDB3OR4FEUXWAPWHRQV
@@ -25,6 +25,12 @@ Earlier toolchain proof (counter skeleton, superseded): `CAFHIDINVCE7MGIVHR2DE33
 6. No admin, no pause, no withdraw, no setters — the token allowlist is fixed at deploy. Every step emits a public event receipt; persistent state (`get_escrow` / `get_milestone`) reconstructs the receipt even after RPC event retention expires.
 
 Honest positioning: escrow milestone products already exist on Stellar (e.g. Trustless Work). TitipTuntas does not claim to be first. The difference is a peer-to-peer link flow with on-chain term acceptance, contract-enforced auto-release and dispute fallback, no platform fee, and a focus on Indonesian freelancers outside platforms.
+
+## Try it in 60 seconds (judges, no wallet)
+
+1. Open https://xkreyss-arch.github.io/titiptuntas/ — escrow **0** (approve 1 XLM + auto-release timeout 2 XLM) loads live from testnet RPC.
+2. Click escrow **1** (dispute → arbiter split 70/30). Read the public receipt: parties, terms/proof hashes, per-milestone accounting, event timeline with explorer tx links.
+3. Optional wallet flow: install Freighter, switch to **Testnet**, fund via Friendbot, connect, and create your own escrow link (60-second review window is labelled demo mode; default is 72 hours).
 
 ## Run it
 
