@@ -42,7 +42,7 @@ Kontrak/INTERFACE tidak diubah. Testnet saja, tanpa belanja.
 
 - **M-1. Timebounds tx 60 detik** untuk jalur tanda tangan: meninjau di
   Freighter >60 dtk = tx kedaluwarsa. Jalur `invoke` sekarang 300 detik
-  (`app.js:186,243`-an), baca tetap 60.
+  (`app.js:186,267`), baca tetap 60.
 - **M-2. Race muat & klik ganda:** membuka escrow lain saat TTL/event
   escrow lama masih jalan bisa menimpa tampilan (TTL/event escrow salah);
   tombol aksi bisa diklik dua kali selama tx berjalan; sesudah tx gagal
@@ -157,3 +157,6 @@ judul proyek kosong (spasi) ditolak; sha256 bundle vendor dicatat di
 5 (auth entries hasil simulasi termasuk sub-invoke SAC) terpenuhi di
 kode `assembleTransaction`; uji Freighter browser nyata masih sisa
 dan wajib sebelum klaim write-path terbukti.
+
+Probe ulang sesudah fix: commit `4eca8c7` ter-push, Pages menyajikan
+`app.js` baru byte-identik (sha256 `b6e1b421…`, HTTP 200).
