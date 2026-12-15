@@ -20,6 +20,15 @@ PM bertanggung jawab ke Naufal. Perintah: 15 Des 2026 13:53 WIB "stellar aja". T
 - JejakPanen tidak diganggu (mainnet check 16 Des 20.05 WIB terpisah).
 - Repo GitHub publik hanya sesudah QC GO revisi interface + QA PASS.
 
+## Hasil fase 2 core contract (15 Des malam)
+- Persetujuan Naufal 19:26 WIB "Boleh, lanjutkan fase 2 Stellar di workspace itu".
+- Kontrak escrow v1 persis INTERFACE beku di `contracts/escrow/`: constructor allowlist imutabel, create→accept(terms_hash)→fund, submit/approve/claim_timeout/dispute/resolve bps/fallback 50-50/refund_expired/cancel dua jalur/extend_escrow_ttl, baca lengkap, 10 event, TTL 518400/1036800, error 1-22, tanpa admin (17 fungsi terekspos = constructor + 16 publik).
+- Unit test `cargo test`: **17/17 hijau**, 0 warning; cakupan negatif QC C-1/H-1..H-4/M-1..M-3/L-3 (docs/fase2-core.md).
+- Deploy testnet: contract `CD3N653PHBSCWWR7Y74IN6XYSUOJEL4QQHCVXRDB3OR4FEUXWAPWHRQV`, WASM hash `22223bb515c4face3fc32542c34cb4314a58c5d0623597ac6e6561e93c89f682`, `get_token_allowlist()` persis konstanta INTERFACE §2 (derivasi SAC diverifikasi cocok sebelum deploy).
+- Smoke 3 akun lolos (`scripts/smoke-testnet.sh`): escrow 0 approve 1 XLM + claim_timeout 2 XLM (review demo 60 dtk), escrow 1 dispute→resolve 70/30 (2,1/0,9 XLM); kedua escrow Completed, saldo kontrak 0. Semua tx hash di docs/fase2-core.md. Fallback 14 hari hanya unit test (jujur); USDC allowlisted belum smoke; arbiter multisig belum dibuktikan, jangan diklaim.
+- Frontend belum dibangun. Berikutnya sesuai rundown: QC putaran 2 (spare 18 Des), frontend 19-20 Des.
+
 ## Log
 - 15 Des 13:54 WIB Fase 1 dimulai, 7 divisi selesai, revisi interface diluncurkan.
 - 15 Des 14:24 WIB QC diff GO build fase 2, interface beku disahkan PM. Repo publik https://github.com/xkreyss-arch/titiptuntas commit df011ec. Vonis PM fase 1: GO fase 2 dengan syarat Judgement/panel.
+- 15 Des ~19:43 WIB Fase 2 core selesai: kontrak + 17 test hijau + deploy + smoke testnet, bukti docs/fase2-core.md.

@@ -35,3 +35,6 @@ identities/
 # OS / editor noise
 .DS_Store
 .idea/
+
+# Soroban test snapshots (generated)
+**/test_snapshots/
