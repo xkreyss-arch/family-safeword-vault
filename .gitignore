@@ -32,6 +32,11 @@ identity.toml
 identities/
 **/identity/*.toml
 
+# Raw E2E media (screenshots/recordings stay local; only the edited
+# docs/demo-family.mp4 is published)
+media-e2e/
+media-e2e-family/
+
 # OS / editor noise
 .DS_Store
 .idea/
