@@ -288,7 +288,9 @@ async function loadVault(id) {
   if (!Number.isSafeInteger(Number(id)) || Number(id) < 0) throw new Error('ID vault tidak valid.');
   id = Number(id);
   const gen = ++loadGen;
-  countdownFired.clear();
+  /* jangan clear countdownFired di sini: loadVault yang dipicu countdown akan
+     menghapus tanda fired-nya sendiri -> reload loop tanpa henti pada request
+     Pending yang delay-nya sudah lewat (temuan E2E kill-gate 16 Des 2026). */
   $('detail-section').hidden = false;
   $('detail-title').textContent = `Vault #${id} — state publik (testnet)`;
   $('detail-body').textContent = 'Memuat state persisten dari RPC testnet…';
@@ -464,8 +466,9 @@ setInterval(() => {
     const i = Number(el.dataset.countdown), r = current.requests[i];
     if (!r || r.status !== 'Pending') return;
     el.textContent = countdownText(r, now);
-    if (now >= Number(r.execute_after) && !countdownFired.has(i)) {
-      countdownFired.add(i);
+    const firedKey = current.id + ':' + i + ':' + r.execute_after;
+    if (now >= Number(r.execute_after) && !countdownFired.has(firedKey)) {
+      countdownFired.add(firedKey);
       loadVault(current.id).catch(e => toast(translateError(e)));
     }
   });
