@@ -10,3 +10,6 @@ Vendored so the read-only demo works even if a CDN is down. No build step.
   Apache-2.0, exposes `window.freighterApi`. If this file or the Freighter
   extension is unavailable, wallet actions are disabled but the public
   read-only demo/receipt still works.
+- SHA-256 bundle terpasang (dicatat QC fase 3, 15 Des 2026):
+  `stellar-sdk.min.js` `11efcfe0b4c719db28acec927fe06f796172a65609ca0936d05882d1ec925034`,
+  `freighter-api.min.js` `d797429cf97f9a67f1999910830a89dc01d565aedebafb651a11b1ed003a7e9d`.

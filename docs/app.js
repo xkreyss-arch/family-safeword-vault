@@ -103,13 +103,32 @@ function bytesToHex(v) {
 }
 function validateParties(client, freelancer, arbiter, tokenAddr) {
   const all = { klien: client, freelancer, arbiter };
+  const strKey = (typeof globalThis !== 'undefined' && globalThis.StellarSdk && globalThis.StellarSdk.StrKey) || null;
   for (const [role, a] of Object.entries(all)) {
-    if (!/^G[A-Z2-7]{55}$/.test(a || '')) throw new Error(`Alamat ${role} tidak valid (harus akun G…).`);
+    if (!/^G[A-Z2-7]{55}$/.test(a || '') || (strKey && !strKey.isValidEd25519PublicKey(a)))
+      throw new Error(`Alamat ${role} tidak valid (harus akun G… dengan checksum benar).`);
     if (a === CONTRACT_ID || a === tokenAddr || a === XLM_SAC || a === USDC_SAC)
       throw new Error(`Alamat ${role} tidak boleh alamat kontrak/token.`);
   }
   if (client === freelancer || client === arbiter || freelancer === arbiter)
     throw new Error('Klien, freelancer, dan arbiter harus tiga alamat berbeda.');
+}
+/* QC H-1: hash cocok saja TIDAK cukup — klien jahat bisa membuat escrow on-chain
+   (pihak/token/nominal/deadline/review beda) sambil menyimpan hash syarat lain.
+   Accept hanya sah bila isi syarat sama persis dengan state on-chain. */
+function termsMatchChain(terms, esc, milestones) {
+  try {
+    if (!terms || !Array.isArray(terms.milestones)) return false;
+    validateParties(terms.client, terms.freelancer, terms.arbiter, terms.token);
+    const sym = esc.token === XLM_SAC ? 'XLM' : esc.token === USDC_SAC ? 'USDC' : null;
+    if (!sym || terms.token !== esc.token || terms.tokenSymbol !== sym) return false;
+    if (terms.client !== esc.client || terms.freelancer !== esc.freelancer || terms.arbiter !== esc.arbiter) return false;
+    if (terms.milestones.length !== milestones.length) return false;
+    return terms.milestones.every((m, i) =>
+      BigInt(m.amount) === BigInt(milestones[i].amount) &&
+      BigInt(m.deadline) === BigInt(milestones[i].deadline) &&
+      BigInt(m.review_window) === BigInt(milestones[i].review_window));
+  } catch (_) { return false; }
 }
 const DISCLOSURE_HTML = `<div class="disclosure"><strong>Sebelum accept/fund, pahami:</strong>
  klien bisa cancel sepihak selama belum ada milestone yang di-submit/dispute; arbiter aktif bisa memutus
@@ -142,7 +161,7 @@ function milestoneActions(esc, ms, idx, wallet, now) {
   return acts;
 }
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { CONTRACT_ID, XLM_SAC, USDC_SAC, ERRORS_ID, translateError, parseAmount7, fmtAmount, canonicalTerms, b64urlEncode, b64urlDecode, hexToBytes, validateParties, milestoneActions };
+  module.exports = { CONTRACT_ID, XLM_SAC, USDC_SAC, ERRORS_ID, translateError, parseAmount7, fmtAmount, canonicalTerms, b64urlEncode, b64urlDecode, hexToBytes, validateParties, milestoneActions, termsMatchChain };
 }
 
 /* ---------- browser app ---------- */
@@ -150,7 +169,7 @@ if (typeof document !== 'undefined') {
 const S = window.StellarSdk;
 const $ = id => document.getElementById(id);
 const toast = msg => { $('toast').textContent = msg || ''; };
-let wallet = null, allowlistOk = false, current = null; // current={id,esc,milestones,terms,termsOk}
+let wallet = null, allowlistOk = false, current = null, loadGen = 0, busy = false;
 
 function server() { return new S.rpc.Server(RPC_URL); }
 const addrSc = a => new S.Address(a).toScVal();
@@ -159,12 +178,12 @@ const u32Sc = v => S.nativeToScVal(Number(v), { type: 'u32' });
 const bytesSc = hex => S.xdr.ScVal.scvBytes(hexToBytes(hex));
 const READ_SOURCE = 'GAY7XDF66EBNJZRZ3QTGPMQ5NPJ6JN54NIF5S2L6Q75DNL6BBDYSFWVP'; // akun publik smoke, hanya sumber simulasi baca
 
-async function simulate(fn, args, source) {
+async function simulate(fn, args, source, timeoutSec) {
   const srv = server(), contract = new S.Contract(CONTRACT_ID);
   const acct = await srv.getAccount(source || wallet || READ_SOURCE)
     .catch(() => new S.Account(source || wallet || READ_SOURCE, '0'));
   const tx = new S.TransactionBuilder(acct, { fee: '100', networkPassphrase: S.Networks.TESTNET })
-    .addOperation(contract.call(fn, ...args)).setTimeout(60).build();
+    .addOperation(contract.call(fn, ...args)).setTimeout(timeoutSec || 60).build();
   const sim = await srv.simulateTransaction(tx);
   if (S.rpc.Api.isSimulationError(sim)) throw new Error(sim.error);
   return { sim, tx, retval: sim.result ? S.scValToNative(sim.result.retval) : null };
@@ -202,7 +221,10 @@ async function preflightUsdc(parties, needBalanceFor, minStroops) {
     const acct = await horizonAccount(a);
     const bal = acct && acct.balances.find(b => b.asset_code === 'USDC' && b.asset_issuer === USDC_ISSUER);
     if (!bal) throw new Error(`${role} (${a.slice(0, 8)}…) belum punya trustline USDC testnet. Buat trustline USDC (issuer ${USDC_ISSUER.slice(0, 8)}…) di wallet, lalu ulangi. Aksi diblokir sebelum tanda tangan.`);
-    if (a === needBalanceFor && parseAmount7(bal.balance) < BigInt(minStroops))
+    if (bal.is_authorized === false || !(parseFloat(bal.limit) > 0))
+      throw new Error(`Trustline USDC ${role} belum terotorisasi / limit 0. Perbaiki trustline USDC testnet di wallet, lalu ulangi. Aksi diblokir sebelum tanda tangan.`);
+    const balStroops = bal.balance === '0.0000000' ? 0n : parseAmount7(bal.balance);
+    if (a === needBalanceFor && balStroops < BigInt(minStroops))
       throw new Error(`Saldo USDC ${role} ${bal.balance} kurang dari kebutuhan ${fmtAmount(minStroops, 'USDC')}.`);
   }
 }
@@ -228,8 +250,8 @@ async function connectWallet() {
     wallet = (access && access.address) || (await window.freighterApi.getAddress()).address;
     const net = await window.freighterApi.getNetworkDetails().catch(() => window.freighterApi.getNetwork());
     const pass = net && (net.networkPassphrase || net.network);
-    if (pass && !/Test SDF Network/i.test(pass) && !/^TESTNET$/i.test(pass)) {
-      info.textContent = `⚠️ Jaringan wallet salah (${pass}). Ganti Freighter ke Testnet — aksi ditolak sampai jaringan benar. Alamat: ${wallet}`;
+    if (!pass || (!/Test SDF Network/i.test(pass) && !/^TESTNET$/i.test(pass))) {
+      info.textContent = `⚠️ Jaringan wallet tidak terverifikasi testnet (${pass || 'tidak diketahui'}). Ganti Freighter ke Testnet — aksi ditolak sampai jaringan benar. Alamat: ${wallet}`;
       wallet = null; return;
     }
     info.textContent = `Terhubung (testnet): ${wallet}`;
@@ -242,7 +264,7 @@ async function invoke(fn, args) {
   if (!wallet) throw new Error('Hubungkan Freighter (testnet) dulu.');
   if (!window.freighterApi) throw new Error('Modul Freighter tidak tersedia.');
   const srv = server();
-  const { sim, tx } = await simulate(fn, args, wallet);
+  const { sim, tx } = await simulate(fn, args, wallet, 300); // beri waktu meninjau di Freighter
   const prepared = S.rpc.assembleTransaction(tx, sim).build();
   const signed = await window.freighterApi.signTransaction(prepared.toXDR(), {
     networkPassphrase: S.Networks.TESTNET, address: wallet,
@@ -281,27 +303,36 @@ const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '
 const acctLink = a => `<a href="${EXPLORER}/account/${a}" target="_blank" rel="noopener"><code>${a}</code></a>`;
 
 async function loadEscrow(id, termsText) {
+  if (!Number.isSafeInteger(Number(id)) || Number(id) < 0) throw new Error('ID escrow tidak valid.');
+  id = Number(id);
+  const gen = ++loadGen;
   $('detail-section').hidden = false;
   $('detail-title').textContent = `Escrow #${id} — kuitansi publik (testnet)`;
   $('detail-body').textContent = 'Memuat state persisten dari RPC testnet…';
   const esc = normEsc(await readCall('get_escrow', [u64Sc(id)]));
+  if (!(Number(esc.milestone_count) >= 1 && Number(esc.milestone_count) <= 20))
+    throw new Error('Jumlah milestone on-chain di luar 1–20 — data tidak dipercaya.');
   const milestones = [];
   for (let i = 0; i < Number(esc.milestone_count); i++)
     milestones.push(normMs(await readCall('get_milestone', [u64Sc(id), u32Sc(i)])));
-  let terms = null, termsOk = false, termsHashComputed = null;
+  let terms = null, termsOk = false, termsHashOk = false, termsHashComputed = null;
   if (termsText) {
     try {
       terms = JSON.parse(termsText);
       termsHashComputed = await sha256Hex(canonicalTerms(terms));
-      termsOk = termsHashComputed === esc.terms_hash;
+      termsHashOk = termsHashComputed === esc.terms_hash;
+      termsOk = termsHashOk && termsMatchChain(terms, esc, milestones);
     } catch (e) { terms = null; }
   }
-  current = { id: Number(id), esc, milestones, terms, termsOk, termsHashComputed, ttl: null, events: null };
+  if (gen !== loadGen) return; // muatan lebih baru sudah menang
+  current = { id, esc, milestones, terms, termsOk, termsHashOk, termsHashComputed, ttl: null, ttlError: null, events: null, eventsNote: null };
   renderDetail();
-  loadTtlAndEvents().catch(() => {});
+  loadTtlAndEvents(gen).catch(e => {
+    if (gen === loadGen && current) { current.ttlError = translateError(e); current.events = current.events || []; renderDetail(); }
+  });
 }
 
-async function loadTtlAndEvents() {
+async function loadTtlAndEvents(gen) {
   const { id, esc } = current, srv = server();
   // TTL: instance + entri escrow + semua milestone (QC §5.6)
   const cAddr = S.Address.fromString(CONTRACT_ID).toScAddress();
@@ -315,22 +346,37 @@ async function loadTtlAndEvents() {
   current.milestones.forEach((_, i) => keys.push(key([S.xdr.ScVal.scvSymbol('Milestone'), u64Sc(id), u32Sc(i)])));
   const entries = await srv.getLedgerEntries(...keys);
   const live = entries.entries.map(e => e.liveUntilLedgerSeq).filter(Boolean);
-  current.ttl = { latest: entries.latestLedger, minLiveUntil: Math.min(...live),
-    remaining: Math.min(...live) - entries.latestLedger };
-  // Events pelengkap: pindai mundur per 10.000 ledger (range besar mengembalikan kosong di RPC ini)
+  if (gen !== loadGen) return;
+  current.ttl = live.length === keys.length
+    ? { latest: entries.latestLedger, minLiveUntil: Math.min(...live),
+        remaining: Math.min(...live) - entries.latestLedger }
+    : { missing: keys.length - live.length }; // entri hilang/terarsip: jangan klaim sehat
+  // Events pelengkap: pindai SELURUH retensi per 10.000 ledger + paginasi cursor
+  // (berhenti di chunk pertama yang ketemu = timeline lama hilang diam-diam).
   const health = await srv.getHealth();
-  const found = [];
-  for (let end = health.latestLedger; end > health.oldestLedger && found.length === 0; end -= 10000) {
+  const found = []; let pages = 0, note = null;
+  outer:
+  for (let end = health.latestLedger; end > health.oldestLedger; end -= 10000) {
     const start = Math.max(health.oldestLedger, end - 9999);
-    const r = await srv.getEvents({ startLedger: start, endLedger: end + 1,
-      filters: [{ type: 'contract', contractIds: [CONTRACT_ID] }], limit: 100 }).catch(() => ({ events: [] }));
-    for (const ev of r.events) {
-      const topics = ev.topic.map(t => { try { return S.scValToNative(t); } catch (_) { return '?'; } });
-      if (Number(topics[2]) === id) found.push({ name: topics[1], ms: topics[3], tx: ev.txHash, ledger: ev.ledger });
+    let cursor = null;
+    while (true) {
+      if (++pages > 60) { note = 'pindaian event dibatasi 60 halaman RPC — timeline mungkin tidak lengkap'; break outer; }
+      const req = { filters: [{ type: 'contract', contractIds: [CONTRACT_ID] }], limit: 100 };
+      if (cursor) req.cursor = cursor; else { req.startLedger = start; req.endLedger = end + 1; }
+      let r;
+      try { r = await srv.getEvents(req); }
+      catch (e) { note = 'sebagian range event di luar retensi RPC — timeline mungkin tidak lengkap'; break outer; }
+      for (const ev of r.events) {
+        const topics = ev.topic.map(t => { try { return S.scValToNative(t); } catch (_) { return '?'; } });
+        if (Number(topics[2]) === id) found.push({ name: topics[1], ms: topics[3], tx: ev.txHash, ledger: ev.ledger });
+      }
+      if (r.events.length < 100 || !r.cursor) break;
+      cursor = r.cursor;
     }
-    if (end - 10000 <= health.oldestLedger) break;
   }
+  if (gen !== loadGen) return;
   current.events = found.sort((a, b) => a.ledger - b.ledger);
+  current.eventsNote = note;
   renderDetail();
 }
 
@@ -343,7 +389,7 @@ function roleOf(esc) {
 }
 function renderDetail() {
   if (!current) return;
-  const { id, esc, milestones, terms, termsOk, ttl, events } = current;
+  const { id, esc, milestones, terms, termsOk, termsHashOk, ttl, ttlError, events, eventsNote } = current;
   const sym = tokenSymbol(esc.token), now = Math.floor(Date.now() / 1000);
   const released = milestones.reduce((a, m) => a + m.released_to_freelancer, 0n);
   const refunded = milestones.reduce((a, m) => a + m.refunded_to_client, 0n);
@@ -351,18 +397,20 @@ function renderDetail() {
   if (esc.status === 'Created') h += `<p class="warn">⏳ Menunggu freelancer menerima syarat — dana belum bergerak dan klien belum bisa fund.</p>`;
   if (esc.token === USDC_SAC) h += `<p class="warn">Token USDC testnet: allowlisted, belum smoke end-to-end; trustline kedua pihak wajib (di-preflight sebelum accept/fund/pencairan).</p>`;
   h += `<dl class="kv">
-    <dt>Status escrow</dt><dd><span class="badge ${esc.status === 'Completed' ? 'ok' : esc.status === 'Cancelled' ? 'bad' : 'warn'}">${esc.status}</span> · peran wallet Anda: <strong>${roleOf(esc)}</strong></dd>
+    <dt>Status escrow</dt><dd><span class="badge ${esc.status === 'Completed' ? 'ok' : esc.status === 'Cancelled' ? 'bad' : 'warn'}">${escHtml(esc.status)}</span> · peran wallet Anda: <strong>${roleOf(esc)}</strong></dd>
     <dt>Klien</dt><dd>${acctLink(esc.client)}</dd>
     <dt>Freelancer</dt><dd>${acctLink(esc.freelancer)}</dd>
     <dt>Arbiter (apa adanya)</dt><dd>${acctLink(esc.arbiter)}<br><span class="warn">⚠️ Bila arbiter ini bukan akun yang dikenal kedua pihak, jangan accept/fund.</span></dd>
-    <dt>Token</dt><dd>${sym} · SAC <code>${esc.token}</code></dd>
+    <dt>Token</dt><dd>${sym} · SAC <code>${escHtml(esc.token)}</code></dd>
     <dt>Total</dt><dd>${fmtAmount(esc.total, sym)} · tercair ke freelancer ${fmtAmount(released, sym)} · kembali ke klien ${fmtAmount(refunded, sym)}</dd>
     <dt>Dibuat / diterima</dt><dd>${fmtTime(esc.created_at)} / ${fmtTime(esc.accepted_at)}</dd>
-    <dt>Terms hash on-chain</dt><dd><code>${esc.terms_hash}</code></dd>
+    <dt>Terms hash on-chain</dt><dd><code>${escHtml(esc.terms_hash)}</code></dd>
     <dt>Explorer kontrak</dt><dd><a href="${EXPLORER}/contract/${CONTRACT_ID}" target="_blank" rel="noopener">${CONTRACT_ID}</a> (ID verifikasi, bukan tujuan transfer manual)</dd>
   </dl>`;
   if (terms) {
-    h += `<h3>Syarat dari link ${termsOk ? '<span class="badge ok">✓ hash cocok on-chain</span>' : '<span class="badge bad">✗ hash TIDAK cocok — accept dinonaktifkan</span>'}</h3>
+    h += `<h3>Syarat dari link ${termsOk ? '<span class="badge ok">✓ hash cocok + isi syarat sama persis dengan state on-chain</span>'
+      : termsHashOk ? '<span class="badge bad">✗ hash cocok TAPI isi syarat BEDA dari state on-chain (pihak/token/nominal/deadline/review) — accept dinonaktifkan, jangan lanjut</span>'
+      : '<span class="badge bad">✗ hash TIDAK cocok — accept dinonaktifkan</span>'}</h3>
       <p><strong>${escHtml(terms.title)}</strong><br>${escHtml(terms.description)}</p>`;
   } else if (esc.status === 'Created') {
     h += `<p class="warn">Syarat lengkap tidak ada di link ini, jadi hash syarat tidak bisa diverifikasi — tombol accept dinonaktifkan. Minta link lengkap (<code>?escrow=${id}#terms=…</code>) dari klien.</p>`;
@@ -370,10 +418,11 @@ function renderDetail() {
   h += DISCLOSURE_HTML;
   // aksi tingkat escrow
   const acts = [];
+  const firstDeadlinePassed = milestones.length && now >= Number(milestones[0].deadline);
   if (esc.status === 'Created' && wallet === esc.freelancer)
-    acts.push(`<button data-act="accept_escrow" ${termsOk ? '' : 'disabled'}>Accept syarat on-chain</button>`);
+    acts.push(`<button data-act="accept_escrow" ${termsOk && !firstDeadlinePassed ? '' : 'disabled'}>Accept syarat on-chain</button>${firstDeadlinePassed ? '<div class="hint">Deadline milestone pertama sudah lewat — kontrak menolak accept.</div>' : ''}`);
   if (esc.status === 'Accepted' && wallet === esc.client)
-    acts.push(`<button data-act="fund_escrow">Fund ${fmtAmount(esc.total, sym)} ke escrow</button>`);
+    acts.push(`<button data-act="fund_escrow" ${firstDeadlinePassed ? 'disabled' : ''}>Fund ${fmtAmount(esc.total, sym)} ke escrow</button>${firstDeadlinePassed ? '<div class="hint">Deadline milestone pertama sudah lewat — kontrak menolak fund.</div>' : ''}`);
   const anySubmitted = milestones.some(m => m.status === 'Submitted' || m.status === 'Disputed');
   if ((esc.status === 'Created' || esc.status === 'Accepted' || (esc.status === 'Funded' && !anySubmitted)) && wallet === esc.client)
     acts.push(`<button class="secondary" data-act="cancel_escrow">Cancel escrow${esc.status === 'Funded' ? ' (Pending tersisa kembali)' : ' (pra-dana, tanpa transfer)'}</button>`);
@@ -381,13 +430,16 @@ function renderDetail() {
     h += `<p class="hint">Cancel sepihak tidak tersedia: ada milestone Submitted/Disputed — selesaikan per milestone/dispute.</p>`;
   if (acts.length) h += `<div class="actions">${acts.join('')}</div>`;
   // TTL keeper
-  if (ttl) {
+  if (ttlError) h += `<p class="warn">⚠️ Status TTL/event gagal dibaca (${escHtml(ttlError)}) — jangan anggap data escrow aman dari arsip; muat ulang.</p>`;
+  if (ttl && ttl.missing) h += `<p class="warn">⚠️ ${ttl.missing} entri data escrow tidak ditemukan di RPC (mungkin terarsip) — TTL tidak bisa diklaim sehat.</p>`;
+  else if (ttl) {
     const days = (ttl.remaining * 5 / 86400).toFixed(1);
-    const near = ttl.remaining < TTL_THRESHOLD_LEDGERS + 100000;
+    const canExtend = ttl.remaining < TTL_THRESHOLD_LEDGERS;
     h += `<p class="hint">TTL data escrow: sisa ~${ttl.remaining.toLocaleString('id-ID')} ledger (~${days} hari) sampai ledger ${ttl.minLiveUntil.toLocaleString('id-ID')}.
       Escrow berdeadline &gt;60 hari butuh kunjungan/keeper berkala; pembayar rent = pemanggil extend.
-      ${near ? '<strong class="warn">Mendekati ambang — perpanjang sekarang.</strong>' : ''}
-      <button class="secondary" data-act="extend_escrow_ttl" ${wallet ? '' : 'disabled'}>Perpanjang TTL (permissionless${wallet ? '' : ', butuh wallet untuk fee/rent'})</button></p>`;
+      ${canExtend ? '<strong class="warn">Di bawah ambang 518.400 ledger — perpanjang sekarang.</strong>'
+        : 'Kontrak hanya memperpanjang bila sisa &lt;518.400 ledger (~30 hari), jadi tombol aktif saat itu.'}
+      <button class="secondary" data-act="extend_escrow_ttl" ${wallet && canExtend ? '' : 'disabled'}>Perpanjang TTL (permissionless${wallet ? '' : ', butuh wallet untuk fee/rent'})</button></p>`;
   }
   // milestone + kuitansi akuntansi
   h += `<h3>Milestone &amp; akuntansi (state persisten)</h3><table><tr><th>#</th><th>Nominal</th><th>Deadline</th><th>Review</th><th>Status</th><th>Cair / kembali</th><th>Bukti &amp; waktu</th><th>Aksi</th></tr>`;
@@ -404,7 +456,7 @@ function renderDetail() {
       <td>${Number(m.review_window) === 60 ? '<span class="badge warn">60 dtk DEMO</span>' : (Number(m.review_window) / 3600) + ' jam'}</td>
       <td><span class="badge ${['Released', 'Resolved'].includes(m.status) ? 'ok' : ['Refunded', 'Cancelled'].includes(m.status) ? 'bad' : 'warn'}">${m.status}</span></td>
       <td>${fmtAmount(m.released_to_freelancer, sym)} / ${fmtAmount(m.refunded_to_client, sym)}</td>
-      <td>${m.proof_hash ? 'proof <code>' + m.proof_hash.slice(0, 16) + '…</code>' : '—'}<br>submit ${fmtTime(m.submitted_at)}${m.disputed_at ? '<br>dispute ' + fmtTime(m.disputed_at) : ''}${timing}</td>
+      <td>${m.proof_hash ? 'proof <code>' + escHtml(m.proof_hash.slice(0, 16)) + '…</code>' : '—'}<br>submit ${fmtTime(m.submitted_at)}${m.disputed_at ? '<br>dispute ' + fmtTime(m.disputed_at) : ''}${timing}</td>
       <td>${btns || '<span class="hint">—</span>'}</td></tr>`;
   });
   h += `</table>`;
@@ -412,14 +464,24 @@ function renderDetail() {
   h += `<h3>Timeline / event (pelengkap; kuitansi utama = state di atas)</h3>`;
   if (events === null) h += `<p class="hint">Memuat event RPC…</p>`;
   else if (!events.length) h += `<p class="hint">Event tidak ditemukan dalam retensi RPC (~7 hari) — kuitansi tetap utuh dari state persisten di atas.</p>`;
-  else h += `<ul class="timeline">${events.map(e => `<li><strong>${escHtml(e.name)}</strong>${e.ms !== undefined && e.ms !== null ? ' milestone ' + e.ms : ''} · ledger ${e.ledger} · <a href="${EXPLORER}/tx/${e.tx}" target="_blank" rel="noopener">tx ${e.tx.slice(0, 12)}…</a></li>`).join('')}</ul>`;
+  else h += `<ul class="timeline">${events.map(e => `<li><strong>${escHtml(e.name)}</strong>${e.ms !== undefined && e.ms !== null ? ' milestone ' + escHtml(e.ms) : ''} · ledger ${escHtml(e.ledger)} · <a href="${EXPLORER}/tx/${escHtml(e.tx)}" target="_blank" rel="noopener">tx ${escHtml(String(e.tx).slice(0, 12))}…</a></li>`).join('')}</ul>`;
+  if (eventsNote) h += `<p class="hint">⚠️ ${escHtml(eventsNote)}; kuitansi utama tetap state persisten di atas.</p>`;
   h += `<div class="actions"><button class="secondary" data-act="reload">↻ Baca ulang dari rantai</button></div>`;
   $('detail-body').innerHTML = h;
   $('detail-body').querySelectorAll('[data-act]').forEach(b =>
-    b.addEventListener('click', () => doAction(b.dataset.act, b.dataset.ms).catch(e => toast(translateError(e)))));
+    b.addEventListener('click', () => doAction(b.dataset.act, b.dataset.ms).catch(async e => {
+      toast(translateError(e));
+      if (current && b.dataset.act !== 'reload')
+        loadEscrow(current.id, current.terms ? canonicalTerms(current.terms) : null).catch(() => {});
+    })));
 }
 
 async function doAction(fn, msIdx) {
+  if (busy) throw new Error('Transaksi sebelumnya masih berjalan — tunggu konfirmasi.');
+  busy = true;
+  try { return await doActionInner(fn, msIdx); } finally { busy = false; }
+}
+async function doActionInner(fn, msIdx) {
   const { id, esc, milestones } = current;
   if (fn === 'reload') { await loadEscrow(id, current.terms ? canonicalTerms(current.terms) : null); toast('State dibaca ulang dari rantai.'); return; }
   toast('Menyiapkan transaksi…');
@@ -435,11 +497,13 @@ async function doAction(fn, msIdx) {
     if (!confirm(`Fund ${fmtAmount(esc.total, tokenSymbol(esc.token))} dari wallet Anda ke escrow #${id}? Dana terkunci di kontrak sampai milestone cair/refund/resolve.`)) return;
     args = [u64Sc(id), addrSc(wallet)];
   } else if (fn === 'cancel_escrow') {
+    if (esc.status === 'Funded') await preflightToken(esc, { includeClientRefund: true });
     if (!confirm('Cancel escrow ini? ' + (esc.status === 'Funded'
       ? 'Milestone Pending tersisa kembali ke klien; yang sudah terminal tidak disentuh.'
       : 'Pra-dana: tidak ada transfer.'))) return;
     args = [u64Sc(id), addrSc(wallet)];
   } else if (fn === 'extend_escrow_ttl') {
+    if (!confirm('Perpanjang TTL data escrow? Fee + rent dibayar wallet Anda (permissionless, tidak mengubah dana/status).')) return;
     args = [u64Sc(id)];
   } else if (fn === 'claim_dispute_fallback') {
     await preflightToken(esc, { includeClientRefund: true });
@@ -453,7 +517,9 @@ async function doAction(fn, msIdx) {
   } else if (fn === 'resolve_dispute') {
     const pct = prompt('Persentase untuk freelancer (0–100, boleh desimal 2 angka):', '70');
     if (pct === null) return;
-    const bps = Math.round(parseFloat(String(pct).replace(',', '.')) * 100);
+    const pm = String(pct).trim().match(/^(\d{1,3})(?:[.,](\d{1,2}))?$/);
+    if (!pm) throw new Error('Persentase harus angka 0–100 (maks 2 desimal), tanpa teks lain.');
+    const bps = Number(pm[1]) * 100 + Number((pm[2] || '0').padEnd(2, '0'));
     if (!(bps >= 0 && bps <= 10000)) throw new Error('Persentase harus 0–100.');
     await preflightToken(esc, { includeClientRefund: true });
     const m = milestones[msIdx];
@@ -504,6 +570,11 @@ function addMilestoneRow() {
 }
 async function createEscrow(ev) {
   ev.preventDefault(); toast('');
+  if (busy) throw new Error('Transaksi sebelumnya masih berjalan — tunggu konfirmasi.');
+  busy = true;
+  try { return await createEscrowInner(); } finally { busy = false; }
+}
+async function createEscrowInner() {
   if (!wallet) throw new Error('Hubungkan Freighter (testnet) sebagai klien dulu.');
   await requireAllowlist();
   const freelancer = $('f-freelancer').value.trim(), arbiter = $('f-arbiter').value.trim();
@@ -520,6 +591,7 @@ async function createEscrow(ev) {
   for (let i = 1; i < milestones.length; i++)
     if (milestones[i].deadline < milestones[i - 1].deadline)
       throw new Error('Deadline milestone tidak boleh menurun antar-milestone.');
+  if (!$('f-title').value.trim()) throw new Error('Judul proyek wajib diisi.');
   const terms = { title: $('f-title').value.trim(), description: $('f-desc').value.trim(),
     client: wallet, freelancer, arbiter, token, tokenSymbol: symbol, milestones };
   if (symbol === 'USDC') await preflightUsdc([['Klien', wallet], ['Freelancer', freelancer]], wallet,
@@ -538,10 +610,12 @@ async function createEscrow(ev) {
   const link = `${location.origin}${location.pathname}?escrow=${id}#terms=${b64urlEncode(termsText)}`;
   $('create-result').innerHTML = `<p>✓ Escrow #${id} dibuat. Tx <a href="${EXPLORER}/tx/${hash}" target="_blank" rel="noopener">${hash.slice(0, 12)}…</a></p>
     <p>Kirim link ini ke freelancer (WhatsApp/Telegram). Ia meninjau syarat, verifikasi hash, lalu accept; sesudah itu Anda bisa fund.</p>
-    <input readonly value="${escHtml(link)}" onclick="this.select()">
+    <input readonly id="created-link" value="${escHtml(link)}">
     <div class="actions"><button type="button" id="btn-copy-link">Salin link</button>
     <button type="button" class="secondary" id="btn-open-created">Buka escrow #${id}</button></div>`;
-  $('btn-copy-link').onclick = () => navigator.clipboard.writeText(link).then(() => toast('Link tersalin.'));
+  $('created-link').onclick = e => e.target.select();
+  $('btn-copy-link').onclick = () => navigator.clipboard.writeText(link)
+    .then(() => toast('Link tersalin.')).catch(() => toast('Gagal menyalin otomatis — salin manual dari kolom link.'));
   $('btn-open-created').onclick = () => loadEscrow(id, termsText).catch(e => toast(translateError(e)));
 }
 
