@@ -12,7 +12,7 @@
 <header>
   <h1>Family SafeWord Vault</h1>
   <p class="tagline">Brankas darurat keluarga yang tidak bisa dikuras oleh satu orang — dan tidak bisa
-  dikuras oleh suara kloningan (deepfake) yang menelepon sambil menangis minta transfer sekarang juga.
+  dikuras oleh suara kloningan (deepfake) sendirian yang menelepon sambil menangis minta transfer sekarang juga.
   Uang hanya bergerak bila <strong>2 dari 3 guardian</strong> menyetujui, <strong>delay wajib</strong> lewat,
   <strong>tidak ada guardian yang memveto</strong>, dan jumlahnya di bawah <strong>cap darurat</strong>.</p>
   <div class="disclosure"><strong>Safeword is a shared secret, not proof of identity. The vault protects
@@ -40,7 +40,7 @@
 <section id="demo" class="card highlight">
   <h2>🎬 Demo juri — dua jalur, tanpa wallet</h2>
   <p>Vault <strong>0</strong> di bawah adalah vault smoke testnet asli (cap 2 XLM, delay
-  <span class="badge warn">60 detik DEMO</span>, saldo tercatat 4 XLM), dibaca langsung dari RPC testnet
+  <span class="badge warn">60 detik DEMO</span>), dibaca langsung dari RPC testnet
   sekarang — bukan data contoh. Dua request-nya menunjukkan dua jalur:</p>
   <ul>
     <li><strong>Jalur A — serangan deepfake diblokir:</strong> request <strong>#1</strong> memakai safeword
@@ -131,6 +131,9 @@
     bisa menahan pencairan sah (request baru selalu bisa dibuat, veto hanya membatalkan request itu), dan
     dua kunci hilang berarti dana terkunci permanen. Tidak ada admin yang bisa menyelamatkan.</li>
     <li><strong>Cap per request saja:</strong> belum ada cap kumulatif per periode di kontrak v1.</li>
+    <li><strong>Belum ada accept peran guardian:</strong> vault bisa dibuat dan didanai sebelum ketiga
+    guardian membuktikan memegang kuncinya masing-masing. Sebelum dana besar masuk, uji satu request
+    latihan + veto dari tiap guardian.</li>
     <li><strong>Safeword bukan identitas:</strong> safeword benar tidak mempercepat delay dan tidak mengurangi
     ambang 2-of-3. Safeword yang diketik saat request terlihat publik di transaksi; hash-nya bisa ditebak
     offline bila frasanya lemah.</li>

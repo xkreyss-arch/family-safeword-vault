@@ -50,6 +50,11 @@ function parseAmount7(str) { // "1.5" -> 15000000n, 7 desimal, tolak >7 desimal/
   const [a, b = ''] = s.split('.');
   const v = BigInt(a) * 10000000n + BigInt((b + '0000000').slice(0, 7));
   if (v <= 0n) throw new Error('Nominal harus > 0.');
+  /* QC: SDK nativeToScVal i128 WRAP diam-diam di atas i128 max (terbukti probe:
+     2^127 -> -2^127) — tanpa batas ini dialog konfirmasi bisa menampilkan
+     nominal berbeda dari yang benar-benar ditandatangani. */
+  if (v > 170141183460469231731687303715884105727n)
+    throw new Error('Nominal melebihi batas i128 kontrak — ditolak agar yang dikonfirmasi = yang ditandatangani.');
   return v;
 }
 function fmtAmount(v, symbol) { // stroop BigInt -> "2.1000000 XLM"
@@ -138,7 +143,9 @@ function requestActions(vault, req, wallet, now) {
 const DISCLOSURE_HTML = `<div class="disclosure"><strong>Sebelum setup/fund, pahami:</strong>
  safeword is a shared secret, not proof of identity — yang menahan uang adalah 2-of-3 guardian +
  delay wajib + veto + cap. Dua kunci guardian hilang = dana terkunci permanen; tidak ada rotasi
- guardian/recovery/admin di v1; cap hanya per request; safeword yang diketik saat request terlihat
+ guardian/recovery/admin dan belum ada accept peran guardian di v1 (vault bisa didanai sebelum ketiga
+ guardian membuktikan memegang kuncinya — uji request + veto latihan dulu); cap hanya per request
+ (belum kumulatif per periode); safeword yang diketik saat request terlihat
  publik di transaksi. Delay 60 detik = mode DEMO. USDC allowlisted tetapi belum dibuktikan di vault ini.</div>`;
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { CONTRACT_ID, XLM_SAC, USDC_SAC, ERRORS_ID, translateError, parseAmount7,
@@ -484,6 +491,8 @@ async function doActionInner(fn, reqIdx) {
     if (!confirm(`Fund ${fmtAmount(amount, sym)} dari wallet Anda ke vault #${id}? Dana hanya bisa keluar lewat request 2-of-3 + delay + tanpa veto di bawah cap. Tidak ada withdraw.`)) return;
     args = [u64Sc(id), addrSc(wallet), i128Sc(amount)];
   } else if (fn === 'request_release') {
+    if (vault.token !== XLM_SAC && vault.token !== USDC_SAC)
+      throw new Error('Token vault tidak dikenal (bukan XLM/USDC allowlist) — request ditolak.');
     const recipient = $('req-recipient').value.trim();
     validateRecipient(recipient);
     const amount = parseAmount7($('req-amount').value);
@@ -493,7 +502,14 @@ async function doActionInner(fn, reqIdx) {
       throw new Error(`Nominal melebihi saldo tercatat vault ${fmtAmount(vault.balance, sym)}.`);
     const safeword = $('req-safeword').value;
     if (!safeword) throw new Error('Safeword wajib diisi.');
-    if (!confirm(`Request ${fmtAmount(amount, sym)} ke ${recipient}?\n\nSafeword benar hanya membuka request: dana tetap menunggu delay ${delayLabel(vault.delay_secs)}, butuh persetujuan guardian kedua, dan guardian mana pun bisa memveto. Safeword yang diketik terlihat publik di transaksi.`)) return;
+    /* QC: recipient checksum-valid tapi salah ketik tidak bisa dibatalkan
+       sesudah execute; akun belum ada di testnet = peringatan lunak. */
+    let recipientMissing = false;
+    try {
+      const r = await fetch(`${HORIZON_URL}/accounts/${recipient}`);
+      recipientMissing = r.status === 404;
+    } catch (_) { /* lunak: abaikan */ }
+    if (!confirm(`Request ${fmtAmount(amount, sym)} ke ${recipient}?\n\nSafeword benar hanya membuka request: dana tetap menunggu delay ${delayLabel(vault.delay_secs)}, butuh persetujuan guardian kedua, dan guardian mana pun bisa memveto. Safeword yang diketik terlihat publik di transaksi.${recipientMissing ? '\n\n⚠️ Akun recipient belum ditemukan di testnet — periksa alamatnya huruf demi huruf; bila salah ketik, dana bisa cair ke alamat yang tidak dikuasai siapa pun.' : ''}`)) return;
     args = [u64Sc(id), addrSc(wallet), addrSc(recipient), i128Sc(amount),
       bytesSc(new TextEncoder().encode(safeword))];
   } else if (fn === 'extend_vault_ttl') {
@@ -547,11 +563,26 @@ async function createVaultInner() {
   if (safeword !== $('f-safeword2').value) throw new Error('Safeword dan ulangannya tidak sama.');
   if (delayKind === 'demo' && !confirm('Delay 60 detik adalah MODE DEMO saja — vault keluarga sungguhan wajib jam/hari. Lanjut membuat vault DEMO?')) return;
   if (guardians.includes(wallet) && !confirm('Wallet owner Anda juga salah satu guardian. Itu boleh, tetapi dua guardian lain wajib orang + perangkat berbeda. Lanjut?')) return;
+  /* QC: guardian checksum-valid tapi salah ketik = orang lain/tidak ada yang
+     memegang kuncinya, dan setup tidak bisa diubah (tidak ada rotasi).
+     Cek keberadaan akun di Horizon secara lunak: 404 pasti = peringatan di
+     ringkasan; kegagalan jaringan tidak memblokir. */
+  const missing = [];
+  for (const [i, g] of guardians.entries()) {
+    try {
+      const r = await fetch(`${HORIZON_URL}/accounts/${g}`);
+      if (r.status === 404) missing.push(i + 1);
+    } catch (_) { /* lunak: abaikan */ }
+  }
+  /* QC: ringkasan final wajib — guardian/cap/delay/token imutabel sesudah ini. */
+  if (!confirm(`Buat vault PERMANEN dengan pengaturan ini?\n\nOwner: ${wallet}\nGuardian 1: ${guardians[0]}\nGuardian 2: ${guardians[1]}\nGuardian 3: ${guardians[2]}\nToken: ${symbol}\nCap darurat per request: ${fmtAmount(cap, symbol)}\nDelay wajib: ${delayLabel(delaySecs)}${delayKind === 'demo' ? ' (MODE DEMO)' : ''}\n\nGuardian, cap, dan delay TIDAK bisa diubah sesudah vault dibuat (tidak ada rotasi/admin di v1). Periksa tiap alamat guardian huruf demi huruf.${missing.length ? `\n\n⚠️ Guardian ${missing.join(', ')} belum ditemukan di testnet (akun belum didanai atau alamat salah ketik) — guardian itu belum terbukti memegang kuncinya.` : ''}`)) return;
   /* Hash di browser; HANYA hash yang dikirim saat setup. */
   const safewordHash = await sha256Bytes(safeword);
   const { hash, retval } = await invoke('create_vault',
     [addrSc(wallet), S.xdr.ScVal.scvVec(guardians.map(addrSc)), addrSc(token),
      bytesSc(safewordHash), i128Sc(cap), u64Sc(delaySecs)]);
+  /* QC: jangan tinggalkan safeword plaintext di DOM sesudah setup berhasil. */
+  $('f-safeword').value = ''; $('f-safeword2').value = '';
   const id = retval !== null && retval !== undefined ? Number(retval)
     : Number(await readCall('vault_count', [])) - 1;
   const link = `${location.origin}${location.pathname}?vault=${id}`;
