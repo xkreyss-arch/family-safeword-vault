@@ -91,10 +91,12 @@ SACs on testnet) is immutable from the constructor.
   reproduced the deployed WASM hash from this source; the live Pages
   frontend is byte-identical to the repo.
 - Demo videos (English subtitles, Stellar testnet): attack video — real
-  screen recording of the v3 Freighter run (leaked-safeword request,
-  guardian veto, legitimate 2-of-3 release; 80.6 s, only waiting/loading
+  screen recording of the redesigned-UI Freighter run on vault #4
+  (setup, accept 3/3, fund, leaked-safeword request, guardian veto,
+  legitimate 2-of-3 release; 74.3 s, only waiting/loading
   time cut and disclosed, opening call card generated and labelled
-  SIMULATED, persistent testnet/DEMO-delay label)
+  SIMULATED, persistent testnet/DEMO-delay label;
+  evidence `docs/family-e2e-ui-redesign.md`)
   https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4 ;
   v1 kill-gate screen recording (82 s)
   https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4 ; and,
@@ -183,7 +185,7 @@ is already in the UI; it has not been usability-tested with them yet).
 | Jaringan | Stellar **testnet** saja |
 | Lisensi | MIT |
 | BUIDL URL DoraHacks | `[BELUM ADA: terisi sesudah submit 28 Des]` |
-| Video serangan v3 (utama) | https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4 (live Pages, byte-identik `docs/demo-family-attack.mp4`; 80,6 dtk **rekaman layar nyata** run Freighter v3, subtitle Inggris, hanya jeda tunggu dipotong dan dinyatakan, kartu panggilan pembuka generated berlabel SIMULATED, label persisten testnet/DEMO-delay; disclosure `docs/family-video-attack.md`) |
+| Video serangan UI redesign (utama) | https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4 (URL sama seperti cut lama; file `docs/demo-family-attack.mp4`; 74,3 dtk **rekaman layar nyata** run Freighter UI redesign vault #4, subtitle Inggris, hanya jeda tunggu dipotong dan dinyatakan, kartu panggilan pembuka generated berlabel SIMULATED, label persisten testnet/DEMO-delay; disclosure `docs/family-video-attack.md`, bukti E2E `docs/family-e2e-ui-redesign.md`) |
 | Video v3 montase | https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4 (live Pages, byte-identik `docs/demo-family-v3.mp4` di repo; 80 dtk montase screenshot run nyata yang sama, berlabel bukan rekaman — berbeda dari video serangan) |
 | Unggahan YouTube | `[BELUM ADA: bila form mewajibkan YouTube]` |
 
@@ -218,6 +220,18 @@ execute sesudah veto #9, execute sebelum delay #10, cap kumulatif 24 jam
 | Execute dini | ditolak simulasi error #10 DelayNotElapsed, 0 tx terkirim |
 | **Execute sesudah delay produksi 1 jam nyata** (recipient +1,0000000 XLM persis, vault sisa 2 XLM) | `6ea35f82e071db6bbae728167ee3d681d5516b0ac96535ba7e1128dae258c980` |
 
+**Vault 4 kontrak v3 — E2E UI redesign via Freighter** (cap 2 XLM,
+delay 60 dtk DEMO, fund 5 XLM; tabel penuh
+`docs/family-e2e-ui-redesign.md`):
+
+| Langkah | Tx |
+|---|---|
+| Create vault #4 | `c15ae08094574a4e737a7ff15a9fe84c6e236022b60f709fa4b276605419e8fa` |
+| Accept guardian 3/3 | `827d1813cf1560d133659bf9bb63c46f7a9592ebe6273511916b7961b00c9802` |
+| Serangan request safeword bocor benar | `782a4aac17adf0765aab3a3f3c5fc395850bae41a24c11db5ea4f854afc9d474` |
+| **Veto serangan** (guardian 3; execute sesudahnya ditolak #9 simulasi) | `fbe99a830bad3a9cb62ff0d751e47760d0b45c6fba925848904dc6df8c495a6c` |
+| **Cair sah 1 XLM** sesudah delay (recipient +1,0000000 persis, vault sisa 4 XLM) | `3b714802343dd215867d4cc4b24512819b4bfcc07754e5df9b9aff77c6980922` |
+
 **Vault 1 kontrak v1 — kill-gate/video:** veto serangan
 `80ad8ad1523e3fd79e4ee905f9f1b04ed198f1ad4c916e7270a8bdd481b9417c`,
 cair sah `d9e2760014849974488dcf637d4a80e6febef68e2fa794963be9c82646f45626`.
@@ -232,10 +246,11 @@ cair sah `d9e2760014849974488dcf637d4a80e6febef68e2fa794963be9c82646f45626`.
    guardian baru cair. Saldo akhir vault 1 v3 = 3,5 XLM. Lalu tx
    execute vault 2 `6ea35f82…`: cair delay produksi 1 jam nyata via CLI
    (bukan Freighter), recipient +1,0000000 XLM persis.
-3. (Opsional) Tonton video serangan 80,6 detik =
+3. (Opsional) Tonton video serangan 74,3 detik =
    https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4
-   rekaman layar nyata run Freighter v3 (subtitle Inggris, jeda tunggu
-   dipotong dan dinyatakan, label testnet/DEMO-delay persisten); 82
+   rekaman layar nyata run Freighter UI redesign vault #4 (subtitle
+   Inggris, jeda tunggu dipotong dan dinyatakan, label
+   testnet/DEMO-delay persisten); 82
    detik = rekaman kill-gate v1; 80 detik
    https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4 =
    montase screenshot run v3 yang sama (bukan rekaman), live di Pages.
@@ -270,11 +285,14 @@ One-command run lokal (dari README):
   tidak bisa time-travel testnet); proposal rotasi hidup belum disetujui
   tetap memblokir cair maks 7 hari per proposal, griefer bisa
   memperpanjang — jendela race menyempit, tidak hilang matematis.
-- Video serangan = rekaman layar nyata run Freighter v3 (80,6 dtk,
-  jeda tunggu dipotong dan dinyatakan, kartu panggilan generated
-  berlabel SIMULATED), live di Pages
+- Video serangan = rekaman layar nyata run Freighter UI redesign
+  vault #4 (74,3 dtk, jeda tunggu dipotong dan dinyatakan, kartu
+  panggilan generated berlabel SIMULATED; tiga sesi browser berurutan
+  pada vault yang sama, dinyatakan di `docs/family-video-attack.md`),
+  URL Pages yang sama seperti cut lama
   https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4
-  byte-identik repo; video v1 = rekaman layar; video v3 = montase
+  file `docs/demo-family-attack.mp4`; video v1 = rekaman layar; video
+  v3 = montase
   screenshot berlabel (bukan rekaman, berbeda dari video serangan),
   live di Pages
   https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4

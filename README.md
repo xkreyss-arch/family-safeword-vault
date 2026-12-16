@@ -32,14 +32,17 @@ key, or a leaked safeword alone cannot move the money.
 
 - **Live frontend (testnet):** https://xkreyss-arch.github.io/titiptuntas/family.html
 - **Demo videos (English subtitles, Stellar testnet):**
-  **attack video — real screen recording** of the v3 Freighter run
-  (leaked-safeword request → guardian veto → legitimate 2-of-3 release),
-  80.6 s, only waiting/loading time cut (disclosed on screen; opening
+  **attack video — real screen recording** of the redesigned-UI
+  Freighter run on vault #4 (setup → accept 3/3 → fund → leaked-safeword
+  request → guardian veto → legitimate 2-of-3 release),
+  74.3 s, only waiting/loading time cut (disclosed on screen; opening
   call card is generated and labelled SIMULATED), persistent
   "STELLAR TESTNET · DEMO DELAY 60s (PRODUCTION ≥1H)" label —
   https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4
-  (live on Pages, byte-identical to `docs/demo-family-attack.mp4`;
-  disclosure `docs/family-video-attack.md`); v1 kill-gate screen
+  (same URL as the previous pre-redesign cut; file
+  `docs/demo-family-attack.mp4`; disclosure
+  `docs/family-video-attack.md`, E2E evidence
+  `docs/family-e2e-ui-redesign.md`); v1 kill-gate screen
   recording, 82 s —
   https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4; and,
   distinct from the attack recording, the v3 end-to-end **screenshot
@@ -91,8 +94,15 @@ key, or a leaked safeword alone cannot move the money.
    [legitimate release](https://stellar.expert/explorer/testnet/tx/b879e23357c7531f38c861c35a5c1b7960c2b004d7215faa731741e9ea56f5bc),
    [rotation executed](https://stellar.expert/explorer/testnet/tx/16809cdf1d097759e395d401136fe2f0b6f2ec13814a8f05b0803b253c663e5c),
    [new guardian release](https://stellar.expert/explorer/testnet/tx/49f6fd9904725b437a44d719d6ab0b9be72456ba9484a512260d14fc5ce61cb1).
-   Full table: `docs/family-e2e-v3.md`. Watch the attack half as a real
-   screen recording (80.6 s, English subtitles, waiting time cut and
+   Full table: `docs/family-e2e-v3.md`. The redesigned UI was then run
+   end to end again on **vault #4** (create → accept 3/3 → fund 5 XLM →
+   leaked-safeword attack vetoed → legitimate release after the DEMO
+   delay, recipient +1 XLM exactly, vault 4 XLM; 10 transactions, all
+   SUCCESS): [attack veto](https://stellar.expert/explorer/testnet/tx/fbe99a830bad3a9cb62ff0d751e47760d0b45c6fba925848904dc6df8c495a6c),
+   [legitimate release](https://stellar.expert/explorer/testnet/tx/3b714802343dd215867d4cc4b24512819b4bfcc07754e5df9b9aff77c6980922).
+   Full table: `docs/family-e2e-ui-redesign.md`; live Pending screenshot
+   `docs/ui-redesign/after-pending-live-1280.png`. Watch it as a real
+   screen recording (74.3 s, English subtitles, waiting time cut and
    disclosed, testnet/DEMO-delay label throughout):
    https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4
 3. The production-delay proof is **vault 2 of contract v3**: a non-demo
