@@ -1,0 +1,93 @@
+# PENDING — not yet published, never run publicly.
+#
+# This file intentionally lives outside .github/workflows/ because pushing
+# workflow files is blocked by a token without the `workflow` scope.
+# GitHub does not run it from here, and no green CI is claimed.
+#
+# Activation (needs a token/credential with `workflow` scope, repo owner):
+#   git mv ci/ci.yml.pending .github/workflows/ci.yml
+#   git commit -m "CI: publish workflow"
+#   git push
+# Then wait for the first run to finish green before restoring any badge
+# in README.md. Exact owner steps: docs/paket-submit.md (section CI).
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contracts:
+    name: cargo test (all contract crates)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install stable Rust
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+          cargo --version
+      - name: Test family-vault (28 tests)
+        run: cargo test --manifest-path contracts/family-vault/Cargo.toml
+      - name: Test escrow (35 tests)
+        run: cargo test --manifest-path contracts/escrow/Cargo.toml
+      - name: Test counter-skeleton
+        run: cargo test --manifest-path contracts/counter-skeleton/Cargo.toml
+
+  frontend-static:
+    name: static frontend probes (no network, no wallet)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: JavaScript syntax check
+        run: |
+          node --check docs/family.js
+          node --check docs/app.js
+      - name: Required static files exist and are non-empty
+        run: |
+          for f in docs/family.html docs/family.js docs/index.html \
+                   docs/app.js docs/demo-family.mp4 docs/demo-family-v3.mp4; do
+            test -s "$f" || { echo "missing or empty: $f"; exit 1; }
+          done
+          # .nojekyll is legitimately zero bytes; existence is the check.
+          test -e docs/.nojekyll || { echo "missing: docs/.nojekyll"; exit 1; }
+      - name: Frontend targets the v3 contract
+        run: |
+          grep -q "CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD" docs/family.js
+          grep -q "family.html" docs/index.html
+      # The read-only RPC probe (scripts/family-v2-e2e/probe-readonly.cjs)
+      # is deliberately NOT run in CI: it depends on live testnet RPC and
+      # would make CI flaky for reasons unrelated to this repo. Run it
+      # manually; results are reported in docs/family-v3-qa.md.
+
+  secret-scan:
+    name: tracked-file secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scan tracked files for Stellar secret keys and PEM headers
+        run: |
+          fail=0
+          # Stellar secret seed: S + 55 base32 chars. The pattern below is
+          # written so this file does not match itself.
+          if git grep -InE 'S[A-Z2-7]{55}' -- . ':!ci/ci.yml.pending'; then
+            echo "possible Stellar secret key in tracked files"; fail=1
+          fi
+          if git grep -InE 'BEGIN [A-Z ]*PRIVATE KEY' -- . ':!ci/ci.yml.pending'; then
+            echo "possible PEM private key in tracked files"; fail=1
+          fi
+          if git grep -InE 'gh[pousr]_[A-Za-z0-9]{36,}' -- . ':!ci/ci.yml.pending'; then
+            echo "possible GitHub token in tracked files"; fail=1
+          fi
+          exit $fail

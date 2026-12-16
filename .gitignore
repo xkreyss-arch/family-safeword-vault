@@ -43,3 +43,8 @@ media-e2e-family/
 
 # Soroban test snapshots (generated)
 **/test_snapshots/
+
+# Market pack / outreach targets and raw v3 E2E media — never commit
+docs/paket-pilot.md
+docs/family-market-ready.md
+media-e2e-family-v3/

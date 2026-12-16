@@ -1,11 +1,14 @@
 # Family SafeWord Vault — on the TitipTuntas escrow engine
 
-> **CI status (honest):** a GitHub Actions workflow is prepared but **not yet
-> published** — pushing workflow files is blocked by a token without
-> `workflow` scope, so the badge URL returned 404 and the badge was removed
-> rather than left broken. The rest of this repo is published without it.
+> **CI status (honest):** a GitHub Actions workflow is prepared at
+> `ci/ci.yml.pending` but **not yet published** — pushing files under
+> `.github/workflows/` is blocked by a token without `workflow` scope, so
+> the badge URL returned 404 and the badge was removed rather than left
+> broken. The rest of this repo is published without it; there is **no
+> green public CI run yet**. Activation is one move + push once a token
+> with `workflow` scope exists (exact steps: `docs/paket-submit.md` §CI).
 > Restore the badge only after the first green public CI run. Local checks
-> are reported in `docs/family-frontend-v3.md`.
+> are reported in `docs/family-frontend-v3.md` and `docs/family-v3-qa.md`.
 
 **A voice clone can sound exactly like your child. Family money must not move on a voice.**
 
@@ -28,8 +31,12 @@ What the contract guarantees is narrower and provable — panic, one stolen
 key, or a leaked safeword alone cannot move the money.
 
 - **Live frontend (testnet):** https://xkreyss-arch.github.io/titiptuntas/family.html
-- **Demo video (82 s, real testnet recording, English subtitles):**
-  https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4
+- **Demo videos (English subtitles):** v1 kill-gate screen recording,
+  82 s — https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4;
+  v3 end-to-end **screenshot montage** of the real Freighter run (not a
+  screen recording, labelled as such), 80 s — `docs/demo-family-v3.mp4`
+  in this repo (`docs/family-video-v3.md`). The v3 proof itself is the
+  transactions below.
 - **Family vault contract v3 (testnet, current frontend target):**
   `CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD`
   ([explorer](https://stellar.expert/explorer/testnet/contract/CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD))
@@ -62,11 +69,22 @@ key, or a leaked safeword alone cannot move the money.
    counted against the 24 h cap; vault balance 4 XLM). Pages serves
    `docs/` from this repo and the v3 frontend is live there
    (QA-verified byte-identical to this repo, `docs/family-v3-qa.md`).
-2. The kill-gate vault from the real Freighter recording is **vault 1 of
-   contract v1** (explorer link above): request #0 is the leaked-safeword
-   attack, **Vetoed**; request #1 is **Executed** (+1 XLM exactly to the
+2. The current-contract proof is **vault 1 of contract v3**: a 20-transaction
+   Freighter end-to-end run (guardian accept 3/3 with funding locked before,
+   leaked-safeword attack vetoed, legitimate 1 XLM release after the DEMO
+   delay, cumulative 24 h cap blocking an over-quota request, guardian
+   rotation + re-accept + new guardian releasing 0.5 XLM; recipient
+   10000 → 10001.5 XLM exactly, vault balance 3.5 XLM). Key transactions:
+   [attack veto](https://stellar.expert/explorer/testnet/tx/35d23c02653b7252631baaac1248d672ef2bd99b444d2fba22c7e885228a8118),
+   [legitimate release](https://stellar.expert/explorer/testnet/tx/b879e23357c7531f38c861c35a5c1b7960c2b004d7215faa731741e9ea56f5bc),
+   [rotation executed](https://stellar.expert/explorer/testnet/tx/16809cdf1d097759e395d401136fe2f0b6f2ec13814a8f05b0803b253c663e5c),
+   [new guardian release](https://stellar.expert/explorer/testnet/tx/49f6fd9904725b437a44d719d6ab0b9be72456ba9484a512260d14fc5ce61cb1).
+   Full table: `docs/family-e2e-v3.md`.
+3. The kill-gate vault from the video recording is **vault 1 of contract
+   v1** (explorer link above): request #0 is the leaked-safeword attack,
+   **Vetoed**; request #1 is **Executed** (+1 XLM exactly to the
    recipient); request #2 is the delay-proof request, vetoed in cleanup.
-3. Verify the two key transactions on the explorer:
+   Verify:
    [veto of the attack](https://stellar.expert/explorer/testnet/tx/80ad8ad1523e3fd79e4ee905f9f1b04ed198f1ad4c916e7270a8bdd481b9417c)
    and
    [legitimate release](https://stellar.expert/explorer/testnet/tx/d9e2760014849974488dcf637d4a80e6febef68e2fa794963be9c82646f45626).
@@ -98,9 +116,28 @@ USDC SACs on testnet) is immutable from the constructor. Every step emits
 a public event, and persistent state (`get_vault` / `get_request`)
 reconstructs the receipt after RPC event retention expires.
 
-## Proof: kill-gate K1–K6 on testnet (real Freighter, real transactions)
+## Proof on testnet (real Freighter, real transactions)
 
-Vault 1 (cap 2 XLM, **60-second DEMO delay**, funded 5 XLM) was driven
+**Current contract v3, end to end (16 Dec 2026).** Vault 1 of v3 (cap
+2 XLM, **60-second labelled DEMO delay**, funded 5 XLM) was driven through
+this repo's UI with real Freighter popups — 20 write transactions, all
+SUCCESS, independently re-verified via RPC/Horizon: create → guardian
+accept 1/3 → 2/3 → 3/3 (funding locked with error #17 before 3/3) → fund
+5 XLM → leaked-safeword attack request **Vetoed** by guardian 3 →
+legitimate 1 XLM release executed after the delay (recipient +1 XLM
+exactly) → cumulative 24 h cap rejecting a 1.5 XLM salami request (#16)
+→ guardian rotation (both other guardians approve, delay, execute,
+replacement re-accepts) → new guardian releasing 0.5 XLM (recipient
+10000 → 10001.5 XLM exactly, vault 3.5 XLM). Wrong-safeword (#8),
+over-cap (#6), execute-after-veto (#9) and execute-before-delay (#10)
+rejections are proven by simulation (0 transactions sent for rejections).
+The run drove the repo UI served locally; the same files are now live on
+Pages, QA-verified byte-identical to this repo (`docs/family-v3-qa.md`:
+fresh clone, 28/28 family-vault + 35/35 escrow tests, deployed WASM hash
+reproduced from this source). Full evidence: `docs/family-e2e-v3.md`.
+
+**Kill-gate K1–K6 (contract v1, the video recording).** Vault 1 (cap
+2 XLM, **60-second DEMO delay**, funded 5 XLM) was driven
 end to end through the live frontend and real Freighter popups. The demo
 safeword was **leaked on purpose** — its plaintext is public in the
 request transaction, exactly as the UI discloses. Full evidence, including
@@ -125,20 +162,13 @@ Threat model and claim boundaries: `docs/family-threat-qc.md`.
 rotation still blocks requests with #23 and refuses expiry with #28,
 owner cancel, then a normal delayed release) — `docs/family-vault-v3.md`;
 the v2 QC/QA that found the M1 liveness issue is `docs/family-v2-qc-qa.md`.
-The frontend in this repo targets v3, read-only RPC/render probes pass
-against it (`scripts/family-v2-e2e/`), and **a Freighter end-to-end run on
-v3 was completed 16 Dec 2026** (vault 1 of v3: create, guardian accept
-3/3 with fund locked before, wrong-safeword #8 and over-cap rejections,
-leaked-safeword attack vetoed, legitimate 1 XLM release after the DEMO
-delay, cumulative 24 h cap blocking 1.5 XLM with #16, guardian rotation
-with re-accept and the new guardian releasing 0.5 XLM; recipient
-10000 → 10001.5 XLM exactly) — `docs/family-e2e-v3.md`. That run drove
-this repo's UI served locally (byte-identical files, now also live on
-Pages and QA-verified byte-identical); public CI is not green yet, and
-the successful
-expire/auto-expire path is proven by unit tests only (7-day proposal
-expiry cannot be time-travelled on testnet). The video above is the v1
-kill-gate recording.
+The frontend in this repo targets v3 and is live on Pages byte-identical
+(QA above); read-only RPC/render probes pass against it
+(`scripts/family-v2-e2e/`). Public CI is not green yet (see status note
+at the top), the successful expire/auto-expire path is proven by unit
+tests only (7-day proposal expiry cannot be time-travelled on testnet).
+Videos: v1 is a screen recording; v3 is a labelled screenshot montage
+of the real run, not a recording.
 
 ## Honest limits
 
@@ -220,10 +250,13 @@ python3 -m http.server --directory docs 8000
 # then open http://localhost:8000/family.html
 ```
 
-CI (`.github/workflows/ci.yml`, not yet run publicly — see status note at
-the top) runs `cargo test` for every contract crate, probes the static
-frontend (including the family page and demo video), syntax-checks the
-JavaScript, and scans tracked files for Stellar secret keys. A read-only
+CI (`ci/ci.yml.pending`, prepared but **not yet published or run
+publicly** — see status note at the top) will run `cargo test` for every
+contract crate, probe the static frontend (including the family page and
+demo video), syntax-check the JavaScript, and scan tracked files for
+Stellar secret keys, once it is moved to `.github/workflows/ci.yml` with
+a `workflow`-scoped token. Until then those same checks are run locally
+and reported in the QA docs; do not read this as a green CI claim. A read-only
 live probe of the frontend's contract config can be run any time with
 `node scripts/family-v2-e2e/probe-readonly.cjs` (simulations only, no
 transactions, no secrets).

@@ -1,0 +1,303 @@
+# Paket Submit — Stellar Hacks: Full Orbit (DoraHacks)
+
+Kemasan Submit → PM Stellar. Disusun 16 Des 2026 dari keadaan terbukti:
+frontend v3 live GitHub Pages byte-identik repo (QA `docs/family-v3-qa.md`),
+kontrak v3 testnet, E2E Freighter v3 20/20 tx SUCCESS
+(`docs/family-e2e-v3.md`), panel eksternal 4/4 OK + Judgement 77/100
+(`docs/panel-judgement-v3.md`), badge CI dicabut jujur (workflow belum
+ter-publish, token tanpa `workflow` scope).
+
+Target submit internal **28 Des 2026**; deadline konservatif agregator
+29 Des 2026 20.00 UTC = 30 Des 03.00 WIB. **Rules resmi DoraHacks belum
+ter-fetch langsung (HTTP 405)** — field form persis di bawah adalah
+jawaban siap tempel untuk pertanyaan yang mungkin, bukan kutipan form
+resmi. Verifikasi browser-live rules + form wajib sebelum submit
+(checklist §9). Placeholder ditandai `[BELUM ADA: …]` — hanya untuk yang
+memang belum ada; jangan submit dengan placeholder tersisa tanpa
+keputusan PM.
+
+---
+
+## 1. Judul + tagline (siap tempel)
+
+**Project name:**
+```
+Family SafeWord Vault
+```
+
+**Tagline / one-liner:**
+```
+A voice clone can sound exactly like your child. Family money must not move on a voice.
+```
+
+**Short description (≤ ~280 karakter):**
+```
+Family emergency vault on Stellar testnet: no single person — and no voice clone — can move family money alone. Releases need 2-of-3 guardians, a mandatory delay, survive any guardian's veto, and stay under per-request and rolling 24h caps.
+```
+
+## 2. Deskripsi panjang (siap tempel, Markdown)
+
+```markdown
+## The problem
+
+AI voice cloning has made "Mum, it's me, send money now" a working scam.
+Families agree on a safeword — but a safeword is a shared secret: it
+leaks, it gets guessed, and a panicking parent can be talked past it.
+One person, one key, or one leaked word should never be enough to move
+family emergency money.
+
+## What we built
+
+Family SafeWord Vault is a family emergency vault on Stellar testnet
+(Soroban), built on the TitipTuntas milestone-escrow engine in the same
+repo. The defense is ordered, and the safeword is deliberately last:
+
+1. **No unilateral movement** — a release needs 2 of 3 guardians.
+2. **Mandatory delay** — every release waits out the vault's delay, even
+   with two instant approvals. Fast approval never cuts the delay.
+3. **Any guardian can veto** — one veto cancels the request permanently,
+   at any point before execution.
+4. **Caps** — per request and cumulatively per rolling 24 hours, so a
+   sequence of small "salami" requests cannot drain the vault in a day.
+5. **Safeword last** — a correct safeword only *opens* a request. It
+   releases nothing, shortens no delay, and lowers no threshold.
+
+Guardians must each accept their role on-chain (3/3) before funding
+opens, so nobody is silently made a guardian. A lost guardian can be
+rotated out (both other guardians approve + delay + replacement
+re-accepts; the replaced guardian cannot block their own removal). The
+contract enforces a delay floor: family vaults require ≥1 hour; 60
+seconds exists only as a stored, labelled on-chain DEMO mode. No admin,
+no pause, no withdraw, no setters; the token allowlist (XLM and USDC
+SACs on testnet) is immutable from the constructor.
+
+## Proof (testnet, real Freighter, real transactions)
+
+- Live frontend (judge demo, no wallet): https://xkreyss-arch.github.io/titiptuntas/family.html
+- Contract v3: CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD
+- 20-transaction end-to-end run on vault 1: guardian accept 3/3 with
+  funding locked before, leaked-safeword attack vetoed, legitimate
+  1 XLM release after the delay, cumulative 24h cap blocking an
+  over-quota request, guardian rotation + re-accept + new guardian
+  releasing 0.5 XLM. Recipient 10000 → 10001.5 XLM exactly.
+- 28/28 family-vault + 35/35 escrow unit tests; fresh-clone QA
+  reproduced the deployed WASM hash from this source; the live Pages
+  frontend is byte-identical to the repo.
+- Demo videos (English subtitles): v1 kill-gate screen recording (82 s)
+  https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4 and a v3
+  screenshot montage of the real Freighter run (80 s, labelled not a
+  screen recording) in the repo at docs/demo-family-v3.mp4
+
+## Honest limits
+
+Testnet only; no mainnet, no real funds, no real users yet. The proven
+delay is the labelled 60-second DEMO delay (production-delay release
+not yet run end to end). The safeword is not identity proof and its
+plaintext is public in the request transaction — assume it leaks; the
+2-of-3 + delay + veto + caps must hold without it. Two colluding (or
+simultaneously fooled) guardians can release up to the 24h cap. Two
+lost guardian keys lock funds permanently. USDC is allowlisted but not
+yet proven inside the family vault (the vault proof is XLM). Public CI
+is prepared but not yet published (token scope), so no green CI is
+claimed. This is not an unqualified "anti-deepfake" claim: what the
+contract guarantees is narrower and provable — panic, one stolen key,
+or a leaked safeword alone cannot move the money.
+
+## What's next
+
+Production-delay and USDC vault end-to-end runs,
+publishing CI, and — the real gate — putting the vault in front of
+actual families (assisted-guardian onboarding for non-technical parents
+is already in the UI; it has not been usability-tested with them yet).
+```
+
+## 3. Tautan + ID (persis, jangan diubah)
+
+| Item | Nilai |
+|---|---|
+| Repo publik | https://github.com/xkreyss-arch/titiptuntas |
+| Frontend hero (Pages, live, byte-identik) | https://xkreyss-arch.github.io/titiptuntas/family.html |
+| Frontend fondasi escrow | https://xkreyss-arch.github.io/titiptuntas/ |
+| Video demo 82 dtk (rekaman kill-gate **v1**, subtitle Inggris) | https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4 |
+| Kontrak family vault **v3** (target frontend) | `CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD` |
+| Explorer v3 | https://stellar.expert/explorer/testnet/contract/CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD |
+| Kontrak v2 (superseded, bukti QC M1) | `CAARZDP6Q5XUUM56ZU72LZTAGATW3B3TAWDA67DHWT63QLKJRYCJVDCH` |
+| Kontrak v1 (kill-gate/video) | `CB4YFKQIW4LNKT6TBB2LSXQDNJWCZGTBAVGZR2G7OAPJ5DYAEPRZ7S4H` |
+| Kontrak escrow TitipTuntas (fondasi) | `CD3N653PHBSCWWR7Y74IN6XYSUOJEL4QQHCVXRDB3OR4FEUXWAPWHRQV` |
+| Jaringan | Stellar **testnet** saja |
+| Lisensi | MIT |
+| BUIDL URL DoraHacks | `[BELUM ADA: terisi sesudah submit 28 Des]` |
+| Video v3 | `docs/demo-family-v3.mp4` di repo (80 dtk montase screenshot run nyata, berlabel bukan rekaman; URL Pages-nya masih 404 saat dicek 16 Des — jangan klaim live sebelum 200) |
+| Unggahan YouTube | `[BELUM ADA: bila form mewajibkan YouTube]` |
+
+## 4. Tx kunci (explorer, semua SUCCESS)
+
+**Vault 1 kontrak v3 — E2E 20 tx** (tabel penuh `docs/family-e2e-v3.md`):
+
+| Langkah | Tx |
+|---|---|
+| Create vault (cap 2 XLM, delay 60 dtk DEMO) | `d47f6c1123803f9f4eceb3e6b9c5f444db4d5802bd983df05d4ae22e757d1a60` |
+| Accept guardian 3/3 (fund terbuka) | `c39a43b7859b96077536e4a4541fd717418f05cc3956747404e9f63c3550b444` |
+| Serangan request safeword bocor benar | `8c4c6adc456c0ad0234d7008d1a182a34a318886e3654c1dae263843afecc2ba` |
+| **Veto serangan** (guardian 3) | `35d23c02653b7252631baaac1248d672ef2bd99b444d2fba22c7e885228a8118` |
+| **Cair sah 1 XLM** sesudah delay | `b879e23357c7531f38c861c35a5c1b7960c2b004d7215faa731741e9ea56f5bc` |
+| Rotasi guardian dieksekusi | `16809cdf1d097759e395d401136fe2f0b6f2ec13814a8f05b0803b253c663e5c` |
+| **Guardian baru cair 0,5 XLM** | `49f6fd9904725b437a44d719d6ab0b9be72456ba9484a512260d14fc5ce61cb1` |
+
+Penolakan terbukti simulasi (0 tx): safeword salah #8, over-cap #6,
+execute sesudah veto #9, execute sebelum delay #10, cap kumulatif 24 jam
+#16, fund sebelum accept 3/3 #17.
+
+**Vault 1 kontrak v1 — kill-gate/video:** veto serangan
+`80ad8ad1523e3fd79e4ee905f9f1b04ed198f1ad4c916e7270a8bdd481b9417c`,
+cair sah `d9e2760014849974488dcf637d4a80e6febef68e2fa794963be9c82646f45626`.
+
+## 5. Judge path 60 detik (tanpa wallet)
+
+1. Buka https://xkreyss-arch.github.io/titiptuntas/family.html — demo
+   juri membaca **vault 0 kontrak v3** live dari RPC testnet: MODE DEMO
+   berlabel, accept 3/3, request #0 **Executed** 1 XLM terhitung cap
+   24 jam, saldo vault 4 XLM.
+2. Klik tx kunci §4 di explorer: serangan diveto → cair sah → rotasi →
+   guardian baru cair. Saldo akhir vault 1 v3 = 3,5 XLM.
+3. (Opsional) Tonton video: 82 detik = rekaman kill-gate v1; 80 detik
+   `docs/demo-family-v3.mp4` = montase screenshot run v3 (bukan rekaman).
+4. (Opsional, wallet) Freighter → Testnet → Friendbot → buat vault
+   sendiri; guardian wajib accept 3/3 sebelum fund; delay 60 detik
+   hanya MODE DEMO berlabel, vault keluarga ≥1 jam dipaksa kontrak.
+
+One-command run lokal (dari README):
+`cargo test --manifest-path contracts/family-vault/Cargo.toml` (28/28),
+`cargo test --manifest-path contracts/escrow/Cargo.toml` (35/35),
+`python3 -m http.server --directory docs 8000` lalu buka `/family.html`.
+
+## 6. Batas klaim jujur (persis — jangan dilonggarkan di form mana pun)
+
+- Testnet saja; tanpa mainnet, dana nyata, atau **pengguna nyata**
+  (semua akun Friendbot). Traksi = nol; paket pasar siap, nol terkirim.
+- Delay terbukti = **60 detik MODE DEMO berlabel**; lantai ≥1 jam
+  dipaksa kontrak v2/v3, tapi cair delay produksi belum E2E.
+- Safeword bukan bukti identitas; plaintext-nya publik permanen di tx
+  `request_release`. Salt menghentikan rainbow table, bukan brute force
+  frasa lemah. Anggap bocor.
+- Kolusi/tertipu bersama 2 guardian menang sampai cap 24 jam; 2 kunci
+  guardian hilang = terkunci permanen; rotasi menyelamatkan 1, bukan 2.
+- USDC allowlisted, **belum terbukti di family vault v3** (bukti vault =
+  XLM; USDC terbukti di escrow, klaim tidak dipindah antar-kontrak).
+- Expire/auto-expire rotasi terbukti unit test saja (ekspirasi 7 hari
+  tidak bisa time-travel testnet); proposal rotasi hidup belum disetujui
+  tetap memblokir cair maks 7 hari per proposal, griefer bisa
+  memperpanjang — jendela race menyempit, tidak hilang matematis.
+- Video v1 = rekaman layar; video v3 = montase screenshot berlabel
+  (bukan rekaman), URL Pages-nya belum 200 saat dicek; frontend live =
+  v3 byte-identik; E2E v3 dijalankan
+  atas UI repo disajikan lokal (file sama persis dengan Pages).
+- **CI publik belum hijau/belum ter-publish** (workflow
+  `ci/ci.yml.pending`, token tanpa `workflow` scope, badge dicabut).
+  Jangan tulis "CI passing" di mana pun sebelum run publik hijau pertama.
+- Bukan klaim "anti-deepfake" tanpa kualifikasi; jaminan persisnya:
+  panik, satu kunci curian, atau safeword bocor sendirian tidak bisa
+  memindahkan uang.
+- Fondasi escrow: USDC E2E + multisig arbiter 2-of-3 via SDK (bukan
+  popup Freighter), fallback dispute 14 hari unit-test saja; escrow
+  Stellar sudah ada (mis. Trustless Work), tidak klaim pertama.
+
+## 7. Jawaban form yang mungkin (siap tempel, Inggris)
+
+**Problem:** "Voice-clone scams impersonate children/grandchildren to
+panic families into sending emergency money. A family safeword is a
+shared secret — it leaks and can be talked past. One person or one
+leaked word should never move family money."
+
+**Solution / how it works:** "A Soroban vault where releases need
+2-of-3 guardians, wait out a mandatory delay, survive any guardian's
+veto, and stay under per-request + rolling-24h caps. The safeword only
+opens a request; it releases nothing. Guardians accept their role
+on-chain (3/3) before funding; a lost guardian can be rotated out by
+the other two after a delay."
+
+**How Stellar/Soroban is used:** "Soroban contract on Stellar testnet
+holds the funds and enforces threshold, delay floor (≥1h; 60s only as
+labelled DEMO mode), veto, cumulative cap, rotation and an immutable
+XLM/USDC SAC allowlist. No admin/pause/withdraw. Zero-build static
+frontend reads state live via RPC and signs via Freighter; every step
+emits a public event and persistent state reconstructs the receipt."
+
+**What's proven / demo:** "Live judge demo without a wallet (vault 0),
+a 20-transaction Freighter end-to-end run on vault 1 (attack vetoed,
+delayed release, cumulative-cap block, guardian rotation), 28/28 +
+35/35 unit tests, fresh-clone QA reproducing the deployed WASM hash,
+Pages frontend byte-identical to the repo. Links and tx hashes in the
+description."
+
+**Traction / users (jujur):** "No real users yet — all accounts are
+Friendbot test accounts and we claim zero traction. Market materials
+are prepared but not yet sent; assisted-guardian onboarding for
+non-technical parents is in the UI but not yet usability-tested with
+real families. That validation is our next gate."
+
+**Challenges:** "Making the safeword the weakest layer on purpose:
+assuming it leaks (its plaintext is public on-chain) and still
+guaranteeing safety via threshold + delay + veto + caps; closing
+rotation-liveness (an expired proposal must never block releases);
+and keeping every claim exactly as strong as the testnet proof."
+
+**What's next:** "Production-delay and USDC vault end-to-end runs, a
+publishing CI (prepared; blocked on token scope), then
+real-family usability validation before any mainnet discussion."
+
+**Team:** `[BELUM ADA: nama/role anggota tim untuk form — isi atas
+keputusan Naufal/PM; jangan karang]`
+
+**Kontak / sosial:** `[BELUM ADA: email/X/Telegram untuk form — isi atas
+keputusan Naufal/PM]`
+
+**Logo / screenshot / banner:** `[BELUM ADA: aset visual form DoraHacks
+— screenshot E2E ada lokal tidak di-commit; pilih/buat atas keputusan PM]`
+
+**Kategori/track:** `[BELUM ADA: pilihan persis form belum terverifikasi
+browser-live; tema Full Orbit terbuka menurut intel agregator]`
+
+## 8. CI — keadaan + langkah persis Naufal
+
+Keadaan: workflow siap di **`ci/ci.yml.pending`** (di luar
+`.github/workflows/` supaya push stack utama tidak terblokir token tanpa
+`workflow` scope; GitHub tidak menjalankannya dari sana). Isi: `cargo
+test` family-vault + escrow + counter-skeleton, `node --check`
+family.js/app.js, probe statis file frontend + video + target kontrak
+v3, secret scan file ter-track. Probe RPC read-only sengaja tidak masuk
+CI (flaky jaringan testnet). **Belum pernah jalan publik; CI hijau tidak
+diklaim; badge tetap dicabut.**
+
+Langkah Naufal (satu-satunya yang butuh dia — token/izin):
+1. Buat token GitHub baru (atau perbarui yang ada) dengan scope
+   **`workflow`** (classic PAT: centang `workflow`; fine-grained:
+   permission *Workflows: Read and write* untuk repo
+   `xkreyss-arch/titiptuntas`), lalu pasang sebagai kredensial push yang
+   dipakai agen — atau lakukan langkah 2 sendiri dari mesinnya.
+2. Pindahkan + push:
+   ```bash
+   cd stellar-hacks   # clone repo titiptuntas
+   mkdir -p .github/workflows
+   git mv ci/ci.yml.pending .github/workflows/ci.yml
+   git commit -m "CI: publish workflow"
+   git push
+   ```
+3. Tunggu run pertama di tab **Actions** selesai **hijau**. Bila merah,
+   jangan pasang badge; kirim log-nya ke PM untuk diperbaiki.
+4. Sesudah hijau pertama, PM/agen memasang badge README dan memperbarui
+   klaim CI di README + paket ini. Sebelum itu klaim tetap "belum
+   ter-publish".
+
+## 9. Checklist pra-submit (PM, 25–28 Des)
+
+- [ ] Verifikasi browser-live rules resmi DoraHacks (deadline jam persis,
+      negara terlarang, umur, multi-entry, ukuran tim, klausul AI,
+      branding, field form persis) — fetch teks 405, jangan andalkan
+      agregator.
+- [ ] Semua placeholder §3/§7 terisi atau diputuskan kosong oleh PM.
+- [ ] Judge path §5 diklik ulang dari Pages publik; tx §4 terbuka.
+- [ ] README tidak memuat klaim lebih kuat dari §6; badge hanya bila CI
+      publik hijau (§8).
+- [ ] Freeze 27 Des + QA final fresh-clone (rundown).
+- [ ] Submit 28 Des, verifikasi tampil, catat BUIDL URL ke §3 + STATUS.
