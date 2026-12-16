@@ -255,7 +255,15 @@ if (typeof module !== 'undefined' && module.exports) {
 if (typeof document !== 'undefined') {
 const S = window.StellarSdk;
 const $ = id => document.getElementById(id);
-const toast = msg => { $('toast').textContent = msg || ''; };
+let toastTimer = null;
+const toast = msg => {
+  const el = $('toast');
+  el.textContent = msg || '';
+  el.title = msg ? 'Ketuk untuk menutup pesan ini' : '';
+  clearTimeout(toastTimer);
+  if (msg) toastTimer = setTimeout(() => { el.textContent = ''; el.title = ''; }, 12000);
+};
+$('toast').addEventListener('click', () => toast(''));
 let wallet = null, allowlistOk = false, current = null, loadGen = 0, busy = false;
 const countdownFired = new Set();
 
