@@ -59,10 +59,9 @@ key, or a leaked safeword alone cannot move the money.
    demo reads **vault 0 of contract v3** live from testnet RPC (no wallet):
    a labelled DEMO vault where all 3 guardians accepted their role, no
    rotation proposal is stored, and request #0 is **Executed** (1 XLM,
-   counted against the 24 h cap; vault balance 4 XLM). (Pages serves
-   `docs/` from this repo; until the current stack is pushed, the public
-   page may still be the v1 build — the v3 frontend is in
-   `docs/family.html`/`family.js`.)
+   counted against the 24 h cap; vault balance 4 XLM). Pages serves
+   `docs/` from this repo and the v3 frontend is live there
+   (QA-verified byte-identical to this repo, `docs/family-v3-qa.md`).
 2. The kill-gate vault from the real Freighter recording is **vault 1 of
    contract v1** (explorer link above): request #0 is the leaked-safeword
    attack, **Vetoed**; request #1 is **Executed** (+1 XLM exactly to the
@@ -134,9 +133,9 @@ leaked-safeword attack vetoed, legitimate 1 XLM release after the DEMO
 delay, cumulative 24 h cap blocking 1.5 XLM with #16, guardian rotation
 with re-accept and the new guardian releasing 0.5 XLM; recipient
 10000 → 10001.5 XLM exactly) — `docs/family-e2e-v3.md`. That run drove
-this repo's UI served locally (byte-identical files); **the v3 frontend
-is not yet live on Pages** (stack not pushed, public page may still be
-the v1 build), public CI is not green yet, and the successful
+this repo's UI served locally (byte-identical files, now also live on
+Pages and QA-verified byte-identical); public CI is not green yet, and
+the successful
 expire/auto-expire path is proven by unit tests only (7-day proposal
 expiry cannot be time-travelled on testnet). The video above is the v1
 kill-gate recording.
