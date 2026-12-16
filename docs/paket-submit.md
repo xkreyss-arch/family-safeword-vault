@@ -95,6 +95,45 @@ SACs on testnet) is immutable from the constructor.
   screenshot montage of the real Freighter run (80 s, labelled not a
   screen recording) https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4
 
+## Prior art — what already exists, and what is different here
+
+Delay, veto, multisig, guardian recovery and spending caps are **not new
+primitives** on Stellar, and this project does not claim to be the first or
+only family/guardian wallet. What we sell is one specific moment — a fake
+family voice demanding urgent money — plus on-chain proof that the defense
+holds in that moment.
+
+| Project | What it does | How this vault differs |
+|---|---|---|
+| [Lifeboat](https://github.com/codemagician1949/lifeboat) (Full Orbit, Dec 2026) | Family smart wallet: large transfers wait 24/48/72 h and can be vetoed by guardians; duress PIN + decoy wallet; inheritance; risk copilot. Live testnet. Guardian invite flow not yet built (single-device demo, per its own README). | Lifeboat is broader (duress/inheritance/copilot). We are narrower: the deepfake-call moment, with a safeword hash as an extra layer, any-guardian veto, per-request + rolling-24 h emergency cap, 3/3 guardian accept before funding, and a 20-transaction Freighter end-to-end proof with real guardian keys. |
+| [Family Haven](https://lumenloop.com/media/stellar-vietnam-builder-series-2-inside-family-haven-apac) (APAC hackathon winner) | Non-custodial family wallet: daily payments, guardian protection, recovery + inheritance, passkey, spending policy; recovery needs ≥3 guardians + 24 h timelock + owner veto. Guardian approval was still a database record, not an on-chain signature (Aug 2026). | Family Haven is a daily wallet + recovery product with better passkey UX. Here guardian approval and veto are enforced by the contract itself, and the product is only the emergency-release moment, not daily spending. |
+| [Perch](https://theaha.co/open-source/perch/) + [Nido](https://www.nido.fyi/how-recovery-works/) | Policy layer / passkey smart wallet: spending caps, session keys, guardian or ZK recovery with a waiting period and veto. Perch contracts live on mainnet (Oct 2026); Nido wallets run on Perch accounts. | Perch/Nido are account infrastructure with real deployment we do not have. We are a consumer family flow on top of plain accounts: no passkey, no session keys — three named guardians, a delay, a veto, a cap, a safeword. |
+| [Volta Circuit](https://docs.voltacircuit.com/stellar/v2/) | Enterprise multisig vault: proposal voting, execution/config timelocks, cancel, reject threshold; audited (Zellic, Oak Security). | Volta proves delay + veto + threshold is audited commodity infrastructure for treasuries. Our difference is who it protects and when: a panicked family member, not a treasury team. |
+
+Honest limits stay as stated below: two guardians fooled at once still win;
+the safeword is a shared secret, not identity proof; there are no real
+users yet; this is testnet.
+
+### Key end-to-end transactions (contract v3; vault 1 Freighter, vault 2 CLI)
+
+| Step | Transaction |
+|---|---|
+| Create vault 1 (cap 2 XLM, labelled DEMO delay 60 s) | [d47f6c11…](https://stellar.expert/explorer/testnet/tx/d47f6c1123803f9f4eceb3e6b9c5f444db4d5802bd983df05d4ae22e757d1a60) |
+| Guardian accept 3/3 (funding locked before) | [d6415c64…](https://stellar.expert/explorer/testnet/tx/d6415c64a0854865e079b48f59d962f1d9b228c3fc5714f37ae96bb35853309c) · [0a2842ba…](https://stellar.expert/explorer/testnet/tx/0a2842ba9253a036dd8b4b1c4ee80ec291d7399b96c7e02c5874782c101ac2bf) · [c39a43b7…](https://stellar.expert/explorer/testnet/tx/c39a43b7859b96077536e4a4541fd717418f05cc3956747404e9f63c3550b444) |
+| Fund 5 XLM | [d244699b…](https://stellar.expert/explorer/testnet/tx/d244699b84c432fe9d1a3e2b318ad766d0ef8fca66695f8f44c4d1b6768bfbbf) |
+| Attack: request with leaked correct safeword | [8c4c6adc…](https://stellar.expert/explorer/testnet/tx/8c4c6adc456c0ad0234d7008d1a182a34a318886e3654c1dae263843afecc2ba) |
+| Guardian veto → Vetoed (execute then rejected #9) | [35d23c02…](https://stellar.expert/explorer/testnet/tx/35d23c02653b7252631baaac1248d672ef2bd99b444d2fba22c7e885228a8118) |
+| Legitimate request + approve 2-of-3 | [c3be3f52…](https://stellar.expert/explorer/testnet/tx/c3be3f521279da304ebdbde0022f242fc161a801457da19067a3ba427f37a6bd) · [4bc85da0…](https://stellar.expert/explorer/testnet/tx/4bc85da081523fceaa879f5098a58b79cbec894b42c15525ace7c13bc936b269) |
+| Execute after delay → recipient +1 XLM exactly | [b879e233…](https://stellar.expert/explorer/testnet/tx/b879e23357c7531f38c861c35a5c1b7960c2b004d7215faa731741e9ea56f5bc) |
+| Guardian rotation executed + re-accept 3/3 | [16809cdf…](https://stellar.expert/explorer/testnet/tx/16809cdf1d097759e395d401136fe2f0b6f2ec13814a8f05b0803b253c663e5c) · [9be9089a…](https://stellar.expert/explorer/testnet/tx/9be9089a983d278f4779ddfd7cbd81e792a5b3c1a2dc19df9205717d49639037) |
+| New guardian release 0.5 XLM | [49f6fd99…](https://stellar.expert/explorer/testnet/tx/49f6fd9904725b437a44d719d6ab0b9be72456ba9484a512260d14fc5ce61cb1) |
+| Production delay (vault 2, non-demo 3600 s, via Stellar CLI — not Freighter; early execute rejected #10) | [6ea35f82…](https://stellar.expert/explorer/testnet/tx/6ea35f82e071db6bbae728167ee3d681d5516b0ac96535ba7e1128dae258c980) |
+
+Rejected without a transaction (simulation): wrong safeword #8, over-cap #6,
+cumulative-cap #16, fund-before-accept #17, execute-before-delay #10,
+execute-after-veto #9. Full 20-tx table: `docs/family-e2e-v3.md`;
+production-delay table: `docs/family-prod-delay-e2e.md`.
+
 ## Honest limits
 
 Testnet only; no mainnet, no real funds, no real users yet. Both delays
