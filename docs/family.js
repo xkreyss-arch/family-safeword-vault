@@ -4,7 +4,8 @@
    emergency cap -> safeword last (shared secret, NOT proof of identity).
    Read path (demo vault 0) needs only vendored Stellar SDK + public RPC.
    Wallet path additionally needs Freighter; reads keep working without it. */
-const CONTRACT_ID = 'CAARZDP6Q5XUUM56ZU72LZTAGATW3B3TAWDA67DHWT63QLKJRYCJVDCH'; // v2 (C1-C8)
+const CONTRACT_ID = 'CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD'; // v3 (C1-C8 + M1: expire_rotation)
+const V2_CONTRACT_ID = 'CAARZDP6Q5XUUM56ZU72LZTAGATW3B3TAWDA67DHWT63QLKJRYCJVDCH'; // v2 proof only, not used by this UI
 const V1_CONTRACT_ID = 'CB4YFKQIW4LNKT6TBB2LSXQDNJWCZGTBAVGZR2G7OAPJ5DYAEPRZ7S4H'; // kill-gate proof only, not used by this UI
 const XLM_SAC = 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC';
 const USDC_SAC = 'CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA';
@@ -14,7 +15,7 @@ const HORIZON_URL = 'https://horizon-testnet.stellar.org';
 const EXPLORER = 'https://stellar.expert/explorer/testnet';
 const TTL_THRESHOLD_LEDGERS = 518400; // ~30 hari; kontrak extend ke 1036800 (~60 hari)
 const APPROVALS_REQUIRED = 2;
-const SAFE_DELAYS = [3600, 21600, 86400, 259200, 604800]; // jam/hari; floor kontrak v2 = 3600
+const SAFE_DELAYS = [3600, 21600, 86400, 259200, 604800]; // jam/hari; floor kontrak v3 = 3600
 const DEMO_DELAY_SECS = 60; // hanya sah bila demo_mode=true tersimpan di kontrak (C4)
 const PERIOD_SECS = 86400; // jendela cap kumulatif rolling 24 jam (C1)
 
@@ -41,11 +42,12 @@ const ERRORS_ID = {
   20: 'Cooldown: guardian ini baru saja membuat request; tunggu 1 jam (60 detik di vault DEMO) atau guardian lain yang meminta.',
   21: 'Request sudah kedaluwarsa (7 hari sesudah delay lewat) — approve/execute ditolak; veto/expire masih bisa.',
   22: 'Alamat tidak sah: guardian/recipient wajib akun polos G…; alamat kontrak C… dan muxed M… ditolak kontrak.',
-  23: 'Ada rotasi guardian yang masih pending — request pencairan ditolak sampai rotasi dieksekusi atau dibatalkan owner (termasuk proposal kedaluwarsa, lihat batas jujur).',
-  24: 'Tidak ada rotasi guardian yang pending.',
+  23: 'Ada proposal rotasi guardian yang masih hidup — request pencairan ditolak sampai rotasi dieksekusi, dibatalkan owner, atau kedaluwarsa (maks 7 hari; sesudah kedaluwarsa tidak lagi memblokir).',
+  24: 'Tidak ada proposal rotasi guardian yang tersimpan.',
   25: 'Rotasi belum siap: butuh persetujuan 2 guardian selain yang diganti + delay vault lewat.',
   26: 'Salt safeword tidak sah (wajib 16 byte acak bukan nol).',
-  27: 'Proposal rotasi sudah kedaluwarsa (7 hari) — owner bisa membatalkan, atau proposal baru menggantikannya.',
+  27: 'Proposal rotasi sudah kedaluwarsa (7 hari) — tidak bisa dieksekusi/disetujui lagi, tetapi tidak memblokir request: request berikutnya meng-auto-clear-nya, atau siapa pun bisa membersihkannya via expire_rotation.',
+  28: 'Proposal rotasi belum kedaluwarsa — rotasi yang masih hidup tidak bisa di-expire; hanya owner yang bisa membatalkannya.',
 };
 function translateError(raw) {
   const s = String((raw && raw.message) || raw || '');
@@ -149,16 +151,19 @@ function remainingPeriodCap(vault, now) {
   const left = BigInt(vault.emergency_cap) - periodSpent(vault, now);
   return left > 0n ? left : 0n;
 }
-/* C2: status rotasi dari state; expired TIDAK otomatis membuka request
-   (temuan QC M1) — hanya owner cancel / proposal pengganti / execute. */
+/* C2+M1 (v3): hanya proposal rotasi HIDUP (now <= expires_at) yang memblokir
+   request_release. Proposal kedaluwarsa tidak memblokir: request berikutnya
+   meng-auto-clear-nya atomik di kontrak, atau siapa pun membersihkannya via
+   expire_rotation (permissionless). pending = proposal tersimpan (hidup/basi). */
 function rotationStatus(vault, now) {
   const proposal = vault && Array.isArray(vault.rotation) && vault.rotation.length
     ? vault.rotation[0] : null;
-  if (!proposal) return { proposal: null, pending: false, expired: false, ready: false };
+  if (!proposal) return { proposal: null, pending: false, live: false, blocking: false,
+    expired: false, ready: false };
   const expired = now > Number(proposal.expires_at);
   const ready = !expired && now >= Number(proposal.execute_after) &&
     (proposal.approvals || []).length >= APPROVALS_REQUIRED;
-  return { proposal, pending: true, expired, ready,
+  return { proposal, pending: true, live: !expired, blocking: !expired, expired, ready,
     approvals: (proposal.approvals || []).length };
 }
 /* C5: cooldown tersisa (detik) untuk seorang guardian, 0 bila bebas. */
@@ -227,12 +232,13 @@ const DISCLOSURE_HTML = `<div class="disclosure"><strong>Sebelum setup/fund, pah
  DAN cap kumulatif 24 jam. Fund/request terkunci sampai ketiga guardian menerima peran (accept 3/3)
  dari wallet masing-masing. Satu guardian hilang/griefing bisa dirotasi (2 guardian lain setuju +
  delay + accept guardian baru), tetapi dua kunci hilang = dana terkunci permanen, tidak ada admin.
- Proposal rotasi yang pending — termasuk yang sudah kedaluwarsa — memblokir request pencairan
- sampai owner membatalkannya atau rotasi selesai (batas jujur M1). Safeword di-hash dengan salt acak
- saat setup, tetapi safeword yang diketik saat request terlihat publik di transaksi selamanya.
- USDC allowlisted tetapi belum dibuktikan di vault v2 ini.</div>`;
+ Proposal rotasi yang masih hidup memblokir request pencairan sampai dieksekusi, dibatalkan owner,
+ atau kedaluwarsa — maksimum 7 hari per proposal. Proposal kedaluwarsa tidak memblokir: request
+ berikutnya meng-auto-clear-nya, atau siapa pun bisa membersihkannya (expire_rotation). Safeword
+ di-hash dengan salt acak saat setup, tetapi safeword yang diketik saat request terlihat publik di
+ transaksi selamanya. USDC allowlisted tetapi belum dibuktikan di vault v3 ini.</div>`;
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { CONTRACT_ID, V1_CONTRACT_ID, XLM_SAC, USDC_SAC, ERRORS_ID, translateError,
+  module.exports = { CONTRACT_ID, V2_CONTRACT_ID, V1_CONTRACT_ID, XLM_SAC, USDC_SAC, ERRORS_ID, translateError,
     parseAmount7, fmtAmount, delayLabel, validateGuardians, validateRecipient, validateDelay,
     validateDelayMode, acceptStatus, periodSpent, remainingPeriodCap, rotationStatus,
     cooldownLeft, requestMatchesChain, requestActions };
@@ -475,7 +481,7 @@ function roleOf(vault) {
   const gi = vault.guardians.indexOf(wallet);
   if (gi >= 0) return `guardian ${gi + 1} dari 3`;
   if (wallet === vault.owner) return 'owner (bukan guardian — owner tidak otomatis bisa meminta/menyetujui)';
-  return 'pihak ketiga (hanya execute/TTL permissionless)';
+  return 'pihak ketiga (hanya execute/expire/TTL permissionless)';
 }
 function countdownText(req, now) {
   const left = Number(req.execute_after) - now;
@@ -534,7 +540,7 @@ function renderDetail() {
   h += `<h3>Rotasi guardian (ganti guardian yang hilang / bermasalah)</h3>`;
   if (rot.proposal) {
     const pr = rot.proposal;
-    h += `<p class="${rot.expired ? 'warn' : ''}">${rot.expired ? '⚠️ Proposal rotasi ini <strong>sudah kedaluwarsa</strong>, tetapi tetap memblokir request pencairan sampai owner membatalkannya atau proposal baru menggantikannya (batas jujur M1).' : 'Proposal rotasi sedang berjalan — request pencairan ditolak selama rotasi pending.'}</p>
+    h += `<p class="${rot.expired ? 'warn' : ''}">${rot.expired ? 'Proposal rotasi ini <strong>kedaluwarsa — tidak memblokir rilis, akan auto-clear saat request / bisa dibersihkan siapa pun</strong> (tombol expire di bawah, permissionless). Jalur tercepat: langsung buat request pencairan; kontrak membersihkan proposal basi ini atomik dalam tx yang sama.' : 'Proposal rotasi sedang berjalan (masih hidup) — request pencairan ditolak selama rotasi ini hidup, maksimum sampai kedaluwarsanya (7 hari sejak diusulkan).'}</p>
     <dl class="kv">
       <dt>Guardian diganti</dt><dd>${acctLink(pr.old_guardian)}</dd>
       <dt>Guardian baru</dt><dd>${acctLink(pr.new_guardian)}</dd>
@@ -546,13 +552,14 @@ function renderDetail() {
       ${isGuardian && wallet !== pr.old_guardian && !pr.approvals.includes(wallet) && !rot.expired
         ? '<button data-act="approve_rotation">Setujui rotasi ini</button>' : ''}
       ${wallet === vault.owner ? '<button class="secondary" data-act="cancel_rotation">Batalkan rotasi (owner)</button>' : ''}
-      <button data-act="execute_rotation" ${wallet && rot.ready ? '' : 'disabled'}>Eksekusi rotasi (siapa pun boleh)</button>
+      ${rot.expired ? `<button data-act="expire_rotation" ${wallet ? '' : 'disabled'}>Bersihkan proposal kedaluwarsa (expire, siapa pun boleh${wallet ? '' : ' — hubungkan wallet untuk fee'})</button>`
+        : `<button data-act="execute_rotation" ${wallet && rot.ready ? '' : 'disabled'}>Eksekusi rotasi (siapa pun boleh)</button>`}
     </div>
     <p class="hint">Guardian yang diganti tidak bisa menyetujui/memblokir rotasinya sendiri. Owner hanya bisa membatalkan, tidak bisa merotasi sendirian. Guardian baru wajib menerima peran lagi sebelum fund/request lanjut.</p>`;
   } else if (wallet && (wallet === vault.owner || isGuardian)) {
     h += `<p class="hint">Satu guardian hilang atau terus memveto? Owner/guardian bisa mengusulkan pengganti.
       Rotasi hanya berlaku sesudah <strong>kedua guardian lain menyetujui</strong> + delay vault lewat;
-      owner bisa membatalkan selama menunggu. Selama rotasi pending, request pencairan ditolak.</p>
+      owner bisa membatalkan selama menunggu. Selama proposal rotasi masih hidup, request pencairan ditolak (maksimum 7 hari; proposal kedaluwarsa tidak lagi memblokir).</p>
     <label>Guardian yang diganti
       <select id="rot-old">${vault.guardians.map((g, i) => `<option value="${escHtml(g)}">Guardian ${i + 1} — ${escHtml(g.slice(0, 8))}…</option>`).join('')}</select></label>
     <label>Alamat guardian baru (G…, orang + perangkat berbeda) <input id="rot-new" spellcheck="false" placeholder="G..."></label>
@@ -583,9 +590,10 @@ function renderDetail() {
   if (!wallet) h += `<p class="hint">Hubungkan Freighter sebagai salah satu guardian untuk meminta pencairan. Demo baca tetap jalan tanpa wallet.</p>`;
   else if (!isGuardian) h += `<p class="hint">Wallet Anda bukan guardian vault ini — hanya guardian yang bisa meminta, menyetujui, atau memveto. Execute sesudah delay + 2 persetujuan boleh siapa pun.</p>`;
   else if (!acc.complete) h += `<p class="warn">Request terkunci sampai accept guardian 3/3 (sekarang ${acc.count}/3).</p>`;
-  else if (rot.pending) h += `<p class="warn">Request ditolak selama rotasi guardian pending${rot.expired ? ' (termasuk proposal kedaluwarsa — owner perlu membatalkan, atau proposal baru menggantikannya)' : ''}.</p>`;
+  else if (rot.blocking) h += `<p class="warn">Request ditolak selama proposal rotasi guardian masih hidup (sampai ${fmtTime(rot.proposal.expires_at)}; sesudah itu proposal kedaluwarsa tidak lagi memblokir).</p>`;
   else if (activeBlocking) h += `<p class="warn">Sudah ada request #${vault.active_request} yang Pending (maks 1 request aktif per vault) — tunggu cair/diveto/kedaluwarsa.</p>`;
   else h += `<div>
+    ${rot.expired ? '<p class="hint">Ada proposal rotasi kedaluwarsa tersimpan — tidak memblokir rilis; request ini akan meng-auto-clear-nya atomik di kontrak.</p>' : ''}
     <label>Recipient (G…) — terikat permanen di request ini <input id="req-recipient" spellcheck="false" placeholder="G..."></label>
     <label>Nominal (${escHtml(sym)}, maks cap ${fmtAmount(vault.emergency_cap, sym)} dan sisa kuota 24 jam ${fmtAmount(remaining24, sym)}, maks 7 desimal) <input id="req-amount" inputmode="decimal" placeholder="mis. 1"></label>
     <label>Safeword keluarga <input id="req-safeword" type="password" autocomplete="off"></label>
@@ -663,7 +671,7 @@ async function doActionInner(fn, reqIdx) {
     if ((vault.accepted_guardians || []).includes(wallet)) throw new Error('Anda sudah menerima peran guardian.');
     if (!confirm('Terima peran guardian vault ini?\n\nAnda menyatakan memegang kunci wallet ini sendiri. Tidak ada uang yang bergerak. Fund/request baru terbuka sesudah ketiga guardian menerima peran.')) return;
     args = [u64Sc(id), addrSc(wallet)];
-  } else if (['propose_rotation', 'approve_rotation', 'cancel_rotation', 'execute_rotation'].includes(fn)) {
+  } else if (['propose_rotation', 'approve_rotation', 'cancel_rotation', 'execute_rotation', 'expire_rotation'].includes(fn)) {
     /* Cross-check rotasi segar dari rantai sebelum mengirim apa pun. */
     const fresh = normVault(await readCall('get_vault', [u64Sc(id)]));
     const shownRot = (vault.rotation || [])[0] || null;
@@ -681,7 +689,7 @@ async function doActionInner(fn, reqIdx) {
       if (fresh.guardians.includes(newG)) throw new Error('Guardian baru sudah menjadi guardian vault ini.');
       let missing = false;
       try { missing = (await fetch(`${HORIZON_URL}/accounts/${newG}`)).status === 404; } catch (_) {}
-      if (!confirm(`Usulkan mengganti guardian:\n${oldG}\ndengan:\n${newG}\n\nRotasi hanya berlaku sesudah kedua guardian lain menyetujui + delay ${delayLabel(fresh.delay_secs)} lewat. Owner bisa membatalkan selama menunggu. Selama rotasi pending, request pencairan ditolak.${missing ? '\n\n⚠️ Akun guardian baru belum ditemukan di testnet — periksa alamat huruf demi huruf.' : ''}`)) return;
+      if (!confirm(`Usulkan mengganti guardian:\n${oldG}\ndengan:\n${newG}\n\nRotasi hanya berlaku sesudah kedua guardian lain menyetujui + delay ${delayLabel(fresh.delay_secs)} lewat. Owner bisa membatalkan selama menunggu. Selama proposal rotasi masih hidup, request pencairan ditolak (maksimum 7 hari).${missing ? '\n\n⚠️ Akun guardian baru belum ditemukan di testnet — periksa alamat huruf demi huruf.' : ''}`)) return;
       args = [u64Sc(id), addrSc(wallet), addrSc(oldG), addrSc(newG)];
     } else if (fn === 'approve_rotation') {
       if (!confirm(`Setujui rotasi guardian:\n${freshRot.old_guardian}\n→ ${freshRot.new_guardian}\n\nPersetujuan: ${freshRot.approvals.length} → ${freshRot.approvals.length + 1} dari 2 guardian selain yang diganti. Rotasi berlaku sesudah delay ${fmtTime(freshRot.execute_after)}; owner masih bisa membatalkan.`)) return;
@@ -689,6 +697,12 @@ async function doActionInner(fn, reqIdx) {
     } else if (fn === 'cancel_rotation') {
       if (!confirm('Batalkan proposal rotasi ini (owner)? Request pencairan akan terbuka lagi.')) return;
       args = [u64Sc(id), addrSc(wallet)];
+    } else if (fn === 'expire_rotation') {
+      if (!freshRot) throw new Error('Tidak ada proposal rotasi tersimpan — kontrak menolak #24.');
+      if (Math.floor(Date.now() / 1000) <= Number(freshRot.expires_at))
+        throw new Error('Proposal rotasi belum kedaluwarsa — kontrak menolak #28; rotasi hidup hanya bisa dibatalkan owner.');
+      if (!confirm('Bersihkan proposal rotasi yang sudah kedaluwarsa?\n\nSiapa pun boleh (permissionless), dana tidak bergerak, guardian tidak berubah. Catatan: membersihkan lebih dulu membuka jendela bagi proposal baru sebelum request guardian masuk — jalur tercepat sesudah expiry adalah langsung request pencairan (auto-clear atomik).')) return;
+      args = [u64Sc(id)];
     } else {
       if (!confirm(`Eksekusi rotasi guardian sekarang?\n${freshRot.old_guardian}\n→ ${freshRot.new_guardian}\n\nGuardian baru wajib menerima peran lagi sebelum fund/request lanjut.`)) return;
       args = [u64Sc(id)];
@@ -710,8 +724,8 @@ async function doActionInner(fn, reqIdx) {
     if (!acceptStatus(vault).complete)
       throw new Error(`Request terkunci sampai accept guardian 3/3 (sekarang ${acceptStatus(vault).count}/3).`);
     const nowSec = Math.floor(Date.now() / 1000);
-    if ((vault.rotation || []).length)
-      throw new Error('Ada rotasi guardian pending — request ditolak kontrak (#23) sampai rotasi dieksekusi/dibatalkan owner.');
+    if (rotationStatus(vault, nowSec).blocking)
+      throw new Error('Ada proposal rotasi guardian yang masih hidup — request ditolak kontrak (#23) sampai rotasi dieksekusi, dibatalkan owner, atau kedaluwarsa (maks 7 hari).');
     if (amount > vault.emergency_cap)
       throw new Error(`Nominal melebihi cap darurat ${fmtAmount(vault.emergency_cap, sym)} — ditolak di UI; kontrak juga menegakkan cap yang sama.`);
     if (amount > remainingPeriodCap(vault, nowSec))
@@ -729,7 +743,7 @@ async function doActionInner(fn, reqIdx) {
       const r = await fetch(`${HORIZON_URL}/accounts/${recipient}`);
       recipientMissing = r.status === 404;
     } catch (_) { /* lunak: abaikan */ }
-    if (!confirm(`Request ${fmtAmount(amount, sym)} ke ${recipient}?\n\nSafeword benar hanya membuka request: dana tetap menunggu delay ${delayLabel(vault.delay_secs)}, butuh persetujuan guardian kedua, dan guardian mana pun bisa memveto. Safeword yang diketik terlihat publik di transaksi.${recipientMissing ? '\n\n⚠️ Akun recipient belum ditemukan di testnet — periksa alamatnya huruf demi huruf; bila salah ketik, dana bisa cair ke alamat yang tidak dikuasai siapa pun.' : ''}`)) return;
+    if (!confirm(`Request ${fmtAmount(amount, sym)} ke ${recipient}?\n\nSafeword benar hanya membuka request: dana tetap menunggu delay ${delayLabel(vault.delay_secs)}, butuh persetujuan guardian kedua, dan guardian mana pun bisa memveto. Safeword yang diketik terlihat publik di transaksi.${rotationStatus(vault, nowSec).expired ? '\n\nProposal rotasi kedaluwarsa tersimpan akan di-auto-clear atomik oleh request ini (tidak memblokir rilis).' : ''}${recipientMissing ? '\n\n⚠️ Akun recipient belum ditemukan di testnet — periksa alamatnya huruf demi huruf; bila salah ketik, dana bisa cair ke alamat yang tidak dikuasai siapa pun.' : ''}`)) return;
     args = [u64Sc(id), addrSc(wallet), addrSc(recipient), i128Sc(amount),
       bytesSc(new TextEncoder().encode(safeword))];
   } else if (fn === 'extend_vault_ttl') {

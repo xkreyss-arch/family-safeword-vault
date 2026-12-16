@@ -1,9 +1,9 @@
 'use strict';
 /* Render probe: runs the real docs/family.js browser code in Node with a
    minimal DOM stub against live TESTNET RPC (read-only, no wallet, no tx).
-   Asserts the vault-0 demo detail actually renders the v2 sections:
-   DEMO label, guardian accept 3/3, cumulative 24 h cap, rotation panel,
-   Executed + Vetoed requests. Usage:
+   Asserts the vault-0 demo detail actually renders the v3 sections:
+   DEMO label, guardian accept 3/3, cumulative 24 h cap, rotation panel
+   (empty), Executed request, v3 contract ID. Usage:
      node scripts/family-v2-e2e/render-probe.cjs [vaultId] */
 const fs = require('fs');
 const path = require('path');
@@ -48,7 +48,7 @@ const deadline = Date.now() + 60000;
   const detail = elements['detail-body'] ? elements['detail-body'].innerHTML : '';
   const allow = elements['allowlist-status'] ? elements['allowlist-status'].textContent : '';
   const toast = elements.toast ? elements.toast.textContent : '';
-  if (detail.includes('Accept peran guardian') || Date.now() > deadline) {
+  if ((detail.includes('Accept peran guardian') && allow.includes('terverifikasi')) || Date.now() > deadline) {
     try {
       assert(allow.includes('terverifikasi'), `allowlist not verified: ${allow}`);
       assert(detail.includes('MODE DEMO'), 'DEMO label missing from detail');
@@ -58,10 +58,13 @@ const deadline = Date.now() + 60000;
       assert(detail.includes('kumulatif anti-salami'), 'cumulative cap missing');
       assert(detail.includes('sisa kuota 24 jam'), 'remaining 24 h quota missing');
       assert(detail.includes('Rotasi guardian'), 'rotation panel missing');
+      assert(detail.includes('Tidak ada rotasi pending'), 'empty rotation state missing');
       assert(detail.includes('Executed'), 'Executed request missing');
-      assert(detail.includes('Vetoed'), 'Vetoed request missing');
+      assert(detail.includes('CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD'),
+        'v3 contract ID missing from detail');
+      assert(!detail.includes('batas jujur M1'), 'old M1 disclosure still rendered');
       console.log(`  ok allowlist: ${allow}`);
-      console.log('  ok detail renders DEMO label, accept 3/3, cumulative cap + remaining quota, rotation panel, Executed + Vetoed');
+      console.log('  ok detail renders DEMO label, accept 3/3, cumulative cap + remaining quota, empty rotation panel, Executed, v3 contract ID');
       console.log('RENDER PROBE PASS (read-only, no wallet, 0 transactions sent)');
       process.exit(0);
     } catch (e) {

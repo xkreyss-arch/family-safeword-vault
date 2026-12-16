@@ -4,7 +4,7 @@
 > is in this repo but has **not run publicly yet** — pushing it is blocked by a
 > token without `workflow` scope, so the badge URL returned 404 and the badge
 > was removed rather than left broken. Restore the badge only after the first
-> green public CI run. Local checks are reported in `docs/family-frontend-v2.md`.
+> green public CI run. Local checks are reported in `docs/family-frontend-v3.md`.
 
 **A voice clone can sound exactly like your child. Family money must not move on a voice.**
 
@@ -29,14 +29,22 @@ key, or a leaked safeword alone cannot move the money.
 - **Live frontend (testnet):** https://xkreyss-arch.github.io/titiptuntas/family.html
 - **Demo video (82 s, real testnet recording, English subtitles):**
   https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4
-- **Family vault contract v2 (testnet, current frontend target):**
-  `CAARZDP6Q5XUUM56ZU72LZTAGATW3B3TAWDA67DHWT63QLKJRYCJVDCH`
-  ([explorer](https://stellar.expert/explorer/testnet/contract/CAARZDP6Q5XUUM56ZU72LZTAGATW3B3TAWDA67DHWT63QLKJRYCJVDCH))
+- **Family vault contract v3 (testnet, current frontend target):**
+  `CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD`
+  ([explorer](https://stellar.expert/explorer/testnet/contract/CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD))
   — rolling 24 h cap, guardian rotation/recovery, guardian accept-role
   gate (3/3 before funding), contract delay floor (≥1 h; 60 s only as a
   labelled on-chain DEMO mode), cooldown/expiry/one-active-request,
-  plain-account-only guardians/recipients, salted safeword hash.
-  Evidence: `docs/family-vault-v2.md`, `docs/family-v2-qc-qa.md`.
+  plain-account-only guardians/recipients, salted safeword hash, and the
+  M1 fix: an expired rotation proposal no longer blocks releases (it is
+  auto-cleared atomically by the next `request_release`, or anyone can
+  clear it via the permissionless `expire_rotation`).
+  Evidence: `docs/family-vault-v3.md`, `docs/family-frontend-v3.md`.
+- **Family vault contract v2 (testnet, superseded proof):**
+  `CAARZDP6Q5XUUM56ZU72LZTAGATW3B3TAWDA67DHWT63QLKJRYCJVDCH`
+  ([explorer](https://stellar.expert/explorer/testnet/contract/CAARZDP6Q5XUUM56ZU72LZTAGATW3B3TAWDA67DHWT63QLKJRYCJVDCH))
+  — the C1–C8 deploy; its QC found the M1 rotation-liveness issue that v3
+  closes. Evidence: `docs/family-vault-v2.md`, `docs/family-v2-qc-qa.md`.
 - **Family vault contract v1 (testnet, kill-gate proof below):**
   `CB4YFKQIW4LNKT6TBB2LSXQDNJWCZGTBAVGZR2G7OAPJ5DYAEPRZ7S4H`
   ([explorer](https://stellar.expert/explorer/testnet/contract/CB4YFKQIW4LNKT6TBB2LSXQDNJWCZGTBAVGZR2G7OAPJ5DYAEPRZ7S4H))
@@ -47,13 +55,13 @@ key, or a leaked safeword alone cannot move the money.
 ## Try it in 60 seconds (judges, no wallet)
 
 1. Open https://xkreyss-arch.github.io/titiptuntas/family.html — the judge
-   demo reads **vault 0 of contract v2** live from testnet RPC (no wallet):
-   a labelled DEMO vault where all 3 guardians accepted their role, one
-   guardian was rotated and the replacement re-accepted, request #0
-   **Executed** (1 XLM, counted against the 24 h cap) and request #1
-   **Vetoed** by the rotated guardian. (Pages serves `docs/` from this
-   repo; until the current stack is pushed, the public page may still be
-   the v1 build — the v2 frontend is in `docs/family.html`/`family.js`.)
+   demo reads **vault 0 of contract v3** live from testnet RPC (no wallet):
+   a labelled DEMO vault where all 3 guardians accepted their role, no
+   rotation proposal is stored, and request #0 is **Executed** (1 XLM,
+   counted against the 24 h cap; vault balance 4 XLM). (Pages serves
+   `docs/` from this repo; until the current stack is pushed, the public
+   page may still be the v1 build — the v3 frontend is in
+   `docs/family.html`/`family.js`.)
 2. The kill-gate vault from the real Freighter recording is **vault 1 of
    contract v1** (explorer link above): request #0 is the leaked-safeword
    attack, **Vetoed**; request #1 is **Executed** (+1 XLM exactly to the
@@ -112,28 +120,27 @@ Adversarial QC (96/96 independent probes) and independent QA (fresh clone,
 reproduced from this source): `docs/family-qc.md`, `docs/family-qa.md`.
 Threat model and claim boundaries: `docs/family-threat-qc.md`.
 
-**v2 status, stated exactly:** contract v2 is deployed on testnet with
-25/25 unit tests and a CLI smoke of every changed path (accept 3/3,
-rotation + re-accept, cumulative-cap rejection, delay-floor/demo
-rejections, salted safeword) — `docs/family-vault-v2.md`; independent
-QC/QA verified state, transactions, and WASM hash and found one Medium
-liveness issue (M1, below) — `docs/family-v2-qc-qa.md`. The frontend in
-this repo targets v2 and a read-only RPC probe passes against it
-(`scripts/family-v2-e2e/`), but **a Freighter end-to-end run on v2 has
-not happened yet** — it is scheduled against the final contract once
-the M1 fix-or-accept decision (possible v3) is made. The video above
-is the v1 kill-gate recording.
+**v3 status, stated exactly:** contract v3 is deployed on testnet with
+28/28 unit tests and a CLI smoke of the changed paths (a live unapproved
+rotation still blocks requests with #23 and refuses expiry with #28,
+owner cancel, then a normal delayed release) — `docs/family-vault-v3.md`;
+the v2 QC/QA that found the M1 liveness issue is `docs/family-v2-qc-qa.md`.
+The frontend in this repo targets v3 and read-only RPC/render probes pass
+against it (`scripts/family-v2-e2e/`), but **a Freighter end-to-end run on
+v3 has not happened yet**, and the successful expire/auto-expire path is
+proven by unit tests only (7-day proposal expiry cannot be time-travelled
+on testnet). The video above is the v1 kill-gate recording.
 
 ## Honest limits
 
 - **Testnet only.** No mainnet deployment, no real funds, **no real users
   yet** — every account above is a Friendbot test account.
-- **The proven delay is a labelled 60-second DEMO delay.** In v2 the
+- **The proven delay is a labelled 60-second DEMO delay.** In v2/v3 the
   contract itself enforces the floor: non-demo vaults require ≥1 hour
   and 60 seconds is only possible as stored, labelled `demo_mode`.
   A production-delay (hours/days) release has not been run end to end.
 - **The safeword is not identity proof, and its plaintext is public** in
-  the `request_release` transaction forever. v2 salts the stored hash
+  the `request_release` transaction forever. v2/v3 salt the stored hash
   (`sha256(salt || safeword)`, public salt), which stops rainbow tables
   but not offline brute force of a weak phrase. Assume it leaks — the
   2-of-3 + delay + veto + caps must hold without it. Never reuse a real
@@ -143,19 +150,24 @@ is the v1 kill-gate recording.
   deepfake) can release funds after the delay if the third does not veto.
   The vault protects against outside scammers and one-person panic, not
   against a malicious or deceived majority.
-- **Rotation rescues one guardian, not two — and M1 is open.** v2 adds
-  the cumulative 24 h cap, guardian accept-role (3/3 before funding),
-  and rotation (both other guardians approve + delay + replacement
-  re-accepts; the replaced guardian cannot block their own removal;
-  the owner can only cancel). Two lost guardian keys still lock funds
-  permanently, and two colluding guardians can release up to the 24 h
-  cap. Known Medium (QC finding M1): a pending rotation proposal —
-  *including an expired one* — blocks release requests until the owner
-  cancels it or a replacement rotation executes, so a malicious owner
-  repeating propose/cancel can stall releases indefinitely (without
-  being able to release or rotate alone). Fix-or-accept is pending;
-  the UI discloses it where it bites.
-- **USDC is allowlisted but not yet proven inside the family vault v2.**
+- **Rotation rescues one guardian, not two.** v2/v3 add the cumulative
+  24 h cap, guardian accept-role (3/3 before funding), and rotation (both
+  other guardians approve + delay + replacement re-accepts; the replaced
+  guardian cannot block their own removal; the owner can only cancel).
+  Two lost guardian keys still lock funds permanently, and two colluding
+  guardians can release up to the 24 h cap. The v2 QC Medium M1 is closed
+  in v3 only to this extent: an *expired* rotation proposal no longer
+  blocks releases and needs no owner to clear (auto-cleared atomically by
+  the next request, or anyone's permissionless `expire_rotation`). A
+  *live* unapproved proposal still blocks releases until it expires —
+  at most 7 days per proposal — and a griefer who files a fresh proposal
+  right after expiry, before a guardian's request lands, can extend the
+  block by another 7 days; the atomic auto-clear shrinks that race window
+  to one guardian transaction sent right after expiry but does not remove
+  it mathematically. The successful expire/auto-expire path is unit-test
+  proven only, not live (7-day expiry). The owner can still cancel a
+  legitimate rotation — a deliberate anti-collusion counterweight.
+- **USDC is allowlisted but not yet proven inside the family vault v3.**
   The vault proof above is XLM. (USDC *is* proven end to end in the
   escrow engine below — claims are not transferred between contracts.)
 - Balances, requests, and vetoes are public on-chain. This is not a
@@ -189,7 +201,7 @@ auto-release and dispute fallback, and no platform fee.
 Prerequisites: Rust toolchain (cargo); Stellar CLI only for building/deploying.
 
 ```bash
-# Unit tests — both contracts (25 family-vault v2 + 35 escrow)
+# Unit tests — both contracts (28 family-vault v3 + 35 escrow)
 cargo test --manifest-path contracts/family-vault/Cargo.toml
 cargo test --manifest-path contracts/escrow/Cargo.toml
 
@@ -208,7 +220,7 @@ live probe of the frontend's contract config can be run any time with
 transactions, no secrets).
 
 See `STATUS.md` for project status and the road to submission,
-`docs/family-vault-v2.md` for the current vault contract,
-`docs/family-frontend-v2.md` for the v2 frontend/E2E status, `INTERFACE.md`
+`docs/family-vault-v3.md` for the current vault contract,
+`docs/family-frontend-v3.md` for the v3 frontend/E2E status, `INTERFACE.md`
 for the frozen escrow interface, and `docs/family-threat-qc.md` for the
 threat model behind every claim on this page. License: MIT.

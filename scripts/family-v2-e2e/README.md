@@ -1,13 +1,13 @@
-# Family SafeWord Vault — harness E2E Freighter v2 (siap, belum dijalankan)
+# Family SafeWord Vault — harness E2E Freighter v3 (siap, belum dijalankan)
 
-Status 16 Des 2026: frontend di repo sudah menunjuk kontrak v2
-`CAARZDP6Q5XUUM56ZU72LZTAGATW3B3TAWDA67DHWT63QLKJRYCJVDCH` dan probe
-read-only di folder ini PASS melawan testnet. **E2E Freighter final
-sengaja menunggu kontrak final** — temuan QC M1 (proposal rotasi
-kedaluwarsa tetap memblokir request, `docs/family-v2-qc-qa.md`) mungkin
-melahirkan redeploy v3; menjalankan E2E penuh di v2 lalu mengulang di v3
-membuang satu sesi browser-wallet. Dokumen ini adalah rencana +
-interface yang diasumsikan agar sesi final tinggal eksekusi.
+Status 16 Des 2026: frontend di repo sudah menunjuk kontrak v3
+`CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD` (M1 ditutup:
+proposal rotasi kedaluwarsa tidak memblokir rilis, `expire_rotation`
+permissionless — `docs/family-vault-v3.md`, frontend
+`docs/family-frontend-v3.md`) dan probe read-only + render di folder ini
+PASS melawan testnet. **E2E Freighter di atas v3 belum dijalankan** dan
+tidak diklaim di sini. Dokumen ini adalah rencana + interface yang
+diasumsikan agar sesi final tinggal eksekusi.
 
 Yang sudah ada dan dipakai ulang:
 
@@ -21,10 +21,10 @@ Yang sudah ada dan dipakai ulang:
 - Probe read-only: `probe-readonly.cjs` (simulasi RPC + encoding argumen UI)
   dan `render-probe.cjs` (menjalankan `family.js` asli dengan DOM stub
   melawan RPC live, memastikan detail vault demo me-render label DEMO,
-  accept 3/3, cap kumulatif, panel rotasi) di folder ini (simulasi RPC,
+  accept 3/3, cap kumulatif, panel rotasi kosong, ID v3) di folder ini (simulasi RPC,
   0 tx, tanpa secret). Jalankan sebelum dan sesudah E2E; untuk kontrak
   final lain: `CONTRACT_ID=<C…> node scripts/family-v2-e2e/probe-readonly.cjs`
-  (tambah `SKIP_VAULT0=1` bila vault 0 bukan snapshot demo v2).
+  (tambah `SKIP_VAULT0=1` bila vault 0 bukan snapshot demo v3).
 - Template hasil: `results-template.json` di folder ini.
 
 Yang belum ada: driver Playwright yang mengklik popup Freighter tidak
@@ -46,7 +46,9 @@ Fungsi tulis yang dipanggil UI (`docs/family.js`), urutan argumen persis:
   `execute(vault_id, request_id)`, `expire_request(vault_id, request_id)`.
 - `propose_rotation(vault_id, proposer, old_guardian, new_guardian)`,
   `approve_rotation(vault_id, guardian)`, `cancel_rotation(vault_id, caller)`,
-  `execute_rotation(vault_id)`.
+  `execute_rotation(vault_id)`, `expire_rotation(vault_id)` (permissionless,
+  hanya proposal kedaluwarsa; proposal hidup → `#28`, tanpa proposal → `#24`;
+  proposal kedaluwarsa juga di-auto-clear atomik oleh `request_release`).
 - `extend_vault_ttl(vault_id)`; baca: `get_vault`, `get_request`,
   `vault_count`, `get_token_allowlist`.
 - Field `Vault` yang dirender: `owner, guardians, token, safeword_hash,
@@ -55,14 +57,15 @@ Fungsi tulis yang dipanggil UI (`docs/family.js`), urutan argumen persis:
   executed_releases[{executed_at,amount}], cooldowns, rotation[0..1]`.
   `ReleaseRequest`: `requester, recipient, amount, execute_after,
   expires_at, status (Pending/Executed/Vetoed/Expired), approvals, vetoed_by`.
-- Error yang diterjemahkan UI: 1–27 (15 delay floor/demo, 16 cap 24 jam,
+- Error yang diterjemahkan UI: 1–28 (15 delay floor/demo, 16 cap 24 jam,
   17 accept belum 3/3, 18 sudah accept, 19 request aktif, 20 cooldown,
-  21 request kedaluwarsa, 22 alamat bukan akun polos, 23 rotasi pending,
-  24 tidak ada rotasi, 25 rotasi belum siap, 26 salt, 27 rotasi kedaluwarsa).
+  21 request kedaluwarsa, 22 alamat bukan akun polos, 23 rotasi hidup
+  memblokir, 24 tidak ada proposal rotasi, 25 rotasi belum siap, 26 salt,
+  27 proposal rotasi kedaluwarsa, 28 proposal rotasi belum kedaluwarsa).
 
-Bila v3 menambah fungsi (mis. `expire_rotation` untuk M1) atau mengubah
-field/error di atas, frontend + probe ini wajib diperbarui dan di-probe
-ulang **sebelum** E2E final — E2E tidak boleh menemukan mismatch interface.
+Bila kontrak final mengubah field/error di atas, frontend + probe ini
+wajib diperbarui dan di-probe ulang **sebelum** E2E final — E2E tidak
+boleh menemukan mismatch interface.
 
 ## Selektor UI untuk driver
 
@@ -75,7 +78,8 @@ ulang **sebelum** E2E final — E2E tidak boleh menemukan mismatch interface.
   (`#fund-amount`), `request_release` (`#req-recipient #req-amount
   #req-safeword`), `approve`/`veto`/`execute`/`expire_request`
   (+ `data-req=<id>`), `propose_rotation` (`#rot-old #rot-new`),
-  `approve_rotation`, `cancel_rotation`, `execute_rotation`,
+  `approve_rotation`, `cancel_rotation`, `execute_rotation`, `expire_rotation`
+  (hanya tampil saat proposal kedaluwarsa),
   `extend_vault_ttl`, `reload`. Toast hasil/error: `#toast`.
 - Konfirmasi `confirm()` browser muncul sebelum tiap tx tulis — driver
   wajib menerima dialog secara eksplisit per langkah (screenshot teksnya
@@ -130,14 +134,16 @@ penolakan dibuktikan toast UI + simulasi RPC error yang sama (0 tx).
     sesi final (tidak di-commit tanpa keputusan PM).
 
 Cooldown `#20`, expiry request `#21`, dan proposal rotasi kedaluwarsa
-(M1) tidak bisa ditunggu dalam sesi (1 jam/7 hari) — buktikan via
-simulasi + unit test, nyatakan sebagai batas, jangan diklaim E2E.
+(`expire_rotation` sukses / auto-clear di request) tidak bisa ditunggu
+dalam sesi (1 jam/7 hari) — buktikan via simulasi + unit test, nyatakan
+sebagai batas, jangan diklaim E2E.
 
 ## Kesiapan per 16 Des 2026
 
-- Frontend v2 di repo: config v2, accept 3/3, rotasi, cap kumulatif,
-  delay floor/demo label, onboarding guardian bahasa sederhana, demo
-  vault 0 tanpa wallet. Syntax check + probe helper murni + probe
-  read-only live PASS (lihat laporan divisi frontend v2).
+- Frontend v3 di repo: config v3, accept 3/3, rotasi + expire rotasi
+  kedaluwarsa, cap kumulatif, delay floor/demo label, onboarding guardian
+  bahasa sederhana, demo vault 0 v3 tanpa wallet. Syntax check + probe
+  helper murni + probe read-only/render live PASS (lihat
+  `docs/family-frontend-v3.md`).
 - Belum: push/Pages (token tanpa workflow scope menahan stack),
-  E2E Freighter final (menunggu kontrak final M1/v3), CI hijau publik.
+  E2E Freighter di atas v3, CI hijau publik.

@@ -2,11 +2,12 @@
 /* Read-only probe for the Family SafeWord Vault frontend config.
    Simulates against Stellar TESTNET RPC only: sends NO transactions,
    needs NO secrets/wallet. Verifies that the contract pinned in
-   docs/family.js answers with the v2 interface the UI encodes
-   (accept 3/3 state, rotation state, cumulative-cap records,
-   demo_mode label, salted safeword fields, error codes 15/17/18/22).
+   docs/family.js answers with the v3 interface the UI encodes
+   (accept 3/3 state, empty rotation, cumulative-cap records,
+   demo_mode label, salted safeword fields, error codes 15/18/22/24,
+   expire_rotation with no proposal -> #24 and vault 99 -> #1).
    Usage: node scripts/family-v2-e2e/probe-readonly.cjs
-   Env:   CONTRACT_ID=<C...>   probe another deploy (e.g. future v3)
+   Env:   CONTRACT_ID=<C...>   probe another deploy
           SKIP_VAULT0=1        skip vault-0 snapshot assertions
           RPC_URL=<url>        default https://soroban-testnet.stellar.org */
 const fs = require('fs');
@@ -56,7 +57,29 @@ async function expectError(label, fn, args, code, source) {
   const html = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'family.html'), 'utf8');
   assert(html.includes('MODE DEMO') && html.includes('terima peran'),
     'family.html must label DEMO and explain guardian accept');
-  console.log('  ok family.html DEMO label + guardian onboarding present');
+  assert(html.includes('kontrak v3') && html.includes('expire_rotation'),
+    'family.html must present the v3 demo + expire_rotation bound');
+  assert(!html.includes('batas M1') && !html.includes('belum diperbaiki'),
+    'family.html must not carry the old M1 disclosure');
+  console.log('  ok family.html DEMO label + guardian onboarding + v3 bound, no old M1 text');
+
+  // Pure-helper checks: expired rotation must not block, live must (v3 M1).
+  const now = 2000000000;
+  const rotVault = exp => ({ rotation: [{ old_guardian: 'G1', new_guardian: 'G2',
+    approvals: [], execute_after: exp - 100, expires_at: exp }] });
+  const live = family.rotationStatus(rotVault(now + 10), now);
+  const atExpiry = family.rotationStatus(rotVault(now), now);
+  const stale = family.rotationStatus(rotVault(now - 1), now);
+  assert(live.blocking && live.live && !live.expired, 'live rotation must block');
+  assert(atExpiry.blocking && !atExpiry.expired, 'at expires_at proposal is still live');
+  assert(stale.expired && !stale.blocking && !stale.live, 'expired rotation must not block');
+  assert(family.translateError('Error(Contract, #28)').includes('belum kedaluwarsa'));
+  assert(family.translateError('Error(Contract, #27)').includes('tidak memblokir'));
+  assert.strictEqual(family.CONTRACT_ID,
+    'CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD');
+  assert(family.V2_CONTRACT_ID && family.V1_CONTRACT_ID &&
+    family.V2_CONTRACT_ID !== family.CONTRACT_ID, 'v2/v1 proof constants kept');
+  console.log('  ok rotationStatus live/at-expiry blocks, expired does not; errors 27/28 translated; config = v3');
 
   const [xlm, usdc] = await read('get_token_allowlist', []);
   assert.strictEqual(xlm, family.XLM_SAC);
@@ -75,19 +98,22 @@ async function expectError(label, fn, args, code, source) {
     assert.strictEqual(BigInt(v0.emergency_cap), 20000000n);
     const acc = family.acceptStatus(v0);
     assert.strictEqual(acc.complete, true, `vault 0 accept must be 3/3, got ${acc.count}/3`);
-    assert(Array.isArray(v0.rotation), 'rotation field must exist (v2)');
+    assert(Array.isArray(v0.rotation) && v0.rotation.length === 0,
+      'vault 0 rotation must be empty (v3 smoke proposal was cancelled)');
+    assert.strictEqual(BigInt(v0.balance), 40000000n, 'vault 0 balance = 4 XLM');
+    assert.strictEqual(Number(v0.request_count), 1, 'vault 0 has exactly request #0');
     assert(Array.isArray(v0.executed_releases) && v0.executed_releases.length >= 1,
       'executed_releases (cumulative cap record) must exist');
     const spent = v0.executed_releases.reduce((a, r) => a + BigInt(r.amount), 0n);
     assert.strictEqual(spent, 10000000n, 'vault 0 executed total = 1 XLM');
     assert(v0.safeword_salt && v0.safeword_salt.length === 16, 'salt must be 16 bytes');
     const r0 = await read('get_request', [u64Sc(0), u64Sc(0)]);
-    const r1 = await read('get_request', [u64Sc(0), u64Sc(1)]);
     const status = r => (Array.isArray(r.status) ? r.status[0] : r.status);
     assert.strictEqual(status(r0), 'Executed');
-    assert.strictEqual(status(r1), 'Vetoed');
-    assert(Number(r0.expires_at) > Number(r0.execute_after), 'expires_at must exist (v2)');
-    console.log('  ok vault 0: DEMO label, accept 3/3, rotation field, cumulative record 1 XLM, req0 Executed, req1 Vetoed');
+    assert.strictEqual(BigInt(r0.amount), 10000000n, 'req0 = 1 XLM');
+    assert.strictEqual(r0.approvals.length, 2, 'req0 approvals = 2-of-3');
+    assert(Number(r0.expires_at) > Number(r0.execute_after), 'expires_at must exist');
+    console.log('  ok vault 0 v3: DEMO label, accept 3/3, rotation empty, balance 4 XLM, cumulative record 1 XLM, req0 Executed (2 approvals)');
   }
 
   // Negative simulations with the exact argument encoding the UI sends.
@@ -114,6 +140,10 @@ async function expectError(label, fn, args, code, source) {
     [u64Sc(0), addrSc(guardians[0])], 18, guardians[0]);
   await expectError('approve rotation with none pending', 'approve_rotation',
     [u64Sc(0), addrSc(guardians[0])], 24, guardians[0]);
+  await expectError('expire_rotation with no proposal (v3)', 'expire_rotation',
+    [u64Sc(0)], 24);
+  await expectError('expire_rotation vault 99 (v3)', 'expire_rotation',
+    [u64Sc(99)], 1);
 
   console.log('PROBE PASS (read-only, 0 transactions sent)');
 })().catch(e => { console.error('PROBE FAIL:', e.message); process.exit(1); });

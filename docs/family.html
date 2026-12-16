@@ -38,30 +38,32 @@
 
 <main>
 <section id="demo" class="card highlight">
-  <h2>🎬 Demo juri — tanpa wallet, dibaca live dari kontrak v2</h2>
-  <p>Vault <strong>0</strong> di kontrak v2 adalah vault smoke testnet asli (cap 2 XLM,
+  <h2>🎬 Demo juri — tanpa wallet, dibaca live dari kontrak v3</h2>
+  <p>Vault <strong>0</strong> di kontrak v3 adalah vault smoke testnet asli (cap 2 XLM,
   <span class="badge warn">MODE DEMO</span> delay 60 detik berlabel di kontrak), dibaca langsung
-  dari RPC testnet sekarang — bukan data contoh. State-nya sekaligus menunjukkan fitur v2:
-  ketiga guardian sudah <strong>menerima peran (accept 3/3)</strong>, satu guardian sudah
-  <strong>dirotasi</strong> dan guardian baru menerima peran lagi, dan cap berlaku
-  <strong>kumulatif per 24 jam</strong>.</p>
+  dari RPC testnet sekarang — bukan data contoh. Ketiga guardian sudah
+  <strong>menerima peran (accept 3/3)</strong>, tidak ada proposal rotasi tersimpan
+  (rotasi kosong), dan cap berlaku <strong>kumulatif per 24 jam</strong>.</p>
   <ul>
     <li><strong>Jalur sah — cair terdelay:</strong> request <strong>#0</strong> diminta guardian 1,
     disetujui guardian 2 (2-of-3), menunggu delay demo lewat tanpa veto, lalu di-execute —
-    1 XLM cair ke recipient tercatat, status <span class="badge ok">Executed</span>.
-    Jumlah itu tercatat sebagai kuota 24 jam terpakai di detail vault.</li>
-    <li><strong>Jalur serangan — diveto:</strong> request <strong>#1</strong> (0,5 XLM) diveto oleh
-    guardian hasil rotasi — status <span class="badge bad">Vetoed</span> permanen, dana tidak bergerak.
-    Safeword benar hanya membuka <em>request</em>, tidak pernah mencairkan sendirian.</li>
+    1 XLM cair ke recipient tercatat, status <span class="badge ok">Executed</span>,
+    saldo vault tersisa 4 XLM. Jumlah itu tercatat sebagai kuota 24 jam terpakai di detail vault.</li>
+    <li><strong>Rotasi (smoke CLI kontrak v3, bukan Freighter):</strong> proposal rotasi tanpa
+    persetujuan yang masih hidup menolak request (<code>#23</code>) dan menolak di-expire
+    (<code>#28</code>), lalu dibatalkan owner sebelum request #0 di atas. Proposal yang sudah
+    kedaluwarsa tidak lagi memblokir rilis — ia di-auto-clear saat request berikutnya atau bisa
+    dibersihkan siapa pun (<code>expire_rotation</code>); jalur sukses kedaluwarsa itu terbukti
+    unit test, belum live (expiry 7 hari, testnet tidak bisa time-travel).</li>
   </ul>
   <div class="row">
-    <button type="button" id="btn-demo">Lihat vault 0 v2 (accept 3/3 + rotasi + request #0 cair + #1 diveto)</button>
+    <button type="button" id="btn-demo">Lihat vault 0 v3 (DEMO + accept 3/3 + rotasi kosong + request #0 cair)</button>
   </div>
   <p class="hint">Delay 60 detik hanya sah karena vault ini berlabel DEMO di kontrak
   (<code>demo_mode=true</code>). Vault keluarga sungguhan wajib delay minimal 1 jam —
   floor itu ditegakkan kontrak untuk semua pemanggil, bukan hanya formulir ini.
   Bukti kill-gate Freighter dua jalur (serangan safeword bocor diveto + cair sah) ada di
-  kontrak v1 dan video demo; E2E Freighter di atas v2 belum dijalankan dan tidak diklaim di sini.</p>
+  kontrak v1 dan video demo; E2E Freighter di atas v3 belum dijalankan dan tidak diklaim di sini.</p>
 </section>
 
 <section class="card">
@@ -131,7 +133,7 @@
     <label>Token
       <select id="f-token">
         <option value="XLM" selected>XLM native testnet (default, jalur demo terbukti)</option>
-        <option value="USDC">USDC testnet — allowlisted, BELUM dibuktikan di vault v2 ini; butuh trustline</option>
+        <option value="USDC">USDC testnet — allowlisted, BELUM dibuktikan di vault v3 ini; butuh trustline</option>
       </select>
     </label>
     <label>Cap darurat (maks 7 desimal) <input id="f-cap" inputmode="decimal" placeholder="mis. 50" required></label>
@@ -170,11 +172,16 @@
     yang diganti tidak bisa memblokir rotasinya sendiri, owner hanya bisa membatalkan. Dua kunci
     hilang = dana terkunci permanen. Dua guardian berkolusi tetap bisa mencairkan sampai cap per
     24 jam dan merotasi guardian ketiga bila owner tidak membatalkan dalam jendela delay.</li>
-    <li><strong>Proposal rotasi memblokir pencairan (batas M1):</strong> selama proposal rotasi
-    pending — <em>termasuk yang sudah kedaluwarsa</em> — request pencairan ditolak kontrak.
-    Proposal kedaluwarsa hanya bisa dibersihkan owner (batalkan) atau diganti proposal baru yang
-    benar-benar dieksekusi. Owner jahat yang mengulang usul-batal bisa menahan pencairan tanpa
-    batas, walau tidak bisa mencairkan/merotasi sendirian. Ini dinyatakan apa adanya, belum diperbaiki.</li>
+    <li><strong>Proposal rotasi hidup memblokir pencairan, maksimum 7 hari:</strong> selama proposal
+    rotasi masih hidup, request pencairan ditolak kontrak — termasuk proposal tanpa persetujuan,
+    jadi pengusul jahat bisa menahan rilis sampai proposal itu kedaluwarsa (maksimum 7 hari per
+    proposal; proposal baru tepat sesudah expiry, sebelum request guardian masuk, bisa memperpanjang
+    blokir 7 hari lagi — jendela balapan itu sekecil satu tx guardian tepat sesudah expiry, tetapi
+    tidak hilang secara matematis). Proposal yang sudah kedaluwarsa <em>tidak</em> memblokir rilis:
+    request berikutnya meng-auto-clear-nya atomik, atau siapa pun bisa membersihkannya
+    (<code>expire_rotation</code>, permissionless) tanpa owner. Jalur sukses expire/auto-expire
+    belum terbukti live karena expiry 7 hari — terbukti unit test saja. Owner tetap bisa membatalkan
+    rotasi sah; itu penyeimbang anti-kolusi yang disengaja.</li>
     <li><strong>Accept 3/3 bukan bukti orang berbeda:</strong> fund/request terkunci sampai ketiga
     guardian accept dari wallet masing-masing, tetapi kontrak tidak bisa membuktikan tiga wallet
     itu tiga manusia. Owner yang juga guardian boleh: owner + 1 guardian cukup untuk cair.</li>
@@ -190,11 +197,12 @@
     <li><strong>TTL/keeper:</strong> data vault diperpanjang ±60 hari tiap mutasi. Vault yang diam lebih lama
     butuh keeper berkala (<code>extend_vault_ttl</code>, permissionless; pembayar rent adalah pemanggil) —
     tombolnya ada di detail vault. Dana tidak hilang bila terarsip, tetapi tidak bisa cair sampai di-restore.</li>
-    <li><strong>USDC:</strong> allowlisted di kontrak v2, tetapi belum dibuktikan end-to-end di vault
-    keluarga v2; butuh trustline USDC pihak terkait. Demo terbukti memakai XLM.</li>
-    <li><strong>Belum terbukti di v2:</strong> E2E Freighter di atas frontend v2 ini, pencairan
-    delay produksi jam/hari end-to-end, dan pengguna nyata. Bukti Freighter dua jalur yang ada
-    adalah kill-gate kontrak v1 (video + docs/family-e2e.md).</li>
+    <li><strong>USDC:</strong> allowlisted di kontrak v3, tetapi belum dibuktikan end-to-end di vault
+    keluarga v3; butuh trustline USDC pihak terkait. Demo terbukti memakai XLM.</li>
+    <li><strong>Belum terbukti di v3:</strong> E2E Freighter di atas frontend v3 ini, jalur sukses
+    expire/auto-expire rotasi live (7 hari), pencairan delay produksi jam/hari end-to-end, dan
+    pengguna nyata. Bukti Freighter dua jalur yang ada adalah kill-gate kontrak v1
+    (video + docs/family-e2e.md).</li>
     <li>Testnet bisa di-reset SDF; ini bukan mainnet, belum ada pengguna nyata, dan vault delay
     60 detik berlabel MODE DEMO di kontrak dan di mana pun ia muncul di UI.</li>
   </ul>
@@ -202,7 +210,7 @@
 </main>
 
 <footer>
-  <p>Kontrak v2 testnet <code id="contract-id"></code> (ID kontrak untuk verifikasi — <strong>bukan</strong>
+  <p>Kontrak v3 testnet <code id="contract-id"></code> (ID kontrak untuk verifikasi — <strong>bukan</strong>
   alamat tujuan transfer manual) ·
   <a id="contract-explorer" target="_blank" rel="noopener">explorer</a> ·
   <a href="index.html">TitipTuntas (escrow milestone)</a> ·
