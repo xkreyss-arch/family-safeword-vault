@@ -125,11 +125,20 @@ Threat model and claim boundaries: `docs/family-threat-qc.md`.
 rotation still blocks requests with #23 and refuses expiry with #28,
 owner cancel, then a normal delayed release) — `docs/family-vault-v3.md`;
 the v2 QC/QA that found the M1 liveness issue is `docs/family-v2-qc-qa.md`.
-The frontend in this repo targets v3 and read-only RPC/render probes pass
-against it (`scripts/family-v2-e2e/`), but **a Freighter end-to-end run on
-v3 has not happened yet**, and the successful expire/auto-expire path is
-proven by unit tests only (7-day proposal expiry cannot be time-travelled
-on testnet). The video above is the v1 kill-gate recording.
+The frontend in this repo targets v3, read-only RPC/render probes pass
+against it (`scripts/family-v2-e2e/`), and **a Freighter end-to-end run on
+v3 was completed 16 Dec 2026** (vault 1 of v3: create, guardian accept
+3/3 with fund locked before, wrong-safeword #8 and over-cap rejections,
+leaked-safeword attack vetoed, legitimate 1 XLM release after the DEMO
+delay, cumulative 24 h cap blocking 1.5 XLM with #16, guardian rotation
+with re-accept and the new guardian releasing 0.5 XLM; recipient
+10000 → 10001.5 XLM exactly) — `docs/family-e2e-v3.md`. That run drove
+this repo's UI served locally (byte-identical files); **the v3 frontend
+is not yet live on Pages** (stack not pushed, public page may still be
+the v1 build), public CI is not green yet, and the successful
+expire/auto-expire path is proven by unit tests only (7-day proposal
+expiry cannot be time-travelled on testnet). The video above is the v1
+kill-gate recording.
 
 ## Honest limits
 
