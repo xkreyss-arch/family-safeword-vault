@@ -50,3 +50,11 @@ PM bertanggung jawab ke Naufal. Perintah: 15 Des 2026 13:53 WIB "stellar aja". T
 - 15 Des 14:24 WIB QC diff GO build fase 2, interface beku disahkan PM. Repo publik https://github.com/xkreyss-arch/titiptuntas commit df011ec. Vonis PM fase 1: GO fase 2 dengan syarat Judgement/panel.
 - 15 Des ~19:43 WIB Fase 2 core selesai: kontrak + 17 test hijau + deploy + smoke testnet, bukti docs/fase2-core.md.
 - 15 Des ~20:16 WIB QC+QA frontend fase 3: QC GO/QA PASS sesudah fix High terms cross-check; Freighter write belum teruji browser.
+
+## Family Vault v2/v3 + E2E (16 Des 2026, persetujuan 09:59 WIB)
+- Kontrak v2 C1-C8 live `CAARZDP6Q5XUUM56ZU72LZTAGATW3B3TAWDA67DHWT63QLKJRYCJVDCH` (25/25 test), v3 M1 live `CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD` (28/28 test, expire_rotation permissionless + auto-clear proposal kedaluwarsa).
+- Frontend v3 (config v3, accept 3/3, rotasi, cap kumulatif 24 jam, delay floor/demo label, salt safeword, onboarding guardian dibantu, demo vault 0 tanpa wallet) probe read-only/render PASS.
+- E2E Freighter v3 vault #1 LULUS 20 tx SUCCESS (docs/family-e2e-v3.md): veto serangan safeword bocor, cair sah 1 XLM sesudah delay DEMO, cap kumulatif #16, rotasi+re-accept+guardian baru 0,5 XLM, recipient 10000→10001,5 persis. UI diuji disajikan lokal identik repo; Pages v3 sesudah push stack ini.
+- CI: workflow disiapkan lokal, push file workflow tertahan token tanpa workflow scope; badge dicabut jujur (404), stack diterbitkan tanpa file workflow. CI hijau publik belum diklaim; butuh aksi token Naufal.
+- Panel sebelum frontend v3/E2E: 2 OK 2 NO bersyarat frontend v1+CI tak terlihat+nol traksi; panel ulang + QA fresh clone + Judgement sesudah publish.
+- Paket pasar keluarga siap, nol dikirim; pengiriman per target atas persetujuan Naufal.

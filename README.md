@@ -1,10 +1,11 @@
 # Family SafeWord Vault — on the TitipTuntas escrow engine
 
-> **CI status (honest):** the GitHub Actions workflow (`.github/workflows/ci.yml`)
-> is in this repo but has **not run publicly yet** — pushing it is blocked by a
-> token without `workflow` scope, so the badge URL returned 404 and the badge
-> was removed rather than left broken. Restore the badge only after the first
-> green public CI run. Local checks are reported in `docs/family-frontend-v3.md`.
+> **CI status (honest):** a GitHub Actions workflow is prepared but **not yet
+> published** — pushing workflow files is blocked by a token without
+> `workflow` scope, so the badge URL returned 404 and the badge was removed
+> rather than left broken. The rest of this repo is published without it.
+> Restore the badge only after the first green public CI run. Local checks
+> are reported in `docs/family-frontend-v3.md`.
 
 **A voice clone can sound exactly like your child. Family money must not move on a voice.**
 
