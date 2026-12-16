@@ -92,7 +92,7 @@ Friendbot testnet, secret di luar repo. Safeword uji dinyatakan bocor
 seperti kill-gate v1. Semua tx tulis lewat UI + popup Freighter nyata;
 penolakan dibuktikan toast UI + simulasi RPC error yang sama (0 tx).
 
-1. **Demo tanpa wallet**: buka `family.html` tanpa connect — vault 0
+1. **Demo tanpa wallet**: buka halaman utama (`docs/index.html`) tanpa connect — vault 0
    termuat, label MODE DEMO + accept 3/3 + sisa kuota 24 jam terlihat.
 2. **Create DEMO** (owner): cap 2, delay 60 DEMO, 3 guardian. Screenshot
    konfirmasi berlabel DEMO. Catat vault id + tx.

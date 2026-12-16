@@ -75,7 +75,7 @@ SACs on testnet) is immutable from the constructor.
 
 ## Proof (testnet, real Freighter, real transactions)
 
-- Live frontend (judge demo, no wallet): https://xkreyss-arch.github.io/titiptuntas/family.html
+- Live frontend (judge demo, no wallet): https://xkreyss-arch.github.io/family-safeword-vault/
 - Contract v3: CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD
 - 20-transaction end-to-end run on vault 1: guardian accept 3/3 with
   funding locked before, leaked-safeword attack vetoed, legitimate
@@ -97,12 +97,12 @@ SACs on testnet) is immutable from the constructor.
   time cut and disclosed, opening call card generated and labelled
   SIMULATED, persistent testnet/DEMO-delay label;
   evidence `docs/family-e2e-ui-redesign.md`)
-  https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4 ;
+  https://xkreyss-arch.github.io/family-safeword-vault/demo-family-attack.mp4 ;
   v1 kill-gate screen recording (82 s)
-  https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4 ; and,
+  https://xkreyss-arch.github.io/family-safeword-vault/demo-family.mp4 ; and,
   distinct from the attack recording, a v3 screenshot montage of the
   same Freighter run (80 s, labelled not a screen recording)
-  https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4
+  https://xkreyss-arch.github.io/family-safeword-vault/demo-family-v3.mp4
 
 ## Prior art — what already exists, and what is different here
 
@@ -173,10 +173,10 @@ is already in the UI; it has not been usability-tested with them yet).
 
 | Item | Nilai |
 |---|---|
-| Repo publik | https://github.com/xkreyss-arch/titiptuntas |
-| Frontend hero (Pages, live, byte-identik) | https://xkreyss-arch.github.io/titiptuntas/family.html |
-| Frontend fondasi escrow | https://xkreyss-arch.github.io/titiptuntas/ |
-| Video demo 82 dtk (rekaman kill-gate **v1**, subtitle Inggris) | https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4 |
+| Repo publik | https://github.com/xkreyss-arch/family-safeword-vault |
+| Frontend hero (Pages, live, byte-identik) | https://xkreyss-arch.github.io/family-safeword-vault/ |
+| Frontend fondasi escrow | https://xkreyss-arch.github.io/family-safeword-vault/escrow.html |
+| Video demo 82 dtk (rekaman kill-gate **v1**, subtitle Inggris) | https://xkreyss-arch.github.io/family-safeword-vault/demo-family.mp4 |
 | Kontrak family vault **v3** (target frontend) | `CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD` |
 | Explorer v3 | https://stellar.expert/explorer/testnet/contract/CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD |
 | Kontrak v2 (superseded, bukti QC M1) | `CAARZDP6Q5XUUM56ZU72LZTAGATW3B3TAWDA67DHWT63QLKJRYCJVDCH` |
@@ -185,8 +185,8 @@ is already in the UI; it has not been usability-tested with them yet).
 | Jaringan | Stellar **testnet** saja |
 | Lisensi | MIT |
 | BUIDL URL DoraHacks | `[BELUM ADA: terisi sesudah submit 28 Des]` |
-| Video serangan UI redesign (utama) | https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4 (URL sama seperti cut lama; file `docs/demo-family-attack.mp4`; 74,3 dtk **rekaman layar nyata** run Freighter UI redesign vault #4, subtitle Inggris, hanya jeda tunggu dipotong dan dinyatakan, kartu panggilan pembuka generated berlabel SIMULATED, label persisten testnet/DEMO-delay; disclosure `docs/family-video-attack.md`, bukti E2E `docs/family-e2e-ui-redesign.md`) |
-| Video v3 montase | https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4 (live Pages, byte-identik `docs/demo-family-v3.mp4` di repo; 80 dtk montase screenshot run nyata yang sama, berlabel bukan rekaman — berbeda dari video serangan) |
+| Video serangan UI redesign (utama) | https://xkreyss-arch.github.io/family-safeword-vault/demo-family-attack.mp4 (URL sama seperti cut lama; file `docs/demo-family-attack.mp4`; 74,3 dtk **rekaman layar nyata** run Freighter UI redesign vault #4, subtitle Inggris, hanya jeda tunggu dipotong dan dinyatakan, kartu panggilan pembuka generated berlabel SIMULATED, label persisten testnet/DEMO-delay; disclosure `docs/family-video-attack.md`, bukti E2E `docs/family-e2e-ui-redesign.md`) |
+| Video v3 montase | https://xkreyss-arch.github.io/family-safeword-vault/demo-family-v3.mp4 (live Pages, byte-identik `docs/demo-family-v3.mp4` di repo; 80 dtk montase screenshot run nyata yang sama, berlabel bukan rekaman — berbeda dari video serangan) |
 | Unggahan YouTube | `[BELUM ADA: bila form mewajibkan YouTube]` |
 
 ## 4. Tx kunci (explorer, semua SUCCESS)
@@ -238,7 +238,7 @@ cair sah `d9e2760014849974488dcf637d4a80e6febef68e2fa794963be9c82646f45626`.
 
 ## 5. Judge path 60 detik (tanpa wallet)
 
-1. Buka https://xkreyss-arch.github.io/titiptuntas/family.html — demo
+1. Buka https://xkreyss-arch.github.io/family-safeword-vault/ — demo
    juri membaca **vault 0 kontrak v3** live dari RPC testnet: MODE DEMO
    berlabel, accept 3/3, request #0 **Executed** 1 XLM terhitung cap
    24 jam, saldo vault 4 XLM.
@@ -247,12 +247,12 @@ cair sah `d9e2760014849974488dcf637d4a80e6febef68e2fa794963be9c82646f45626`.
    execute vault 2 `6ea35f82…`: cair delay produksi 1 jam nyata via CLI
    (bukan Freighter), recipient +1,0000000 XLM persis.
 3. (Opsional) Tonton video serangan 74,3 detik =
-   https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4
+   https://xkreyss-arch.github.io/family-safeword-vault/demo-family-attack.mp4
    rekaman layar nyata run Freighter UI redesign vault #4 (subtitle
    Inggris, jeda tunggu dipotong dan dinyatakan, label
    testnet/DEMO-delay persisten); 82
    detik = rekaman kill-gate v1; 80 detik
-   https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4 =
+   https://xkreyss-arch.github.io/family-safeword-vault/demo-family-v3.mp4 =
    montase screenshot run v3 yang sama (bukan rekaman), live di Pages.
 4. (Opsional, wallet) Freighter → Testnet → Friendbot → buat vault
    sendiri; guardian wajib accept 3/3 sebelum fund; delay 60 detik
@@ -261,7 +261,7 @@ cair sah `d9e2760014849974488dcf637d4a80e6febef68e2fa794963be9c82646f45626`.
 One-command run lokal (dari README):
 `cargo test --manifest-path contracts/family-vault/Cargo.toml` (28/28),
 `cargo test --manifest-path contracts/escrow/Cargo.toml` (35/35),
-`python3 -m http.server --directory docs 8000` lalu buka `/family.html`.
+`python3 -m http.server --directory docs 8000` lalu buka `/`.
 
 ## 6. Batas klaim jujur (persis — jangan dilonggarkan di form mana pun)
 
@@ -290,12 +290,12 @@ One-command run lokal (dari README):
   panggilan generated berlabel SIMULATED; tiga sesi browser berurutan
   pada vault yang sama, dinyatakan di `docs/family-video-attack.md`),
   URL Pages yang sama seperti cut lama
-  https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4
+  https://xkreyss-arch.github.io/family-safeword-vault/demo-family-attack.mp4
   file `docs/demo-family-attack.mp4`; video v1 = rekaman layar; video
   v3 = montase
   screenshot berlabel (bukan rekaman, berbeda dari video serangan),
   live di Pages
-  https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4
+  https://xkreyss-arch.github.io/family-safeword-vault/demo-family-v3.mp4
   byte-identik repo; frontend live = v3 byte-identik; E2E v3 dijalankan
   atas UI repo disajikan lokal (file sama persis dengan Pages).
 - **CI publik belum hijau/belum ter-publish** (workflow
@@ -382,11 +382,11 @@ Langkah Naufal (satu-satunya yang butuh dia — token/izin):
 1. Buat token GitHub baru (atau perbarui yang ada) dengan scope
    **`workflow`** (classic PAT: centang `workflow`; fine-grained:
    permission *Workflows: Read and write* untuk repo
-   `xkreyss-arch/titiptuntas`), lalu pasang sebagai kredensial push yang
+   `xkreyss-arch/family-safeword-vault`), lalu pasang sebagai kredensial push yang
    dipakai agen — atau lakukan langkah 2 sendiri dari mesinnya.
 2. Pindahkan + push:
    ```bash
-   cd stellar-hacks   # clone repo titiptuntas
+   cd stellar-hacks   # clone repo family-safeword-vault
    mkdir -p .github/workflows
    git mv ci/ci.yml.pending .github/workflows/ci.yml
    git commit -m "CI: publish workflow"

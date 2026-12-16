@@ -56,7 +56,7 @@ jobs:
           node --check docs/app.js
       - name: Required static files exist and are non-empty
         run: |
-          for f in docs/family.html docs/family.js docs/index.html \
+          for f in docs/index.html docs/family.js docs/escrow.html \
                    docs/app.js docs/demo-family.mp4 docs/demo-family-v3.mp4; do
             test -s "$f" || { echo "missing or empty: $f"; exit 1; }
           done
@@ -65,7 +65,7 @@ jobs:
       - name: Frontend targets the v3 contract
         run: |
           grep -q "CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD" docs/family.js
-          grep -q "family.html" docs/index.html
+          grep -q "Brankas Keluarga" docs/index.html
       # The read-only RPC probe (scripts/family-v2-e2e/probe-readonly.cjs)
       # is deliberately NOT run in CI: it depends on live testnet RPC and
       # would make CI flaky for reasons unrelated to this repo. Run it

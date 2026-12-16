@@ -30,7 +30,7 @@ convincingly fools two guardians at once still wins (see *Honest limits*).
 What the contract guarantees is narrower and provable — panic, one stolen
 key, or a leaked safeword alone cannot move the money.
 
-- **Live frontend (testnet):** https://xkreyss-arch.github.io/titiptuntas/family.html
+- **Live frontend (testnet):** https://xkreyss-arch.github.io/family-safeword-vault/
 - **Demo videos (English subtitles, Stellar testnet):**
   **attack video — real screen recording** of the redesigned-UI
   Freighter run on vault #4 (setup → accept 3/3 → fund → leaked-safeword
@@ -38,17 +38,17 @@ key, or a leaked safeword alone cannot move the money.
   74.3 s, only waiting/loading time cut (disclosed on screen; opening
   call card is generated and labelled SIMULATED), persistent
   "STELLAR TESTNET · DEMO DELAY 60s (PRODUCTION ≥1H)" label —
-  https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4
+  https://xkreyss-arch.github.io/family-safeword-vault/demo-family-attack.mp4
   (same URL as the previous pre-redesign cut; file
   `docs/demo-family-attack.mp4`; disclosure
   `docs/family-video-attack.md`, E2E evidence
   `docs/family-e2e-ui-redesign.md`); v1 kill-gate screen
   recording, 82 s —
-  https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4; and,
+  https://xkreyss-arch.github.io/family-safeword-vault/demo-family.mp4; and,
   distinct from the attack recording, the v3 end-to-end **screenshot
   montage** of the same Freighter run (not a screen recording, labelled
   as such), 80 s —
-  https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4
+  https://xkreyss-arch.github.io/family-safeword-vault/demo-family-v3.mp4
   (live on Pages, byte-identical to `docs/demo-family-v3.mp4`;
   `docs/family-video-v3.md`). The v3 proof itself is the transactions
   below.
@@ -77,7 +77,7 @@ key, or a leaked safeword alone cannot move the money.
 
 ## Try it in 60 seconds (judges, no wallet)
 
-1. Open https://xkreyss-arch.github.io/titiptuntas/family.html — the judge
+1. Open https://xkreyss-arch.github.io/family-safeword-vault/ — the judge
    demo reads **vault 0 of contract v3** live from testnet RPC (no wallet):
    a labelled DEMO vault where all 3 guardians accepted their role, no
    rotation proposal is stored, and request #0 is **Executed** (1 XLM,
@@ -104,7 +104,7 @@ key, or a leaked safeword alone cannot move the money.
    `docs/ui-redesign/after-pending-live-1280.png`. Watch it as a real
    screen recording (74.3 s, English subtitles, waiting time cut and
    disclosed, testnet/DEMO-delay label throughout):
-   https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4
+   https://xkreyss-arch.github.io/family-safeword-vault/demo-family-attack.mp4
 3. The production-delay proof is **vault 2 of contract v3**: a non-demo
    vault (`delay_secs=3600`, `demo_mode=false`) driven end to end via
    Stellar CLI on testnet — create → guardian accept 3/3 → fund 3 XLM →
@@ -316,7 +316,7 @@ of the real run, not a recording.
 
 Family SafeWord Vault reuses the patterns proven first in **TitipTuntas**,
 a milestone escrow for Indonesian freelancers who work outside platforms
-(live at https://xkreyss-arch.github.io/titiptuntas/): on-chain term
+(live at https://xkreyss-arch.github.io/family-safeword-vault/escrow.html): on-chain term
 acceptance before funding, anti-ghosting auto-release after a review
 window, arbiter dispute splits with a 14-day 50/50 fallback so funds can
 never lock forever, immutable token allowlist, no admin, public receipts.
@@ -346,7 +346,7 @@ cargo test --manifest-path contracts/escrow/Cargo.toml
 # Frontend: zero-build static files in docs/ (GitHub Pages).
 # Serve locally with any static server, e.g.:
 python3 -m http.server --directory docs 8000
-# then open http://localhost:8000/family.html
+# then open http://localhost:8000/
 ```
 
 CI (`ci/ci.yml.pending`, prepared but **not yet published or run

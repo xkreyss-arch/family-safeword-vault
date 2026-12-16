@@ -54,14 +54,14 @@ async function expectError(label, fn, args, code, source) {
 
 (async () => {
   console.log(`contract ${CONTRACT_ID} via ${RPC_URL} (read-only simulations)`);
-  const html = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'family.html'), 'utf8');
-  assert(html.includes('MODE DEMO') && html.includes('terima peran'),
-    'family.html must label DEMO and explain guardian accept');
-  assert(html.includes('kontrak v3') && html.includes('expire_rotation'),
-    'family.html must present the v3 demo + expire_rotation bound');
+  const html = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'index.html'), 'utf8');
+  assert(html.includes('mode contoh (demo)') && html.includes('Terima peran'),
+    'index.html (Family Vault hero) must label DEMO and explain guardian accept');
+  assert(html.includes('kontrak v3') && html.includes('kedaluwarsa'),
+    'index.html (Family Vault hero) must present the v3 demo + expire_rotation bound');
   assert(!html.includes('batas M1') && !html.includes('belum diperbaiki'),
-    'family.html must not carry the old M1 disclosure');
-  console.log('  ok family.html DEMO label + guardian onboarding + v3 bound, no old M1 text');
+    'index.html (Family Vault hero) must not carry the old M1 disclosure');
+  console.log('  ok index.html DEMO label + guardian onboarding + v3 bound, no old M1 text');
 
   // Pure-helper checks: expired rotation must not block, live must (v3 M1).
   const now = 2000000000;
@@ -74,7 +74,7 @@ async function expectError(label, fn, args, code, source) {
   assert(atExpiry.blocking && !atExpiry.expired, 'at expires_at proposal is still live');
   assert(stale.expired && !stale.blocking && !stale.live, 'expired rotation must not block');
   assert(family.translateError('Error(Contract, #28)').includes('belum kedaluwarsa'));
-  assert(family.translateError('Error(Contract, #27)').includes('tidak memblokir'));
+  assert(family.translateError('Error(Contract, #27)').includes('tidak menahan permintaan'));
   assert.strictEqual(family.CONTRACT_ID,
     'CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD');
   assert(family.V2_CONTRACT_ID && family.V1_CONTRACT_ID &&

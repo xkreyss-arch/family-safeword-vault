@@ -32,7 +32,7 @@ const sandbox = {
     getElementById: element,
     querySelectorAll() { return []; },
   },
-  location: { search: `?vault=${vaultId}`, origin: 'http://localhost', pathname: '/family.html' },
+  location: { search: `?vault=${vaultId}`, origin: 'http://localhost', pathname: '/' },
   navigator: {},
 };
 sandbox.window = sandbox;

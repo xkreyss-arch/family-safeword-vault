@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TitipTuntas — Escrow Milestone Freelancer (Stellar TESTNET)</title>
+<meta name="description" content="Escrow milestone freelancer Indonesia di Soroban Stellar testnet: link escrow, accept syarat on-chain, auto-release anti-ghosting, dispute arbiter + fallback 50/50, kuitansi publik.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="testnet-banner">⚠️ STELLAR <strong>TESTNET</strong> — dana uji coba, bukan uang nyata. Bukan mainnet.</div>
+<header>
+  <h1>TitipTuntas</h1>
+  <p class="tagline">Escrow milestone untuk freelancer Indonesia di luar platform: dana terkunci di muka,
+  cair per milestone, auto-release bila klien diam, sengketa diputus arbiter yang disepakati —
+  atau fallback 50/50 bila arbiter diam 14 hari. Tanpa admin, tanpa fee platform.</p>
+  <div id="allowlist-status" class="status-line">Memeriksa kontrak &amp; allowlist token di testnet…</div>
+  <div class="wallet-bar">
+    <button id="btn-connect" type="button">Hubungkan Freighter (testnet)</button>
+    <span id="wallet-info">Wallet belum terhubung — mode demo baca-saja tetap bisa dipakai tanpa wallet.</span>
+  </div>
+  <p class="hint">Belum punya akun testnet? Buat akun di Freighter, ganti jaringan ke <em>Testnet</em>,
+  lalu danai gratis via <a href="https://friendbot.stellar.org" target="_blank" rel="noopener">Friendbot</a>.
+  Jangan pernah kirim token manual ke alamat kontrak — dana hanya masuk lewat tombol <em>Fund</em> di halaman ini.</p>
+</header>
+
+<main>
+<section id="demo" class="card highlight">
+  <h2>🎬 Demo juri 60 detik — tanpa wallet</h2>
+  <p>Ini escrow smoke testnet asli yang sudah selesai (dibaca langsung dari RPC testnet sekarang,
+  bukan data contoh): escrow <strong>0</strong> = approve 1 XLM + auto-release timeout 2 XLM (review demo 60 detik);
+  escrow <strong>1</strong> = dispute → putusan arbiter 70/30 (2,1 / 0,9 XLM). Klik, baca kuitansi publiknya,
+  lalu cek sendiri di explorer.</p>
+  <div class="row">
+    <button type="button" class="demo-btn" data-escrow="0">Lihat escrow 0 (approve + timeout)</button>
+    <button type="button" class="demo-btn" data-escrow="1">Lihat escrow 1 (dispute 70/30)</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Buka escrow / link dari klien</h2>
+  <div class="row">
+    <label>ID escrow <input id="open-id" type="number" min="0" step="1" placeholder="mis. 0"></label>
+    <button id="btn-open" type="button">Buka</button>
+  </div>
+  <p class="hint">Link escrow dari klien berbentuk <code>?escrow=ID#terms=…</code> — syarat lengkap ada di
+  fragment link (tidak dikirim ke server), dan halaman ini memverifikasi hash SHA-256 syarat itu cocok
+  dengan <code>terms_hash</code> on-chain sebelum tombol accept aktif.</p>
+</section>
+
+<section id="detail-section" class="card" hidden>
+  <h2 id="detail-title">Detail escrow</h2>
+  <div id="detail-body">Memuat dari RPC testnet…</div>
+</section>
+
+<section class="card">
+  <h2>Buat escrow baru (klien)</h2>
+  <p class="hint">Alur: buat link → freelancer meninjau &amp; accept syarat on-chain → baru klien bisa fund.
+  Dana tidak bisa bergerak sebelum freelancer accept. Syarat (judul, deskripsi, milestone, pihak, token,
+  aturan cancel/fallback) di-hash SHA-256 dan hash-nya yang naik on-chain; isi syarat tetap di link.</p>
+  <form id="create-form">
+    <label>Judul proyek <input id="f-title" required maxlength="120" placeholder="mis. Landing page toko kopi"></label>
+    <label>Deskripsi &amp; syarat kerja <textarea id="f-desc" rows="3" maxlength="2000" placeholder="Ruang lingkup, deliverable, kriteria selesai…"></textarea></label>
+    <label>Alamat freelancer (G…) <input id="f-freelancer" required spellcheck="false" placeholder="G..."></label>
+    <label>Alamat arbiter (G…) — ditampilkan apa adanya ke freelancer
+      <input id="f-arbiter" required spellcheck="false" placeholder="G..."></label>
+    <p class="warn">⚠️ Pastikan arbiter adalah akun yang dikenal &amp; dipercaya kedua pihak. Arbiter aktif bisa
+    memutus sengketa 0–100% ke pihak mana pun. Bila arbiter tidak dikenal, jangan lanjutkan.</p>
+    <label>Token
+      <select id="f-token">
+        <option value="XLM" selected>XLM native testnet (default, jalur demo terbukti)</option>
+        <option value="USDC">USDC testnet — allowlisted, BELUM smoke end-to-end; butuh trustline kedua pihak</option>
+      </select>
+    </label>
+    <div id="milestone-rows"></div>
+    <div class="row">
+      <button id="btn-add-ms" type="button">+ Tambah milestone (maks 20)</button>
+      <strong id="create-total">Total: 0</strong>
+    </div>
+    <div id="disclosure-create"></div>
+    <button id="btn-create" type="submit">Buat link escrow (tanda tangan Freighter)</button>
+    <div id="create-result"></div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Aturan yang disepakati sebelum accept (jujur, apa adanya)</h2>
+  <ul>
+    <li><strong>Cancel sepihak pra-submit:</strong> selama belum ada milestone yang di-submit/dispute,
+    klien bisa membatalkan escrow kapan pun (sebelum fund tanpa transfer; sesudah fund, milestone
+    <em>Pending</em> yang tersisa kembali ke klien). Freelancer: submit bukti kerja segera setelah selesai.</li>
+    <li><strong>Kekuasaan arbiter 0–100%:</strong> arbiter yang aktif bisa memberi 0% sampai 100% milestone
+    sengketa ke freelancer; sisanya ke klien (sisa pembulatan ke klien).</li>
+    <li><strong>Fallback 50/50:</strong> bila arbiter diam lebih dari 14 hari sejak dispute, siapa pun bisa
+    memicu split 50/50 yang sudah disepakati di muka — dana tidak bisa terkunci selamanya oleh arbiter.</li>
+    <li><strong>Review window:</strong> default 72 jam. Nilai 60 detik adalah <em>mode demo</em> berlabel,
+    bukan untuk proyek nyata.</li>
+    <li><strong>USDC:</strong> allowlisted di kontrak, tetapi belum dibuktikan end-to-end; butuh trustline
+    USDC kedua pihak sebelum accept/fund/pencairan. Demo terbukti memakai XLM.</li>
+    <li><strong>TTL/keeper:</strong> data escrow diperpanjang ±60 hari tiap mutasi. Escrow berdeadline
+    &gt;60 hari butuh kunjungan/keeper berkala (<code>extend_escrow_ttl</code>, permissionless; pembayar
+    rent adalah pemanggil).</li>
+    <li>Tidak ada admin/pause/withdraw. Pihak, token, nominal, deadline, dan syarat tidak bisa diubah
+    sesudah dibuat — perubahan berarti escrow/link baru.</li>
+  </ul>
+</section>
+</main>
+
+<footer>
+  <p>Kontrak testnet <code id="contract-id"></code> (ID kontrak untuk verifikasi — <strong>bukan</strong>
+  alamat tujuan transfer manual) ·
+  <a id="contract-explorer" target="_blank" rel="noopener">explorer</a> ·
+  <a href="./">Family SafeWord Vault (brankas keluarga 2-of-3)</a> ·
+  <a href="https://github.com/xkreyss-arch/family-safeword-vault" target="_blank" rel="noopener">source &amp; bukti smoke</a></p>
+  <p id="toast" role="status"></p>
+</footer>
+
+<script src="vendor/stellar-sdk.min.js"></script>
+<script src="vendor/freighter-api.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
