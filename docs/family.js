@@ -20,44 +20,44 @@ const DEMO_DELAY_SECS = 60; // hanya sah bila demo_mode=true tersimpan di kontra
 const PERIOD_SECS = 86400; // jendela cap kumulatif rolling 24 jam (C1)
 
 const ERRORS_ID = {
-  1: 'Vault tidak ditemukan.',
-  2: 'Request tidak ditemukan di vault ini.',
-  3: 'Tidak berwenang: wallet ini bukan guardian vault tersebut.',
-  4: 'Guardian tidak valid: harus tepat 3 alamat berbeda.',
-  5: 'Nominal/cap tidak valid (harus > 0).',
-  6: 'Melebihi cap darurat vault — request ditolak kontrak, dana tidak bergerak.',
-  7: 'Saldo tercatat vault tidak cukup untuk jumlah itu.',
-  8: 'Safeword salah — request ditolak. (Safeword benar pun tidak mencairkan apa pun sendirian.)',
-  9: 'Status request tidak valid untuk aksi ini (mungkin sudah diveto/dieksekusi — muat ulang).',
-  10: 'Delay wajib belum lewat — dana belum boleh cair, approve cepat tidak memotong delay.',
-  11: 'Persetujuan belum cukup: butuh minimal 2 dari 3 guardian.',
-  12: 'Guardian ini sudah menyetujui request tersebut (requester terhitung persetujuan pertama).',
-  13: 'Token tidak ada di allowlist kontrak (hanya XLM/USDC testnet).',
-  14: 'Overflow / nilai melebihi batas kontrak.',
-  15: 'Delay tidak sah: vault keluarga wajib minimal 1 jam di kontrak; 60 detik hanya mode DEMO berlabel.',
-  16: 'Melebihi cap kumulatif 24 jam: total cair 24 jam terakhir + request ini melewati cap vault — ditolak kontrak (anti-salami).',
-  17: 'Guardian belum menerima peran 3/3 — fund/request ditolak sampai ketiga guardian accept dari wallet masing-masing.',
-  18: 'Guardian ini sudah menerima peran.',
-  19: 'Masih ada satu request Pending aktif (maks 1 per vault) — selesaikan/veto/kedaluwarsakan dulu.',
-  20: 'Cooldown: guardian ini baru saja membuat request; tunggu 1 jam (60 detik di vault DEMO) atau guardian lain yang meminta.',
-  21: 'Request sudah kedaluwarsa (7 hari sesudah delay lewat) — approve/execute ditolak; veto/expire masih bisa.',
-  22: 'Alamat tidak sah: guardian/recipient wajib akun polos G…; alamat kontrak C… dan muxed M… ditolak kontrak.',
-  23: 'Ada proposal rotasi guardian yang masih hidup — request pencairan ditolak sampai rotasi dieksekusi, dibatalkan owner, atau kedaluwarsa (maks 7 hari; sesudah kedaluwarsa tidak lagi memblokir).',
-  24: 'Tidak ada proposal rotasi guardian yang tersimpan.',
-  25: 'Rotasi belum siap: butuh persetujuan 2 guardian selain yang diganti + delay vault lewat.',
-  26: 'Salt safeword tidak sah (wajib 16 byte acak bukan nol).',
-  27: 'Proposal rotasi sudah kedaluwarsa (7 hari) — tidak bisa dieksekusi/disetujui lagi, tetapi tidak memblokir request: request berikutnya meng-auto-clear-nya, atau siapa pun bisa membersihkannya via expire_rotation.',
-  28: 'Proposal rotasi belum kedaluwarsa — rotasi yang masih hidup tidak bisa di-expire; hanya owner yang bisa membatalkannya.',
+  1: 'Brankas tidak ditemukan.',
+  2: 'Permintaan tidak ditemukan di brankas ini.',
+  3: 'Tidak berwenang: dompet ini bukan penjaga brankas tersebut.',
+  4: 'Penjaga tidak valid: harus tepat 3 alamat berbeda.',
+  5: 'Jumlah atau batas darurat tidak valid (harus lebih dari 0).',
+  6: 'Melebihi batas darurat brankas — permintaan ditolak, uang tidak bergerak.',
+  7: 'Isi brankas tidak cukup untuk jumlah itu.',
+  8: 'Kata sandi keluarga salah — permintaan ditolak. (Kata sandi benar pun tidak mencairkan apa pun sendirian.)',
+  9: 'Keadaan permintaan tidak cocok untuk tombol ini (mungkin sudah dibatalkan atau dicairkan — muat ulang).',
+  10: 'Waktu tunggu belum selesai — uang belum boleh cair, persetujuan cepat tidak memotong waktu tunggu.',
+  11: 'Persetujuan belum cukup: butuh minimal 2 dari 3 penjaga.',
+  12: 'Penjaga ini sudah menyetujui permintaan tersebut (peminta terhitung persetujuan pertama).',
+  13: 'Jenis uang tidak diterima kontrak (hanya XLM/USDC testnet).',
+  14: 'Nilai melebihi batas kontrak.',
+  15: 'Waktu tunggu tidak sah: brankas keluarga wajib minimal 1 jam di kontrak; 60 detik hanya mode contoh (demo) berlabel.',
+  16: 'Melebihi batas total 24 jam: yang sudah cair 24 jam terakhir ditambah permintaan ini melewati batas brankas — ditolak kontrak.',
+  17: 'Penjaga belum menerima peran 3 dari 3 — isi dan permintaan ditolak sampai ketiga penjaga menerima peran dari dompet masing-masing.',
+  18: 'Penjaga ini sudah menerima peran.',
+  19: 'Masih ada satu permintaan yang menunggu (paling banyak 1 per brankas) — selesaikan, batalkan, atau tunggu kedaluwarsa dulu.',
+  20: 'Jeda: penjaga ini baru saja membuat permintaan; tunggu 1 jam (60 detik di brankas contoh) atau penjaga lain yang meminta.',
+  21: 'Permintaan sudah kedaluwarsa (7 hari sesudah waktu tunggu lewat) — setuju dan cairkan ditolak; batalkan dan tandai kedaluwarsa masih bisa.',
+  22: 'Alamat tidak sah: penjaga dan penerima wajib dompet biasa diawali G; alamat kontrak dan muxed ditolak kontrak.',
+  23: 'Ada usulan ganti penjaga yang masih hidup — permintaan pencairan ditolak sampai usulan dijalankan, dibatalkan pemilik, atau kedaluwarsa (paling lama 7 hari; sesudah kedaluwarsa tidak lagi menahan).',
+  24: 'Tidak ada usulan ganti penjaga yang tersimpan.',
+  25: 'Ganti penjaga belum siap: butuh persetujuan 2 penjaga selain yang diganti dan waktu tunggu brankas lewat.',
+  26: 'Salt kata sandi tidak sah (wajib 16 byte acak bukan nol).',
+  27: 'Usulan ganti penjaga sudah kedaluwarsa (7 hari) — tidak bisa dijalankan atau disetujui lagi, tetapi tidak menahan permintaan: permintaan berikutnya membersihkannya otomatis, atau siapa pun bisa membersihkannya.',
+  28: 'Usulan ganti penjaga belum kedaluwarsa — usulan yang masih hidup tidak bisa ditandai kedaluwarsa; hanya pemilik yang bisa membatalkannya.',
 };
 function translateError(raw) {
   const s = String((raw && raw.message) || raw || '');
   const m = s.match(/Error\(Contract,\s*#(\d+)\)/) || s.match(/contract error[^0-9]*(\d+)/i);
   if (m && ERRORS_ID[+m[1]]) return `Kontrak menolak (#${m[1]}): ${ERRORS_ID[+m[1]]}`;
   if (/trustline|not authorized|no trust/i.test(s))
-    return 'Transfer token gagal karena trustline: buat trustline USDC testnet untuk akun terkait, lalu ulangi aksi yang sama. Dana tidak hilang (transaksi batal atomik).';
+    return 'Pengiriman USDC gagal karena trustline belum ada: buat trustline USDC testnet untuk akun terkait, lalu ulangi tombol yang sama. Uang tidak hilang (transaksi batal seluruhnya).';
   if (/insufficient|underfunded|balance/i.test(s))
-    return 'Saldo token tidak cukup untuk aksi ini (atau untuk fee/rent). Isi saldo testnet lalu ulangi; state tidak berubah.';
-  if (/rejected|denied|cancel/i.test(s)) return 'Tanda tangan dibatalkan di wallet. State tidak berubah.';
+    return 'Saldo tidak cukup untuk tombol ini (atau untuk biaya jaringan). Isi saldo testnet lalu ulangi; keadaan tidak berubah.';
+  if (/rejected|denied|cancel/i.test(s)) return 'Tanda tangan dibatalkan di dompet. Keadaan tidak berubah.';
   return s.slice(0, 400);
 }
 
@@ -80,9 +80,14 @@ function fmtAmount(v, symbol) { // stroop BigInt -> "2.1000000 XLM"
   const whole = a / 10000000n, frac = String(a % 10000000n).padStart(7, '0');
   return `${neg ? '-' : ''}${whole}.${frac}${symbol ? ' ' + symbol : ''}`;
 }
+function fmtAmountTrim(v, symbol) { // seperti fmtAmount, nol di belakang dibuang: "4 XLM"
+  const full = fmtAmount(v, '');
+  const trimmed = full.includes('.') ? full.replace(/0+$/, '').replace(/\.$/, '') : full;
+  return trimmed + (symbol ? ' ' + symbol : '');
+}
 function delayLabel(secs) {
   const s = Number(secs);
-  if (s === 60) return '60 detik DEMO';
+  if (s === 60) return '60 detik mode contoh (demo)';
   if (s % 86400 === 0) return `${s / 86400} hari`;
   if (s % 3600 === 0) return `${s / 3600} jam`;
   if (s % 60 === 0) return `${s / 60} menit`;
@@ -95,27 +100,27 @@ function isValidAccount(a) {
 }
 function validateGuardians(guardians) {
   if (!Array.isArray(guardians) || guardians.length !== 3)
-    throw new Error('Guardian harus tepat 3 alamat.');
+    throw new Error('Penjaga harus tepat 3 alamat.');
   guardians.forEach((g, i) => {
     if (!isValidAccount(g))
-      throw new Error(`Alamat guardian ${i + 1} tidak valid (harus akun G… dengan checksum benar).`);
+      throw new Error(`Alamat penjaga ${i + 1} tidak valid (harus dompet diawali G dengan checksum benar).`);
     if (g === CONTRACT_ID || g === XLM_SAC || g === USDC_SAC)
-      throw new Error(`Guardian ${i + 1} tidak boleh alamat kontrak/token.`);
+      throw new Error(`Penjaga ${i + 1} tidak boleh alamat kontrak atau token.`);
   });
   if (new Set(guardians).size !== 3)
-    throw new Error('Tiga guardian harus tiga alamat berbeda — duplikat ditolak. Tiga orang, tiga perangkat.');
+    throw new Error('Tiga penjaga harus tiga alamat berbeda — alamat sama ditolak. Tiga orang, tiga perangkat.');
 }
 function validateRecipient(recipient) {
   if (!isValidAccount(recipient))
-    throw new Error('Alamat recipient tidak valid (harus akun G… dengan checksum benar).');
+    throw new Error('Alamat penerima tidak valid (harus dompet diawali G dengan checksum benar).');
   if (recipient === CONTRACT_ID || recipient === XLM_SAC || recipient === USDC_SAC)
-    throw new Error('Recipient tidak boleh alamat kontrak/token — dana akan terkunci/terbakar.');
+    throw new Error('Penerima tidak boleh alamat kontrak atau token — uang akan terkunci atau terbakar.');
 }
 function validateDelay(secs) {
   const s = Number(secs);
   if (s === DEMO_DELAY_SECS) return 'demo';
   if (!SAFE_DELAYS.includes(s))
-    throw new Error('Delay harus pilihan aman (1 jam – 7 hari, floor kontrak); 60 detik hanya mode DEMO berlabel.');
+    throw new Error('Waktu tunggu harus pilihan aman (1 jam sampai 7 hari, minimum kontrak); 60 detik hanya mode contoh (demo) berlabel.');
   return 'safe';
 }
 /* C4: demo_mode eksplisit — 60 detik HANYA dengan demo_mode=true; non-demo
@@ -124,11 +129,11 @@ function validateDelayMode(secs, demoMode) {
   const s = Number(secs);
   if (demoMode) {
     if (s !== DEMO_DELAY_SECS)
-      throw new Error('Mode DEMO wajib delay tepat 60 detik dan berlabel DEMO di kontrak.');
+      throw new Error('Mode contoh (demo) wajib waktu tunggu tepat 60 detik dan berlabel demo di kontrak.');
     return 'demo';
   }
   if (!SAFE_DELAYS.includes(s) || s < 3600)
-    throw new Error('Vault keluarga (non-demo) wajib delay minimal 1 jam — floor ditegakkan kontrak, bukan hanya UI.');
+    throw new Error('Brankas keluarga (bukan contoh) wajib waktu tunggu minimal 1 jam — minimum itu ditegakkan kontrak, bukan hanya halaman ini.');
   return 'safe';
 }
 /* C3: status accept peran 3/3 dari state on-chain. */
@@ -203,43 +208,45 @@ function requestActions(vault, req, wallet, now) {
   if (expired) {
     // C5: approve/execute mati sesudah expiry; veto (kill switch) + expire tetap bisa.
     if (isGuardian)
-      acts.push({ fn: 'veto', label: 'VETO — batalkan request ini', enabled: true });
-    acts.push({ fn: 'expire_request', label: 'Tandai kedaluwarsa (expire, siapa pun boleh)',
-      enabled: !!wallet, reason: wallet ? '' : 'Hubungkan wallet apa pun untuk membayar fee' });
-    acts.push({ fn: 'execute', label: 'Execute (cairkan ke recipient tercatat)', enabled: false,
-      reason: 'Request kedaluwarsa — tidak bisa dicairkan; buat request baru.' });
+      acts.push({ fn: 'veto', label: 'Batalkan — ini bukan keluarga saya', enabled: true });
+    acts.push({ fn: 'expire_request', label: 'Tandai kedaluwarsa (siapa pun boleh)',
+      enabled: !!wallet, reason: wallet ? '' : 'Hubungkan dompet apa pun untuk membayar biaya kecil jaringan' });
+    acts.push({ fn: 'execute', label: 'Cairkan sekarang', enabled: false,
+      reason: 'Permintaan ini kedaluwarsa, tidak bisa dicairkan. Buat permintaan baru bila masih perlu.' });
     return acts;
   }
   if (isGuardian && !already)
-    acts.push({ fn: 'approve', label: 'Setujui (approve)', enabled: true });
+    acts.push({ fn: 'approve', label: 'Setujui pencairan ini', enabled: true });
   else if (isGuardian && already)
-    acts.push({ fn: 'approve', label: 'Sudah Anda setujui', enabled: false, reason: 'Requester terhitung persetujuan pertama; satu guardian satu suara.' });
+    acts.push({ fn: 'approve', label: 'Anda sudah setuju', enabled: false, reason: 'Peminta terhitung persetujuan pertama; satu penjaga satu suara.' });
   if (isGuardian)
-    acts.push({ fn: 'veto', label: 'VETO — batalkan request ini', enabled: true });
+    acts.push({ fn: 'veto', label: 'Batalkan — ini bukan keluarga saya', enabled: true });
   acts.push({
-    fn: 'execute', label: 'Execute (cairkan ke recipient tercatat)',
+    fn: 'execute', label: 'Cairkan sekarang',
     enabled: !!wallet && delayDone && enough,
-    reason: !wallet ? 'Hubungkan wallet apa pun untuk membayar fee'
-      : !enough ? `Baru ${req.approvals.length}/2 persetujuan guardian`
-      : !delayDone ? `Delay wajib belum lewat (cair paling cepat ${new Date(Number(req.execute_after) * 1000).toLocaleString('id-ID')})`
+    reason: !wallet ? 'Hubungkan dompet apa pun untuk membayar biaya kecil jaringan'
+      : !enough ? `Baru ${req.approvals.length} dari 2 persetujuan penjaga. Menunggu ${APPROVALS_REQUIRED - req.approvals.length} penjaga lagi setuju.`
+      : !delayDone ? `Waktu tunggu belum selesai. Cair paling cepat ${new Date(Number(req.execute_after) * 1000).toLocaleString('id-ID')}.`
       : '',
   });
   return acts;
 }
-const DISCLOSURE_HTML = `<div class="disclosure"><strong>Sebelum setup/fund, pahami:</strong>
- safeword is a shared secret, not proof of identity — yang menahan uang adalah 2-of-3 guardian +
- delay wajib (floor 1 jam di kontrak; 60 detik hanya vault DEMO berlabel) + veto + cap per request
- DAN cap kumulatif 24 jam. Fund/request terkunci sampai ketiga guardian menerima peran (accept 3/3)
- dari wallet masing-masing. Satu guardian hilang/griefing bisa dirotasi (2 guardian lain setuju +
- delay + accept guardian baru), tetapi dua kunci hilang = dana terkunci permanen, tidak ada admin.
- Proposal rotasi yang masih hidup memblokir request pencairan sampai dieksekusi, dibatalkan owner,
- atau kedaluwarsa — maksimum 7 hari per proposal. Proposal kedaluwarsa tidak memblokir: request
- berikutnya meng-auto-clear-nya, atau siapa pun bisa membersihkannya (expire_rotation). Safeword
- di-hash dengan salt acak saat setup, tetapi safeword yang diketik saat request terlihat publik di
- transaksi selamanya. USDC allowlisted tetapi belum dibuktikan di vault v3 ini.</div>`;
+const DISCLOSURE_HTML = `<div class="disclosure"><strong>Sebelum membuat atau mengisi brankas, pahami ini:</strong>
+ kata sandi keluarga adalah rahasia bersama, bukan bukti identitas
+ (<span lang="en">safeword is a shared secret, not proof of identity</span>) — yang menahan uang adalah
+ 2 dari 3 penjaga setuju, waktu tunggu wajib (minimal 1 jam di kontrak; 60 detik hanya brankas contoh
+ berlabel demo), pembatalan oleh penjaga mana pun, dan batas darurat sekali cair sekaligus total per
+ 24 jam. Isi dan permintaan terkunci sampai ketiga penjaga menerima peran dari dompet masing-masing.
+ Satu penjaga hilang atau terus mengganggu bisa diganti (2 penjaga lain setuju, waktu tunggu lewat,
+ penjaga baru menerima peran), tetapi dua kunci hilang berarti uang terkunci selamanya, tidak ada admin.
+ Usulan ganti penjaga yang masih hidup menahan permintaan pencairan sampai dijalankan, dibatalkan
+ pemilik, atau kedaluwarsa — paling lama 7 hari per usulan. Usulan kedaluwarsa tidak menahan:
+ permintaan berikutnya membersihkannya otomatis, atau siapa pun bisa membersihkannya. Kata sandi
+ di-hash dengan salt acak saat pembuatan, tetapi kata sandi yang diketik saat meminta terlihat publik
+ di transaksi selamanya. USDC diterima kontrak tetapi belum dibuktikan di brankas ini.</div>`;
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { CONTRACT_ID, V2_CONTRACT_ID, V1_CONTRACT_ID, XLM_SAC, USDC_SAC, ERRORS_ID, translateError,
-    parseAmount7, fmtAmount, delayLabel, validateGuardians, validateRecipient, validateDelay,
+    parseAmount7, fmtAmount, fmtAmountTrim, delayLabel, validateGuardians, validateRecipient, validateDelay,
     validateDelayMode, acceptStatus, periodSpent, remainingPeriodCap, rotationStatus,
     cooldownLeft, requestMatchesChain, requestActions };
 }
@@ -298,38 +305,38 @@ async function verifyAllowlist() {
     const [xlm, usdc] = await readCall('get_token_allowlist', []);
     allowlistOk = xlm === XLM_SAC && usdc === USDC_SAC;
     el.className = 'status-line ' + (allowlistOk ? 'ok' : 'bad');
-    el.textContent = allowlistOk
-      ? `✓ Kontrak ${CONTRACT_ID.slice(0, 8)}… terverifikasi: allowlist persis XLM+USDC testnet (konstanta beku). Vault terdaftar: ${await readCall('vault_count', [])}.`
-      : `✗ Allowlist kontrak TIDAK cocok dengan konstanta testnet — create/fund ditolak. (${xlm}, ${usdc})`;
+    el.innerHTML = allowlistOk
+      ? ICON_CHECK + `<span>Terhubung ke catatan publik uji coba dan kontrak terverifikasi. Uang yang diterima: XLM dan USDC testnet. Brankas terdaftar: ${await readCall('vault_count', [])}.</span>`
+      : ICON_ALERT + `<span>Kontrak tidak cocok dengan catatan testnet yang diharapkan — membuat dan mengisi brankas ditolak demi keamanan.</span>`;
   } catch (e) {
     allowlistOk = false; el.className = 'status-line bad';
-    el.textContent = '✗ Gagal membaca kontrak dari RPC testnet: ' + translateError(e);
+    el.innerHTML = ICON_ALERT + '<span>Gagal membaca catatan publik uji coba: ' + escHtml(translateError(e)) + ' Periksa koneksi internet, lalu muat ulang halaman.</span>';
   }
   return allowlistOk;
 }
 async function requireAllowlist() {
-  if (!await verifyAllowlist()) throw new Error('Allowlist/contract ID tidak terverifikasi — aksi ditolak.');
+  if (!await verifyAllowlist()) throw new Error('Kontrak belum terverifikasi — tombol ditolak demi keamanan.');
 }
 
 /* trustline USDC via Horizon — hanya jalur USDC (belum terbukti di vault) */
 async function preflightUsdc(role, a) {
   const r = await fetch(`${HORIZON_URL}/accounts/${a}`);
-  if (r.status === 404) throw new Error(`${role} (${a.slice(0, 8)}…) belum ada di testnet / belum trustline USDC. Aksi diblokir sebelum tanda tangan.`);
+  if (r.status === 404) throw new Error(`${role} (${shortAddr(a)}) belum ada di testnet atau belum punya trustline USDC. Diblokir sebelum tanda tangan.`);
   if (!r.ok) throw new Error('Horizon HTTP ' + r.status);
   const acct = await r.json();
   const bal = acct.balances.find(b => b.asset_code === 'USDC' && b.asset_issuer === USDC_ISSUER);
   if (!bal || bal.is_authorized === false || !(parseFloat(bal.limit) > 0))
-    throw new Error(`${role} belum punya trustline USDC testnet yang terotorisasi. Buat trustline USDC (issuer ${USDC_ISSUER.slice(0, 8)}…) di wallet, lalu ulangi. Aksi diblokir sebelum tanda tangan.`);
+    throw new Error(`${role} belum punya trustline USDC testnet yang terotorisasi. Buat trustline USDC (penerbit ${shortAddr(USDC_ISSUER)}) di dompet, lalu ulangi. Diblokir sebelum tanda tangan.`);
 }
 
 /* wallet Freighter */
 async function connectWallet() {
   const info = $('wallet-info');
-  if (!window.freighterApi) { info.textContent = 'Modul Freighter gagal dimuat — demo baca-saja tetap jalan; pasang ekstensi Freighter untuk aksi wallet.'; return; }
+  if (!window.freighterApi) { info.textContent = 'Modul Freighter gagal dimuat. Brankas contoh tetap bisa dilihat; pasang ekstensi Freighter untuk memakai dompet.'; return; }
   try {
     const conn = await window.freighterApi.isConnected();
     if (!(conn && (conn.isConnected ?? conn))) {
-      info.innerHTML = 'Ekstensi Freighter tidak terdeteksi. Pasang dari <a href="https://www.freighter.app" target="_blank" rel="noopener">freighter.app</a>, buat akun, pilih jaringan Testnet. Demo tanpa wallet tetap bisa dipakai.';
+      info.innerHTML = 'Ekstensi Freighter tidak terdeteksi. Pasang dari <a href="https://www.freighter.app" target="_blank" rel="noopener">freighter.app</a>, buat akun, pilih jaringan Testnet. Brankas contoh tanpa dompet tetap bisa dilihat.';
       return;
     }
     const access = await window.freighterApi.requestAccess();
@@ -338,17 +345,17 @@ async function connectWallet() {
     const net = await window.freighterApi.getNetworkDetails().catch(() => window.freighterApi.getNetwork());
     const pass = net && (net.networkPassphrase || net.network);
     if (!pass || (!/Test SDF Network/i.test(pass) && !/^TESTNET$/i.test(pass))) {
-      info.textContent = `⚠️ Jaringan wallet tidak terverifikasi testnet (${pass || 'tidak diketahui'}). Ganti Freighter ke Testnet — aksi ditolak sampai jaringan benar. Alamat: ${wallet}`;
+      info.textContent = `Jaringan dompet belum terverifikasi testnet (${pass || 'tidak diketahui'}). Ganti Freighter ke Testnet — tombol dompet ditolak sampai jaringan benar. Alamat Anda: ${shortAddr(wallet)}`;
       wallet = null; return;
     }
-    info.textContent = `Terhubung (testnet): ${wallet}`;
+    info.textContent = `Dompet terhubung di jaringan uji coba (testnet): ${shortAddr(wallet)}`;
     if (current) renderDetail();
-  } catch (e) { info.textContent = 'Gagal menghubungkan wallet: ' + translateError(e); }
+  } catch (e) { info.textContent = 'Gagal menghubungkan dompet: ' + translateError(e); }
 }
 
 /* write path: simulate -> assemble (auth entries incl. sub-invoke SAC) -> Freighter sign -> submit -> poll */
 async function invoke(fn, args) {
-  if (!wallet) throw new Error('Hubungkan Freighter (testnet) dulu.');
+  if (!wallet) throw new Error('Hubungkan dompet Freighter (testnet) dulu.');
   if (!window.freighterApi) throw new Error('Modul Freighter tidak tersedia.');
   const srv = server();
   const { sim, tx } = await simulate(fn, args, wallet, 300); // timebounds 300 dtk: waktu meninjau di Freighter
@@ -359,8 +366,8 @@ async function invoke(fn, args) {
   if (signed && signed.error) throw new Error(signed.error.message || signed.error);
   const signedXdr = (signed && (signed.signedTxXdr || signed.signedTransaction)) || signed;
   const send = await srv.sendTransaction(S.TransactionBuilder.fromXDR(signedXdr, S.Networks.TESTNET));
-  if (send.status === 'ERROR') throw new Error('Submit ditolak: ' + JSON.stringify(send.errorResult || send));
-  toast(`Tx terkirim ${send.hash} — menunggu konfirmasi…`);
+  if (send.status === 'ERROR') throw new Error('Pengiriman ditolak jaringan: ' + JSON.stringify(send.errorResult || send));
+  toast('Terkirim. Menunggu konfirmasi catatan publik…');
   for (let i = 0; i < 30; i++) {
     await new Promise(r => setTimeout(r, 2000));
     const got = await srv.getTransaction(send.hash);
@@ -369,9 +376,9 @@ async function invoke(fn, args) {
       try { retval = S.scValToNative(got.returnValue); } catch (_) {}
       return { hash: send.hash, retval };
     }
-    if (got.status === 'FAILED') throw new Error('Tx gagal di ledger: ' + send.hash + ' (state dibaca ulang dari rantai)');
+    if (got.status === 'FAILED') throw new Error('Transaksi gagal tercatat: ' + send.hash + ' (keadaan dibaca ulang dari catatan publik)');
   }
-  throw new Error('Tx belum terkonfirmasi dalam 60 detik: ' + send.hash + ' — cek explorer, jangan kirim ulang membabi buta.');
+  throw new Error('Transaksi belum terkonfirmasi dalam 60 detik: ' + send.hash + ' — periksa di explorer, jangan kirim ulang membabi buta.');
 }
 
 function normVault(v) {
@@ -398,24 +405,35 @@ function normReq(r) {
 const tokenSymbol = t => t === XLM_SAC ? 'XLM' : t === USDC_SAC ? 'USDC' : 'TOKEN?';
 const fmtTime = ts => Number(ts) ? new Date(Number(ts) * 1000).toLocaleString('id-ID') : '—';
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const acctLink = a => `<a href="${EXPLORER}/account/${escHtml(a)}" target="_blank" rel="noopener"><code>${escHtml(a)}</code></a>`;
-const shortAcct = a => escHtml(String(a).slice(0, 8)) + '…';
+const shortAddr = a => { const t = String(a || ''); return t.length > 10 ? t.slice(0, 4) + '…' + t.slice(-4) : t; };
+const shortAcct = a => escHtml(shortAddr(a));
+const ICON_CHECK = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+const ICON_ALERT = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+const ICON_COPY = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const ICON_EXT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg>';
+const ICON_PERSON = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.1-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>';
+const ICON_CLOCK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+const ICON_REFRESH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>';
+/* alamat kecil terpotong + tombol salin + link explorer terpisah */
+const addrLine = (a, label) => `<span class="addr-line"><code title="${escHtml(a)}">${shortAcct(a)}</code>` +
+  `<button type="button" class="copy-btn" data-copy="${escHtml(a)}" aria-label="Salin alamat lengkap ${escHtml(label || '')}">${ICON_COPY} Salin</button>` +
+  `<a href="${EXPLORER}/account/${escHtml(a)}" target="_blank" rel="noopener">Explorer ${ICON_EXT}</a></span>`;
 
 async function loadVault(id) {
-  if (!Number.isSafeInteger(Number(id)) || Number(id) < 0) throw new Error('ID vault tidak valid.');
+  if (!Number.isSafeInteger(Number(id)) || Number(id) < 0) throw new Error('Nomor brankas tidak valid.');
   id = Number(id);
   const gen = ++loadGen;
   /* jangan clear countdownFired di sini: loadVault yang dipicu countdown akan
      menghapus tanda fired-nya sendiri -> reload loop tanpa henti pada request
      Pending yang delay-nya sudah lewat (temuan E2E kill-gate 16 Des 2026). */
   $('detail-section').hidden = false;
-  $('detail-title').textContent = `Vault #${id} — state publik (testnet)`;
-  $('detail-body').textContent = 'Memuat state persisten dari RPC testnet…';
+  $('detail-title').textContent = id === 0 ? 'Brankas contoh nomor 0' : `Brankas nomor ${id}`;
+  $('detail-body').textContent = 'Membaca keadaan brankas dari catatan publik uji coba…';
   const vault = normVault(await readCall('get_vault', [u64Sc(id)]));
   if (!Array.isArray(vault.guardians) || vault.guardians.length !== 3)
-    throw new Error('Guardian on-chain bukan tepat 3 — data tidak dipercaya.');
+    throw new Error('Penjaga di catatan publik bukan tepat 3 — data tidak dipercaya.');
   if (!(Number(vault.request_count) >= 0 && Number(vault.request_count) <= 1000))
-    throw new Error('Jumlah request on-chain di luar kewajaran — data tidak dipercaya.');
+    throw new Error('Jumlah permintaan di catatan publik di luar kewajaran — data tidak dipercaya.');
   const requests = [];
   for (let i = 0; i < Number(vault.request_count); i++)
     requests.push(normReq(await readCall('get_request', [u64Sc(id), u64Sc(i)])));
@@ -477,19 +495,86 @@ async function loadTtlAndEvents(gen) {
 }
 
 function roleOf(vault) {
-  if (!wallet) return 'pengunjung (tanpa wallet)';
+  if (!wallet) return 'pengunjung tanpa dompet — Anda hanya melihat';
   const gi = vault.guardians.indexOf(wallet);
-  if (gi >= 0) return `guardian ${gi + 1} dari 3`;
-  if (wallet === vault.owner) return 'owner (bukan guardian — owner tidak otomatis bisa meminta/menyetujui)';
-  return 'pihak ketiga (hanya execute/expire/TTL permissionless)';
+  if (gi >= 0) return `Penjaga ${gi + 1} dari 3`;
+  if (wallet === vault.owner) return 'pemilik brankas (bukan penjaga — pemilik tidak otomatis bisa meminta atau menyetujui)';
+  return 'pihak lain (hanya bisa mencairkan sesudah waktu tunggu dan 2 persetujuan, menandai kedaluwarsa, dan memperpanjang data)';
 }
+const guardianName = (vault, a) => {
+  const i = vault.guardians.indexOf(a);
+  return i >= 0 ? `Penjaga ${i + 1}` : 'bukan penjaga';
+};
 function countdownText(req, now) {
   const left = Number(req.execute_after) - now;
-  if (left <= 0) return 'delay lewat';
+  if (left <= 0) return 'Waktu tunggu selesai';
   const d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600),
         m = Math.floor(left % 3600 / 60), s = left % 60;
-  return 'cair paling cepat dalam ' + (d ? `${d} hari ` : '') + (h || d ? `${h} jam ` : '') +
+  return 'Uang cair paling cepat dalam ' + (d ? `${d} hari ` : '') + (h || d ? `${h} jam ` : '') +
     (m || h || d ? `${m} menit ` : '') + `${s} detik`;
+}
+function statusSentence(vault, requests, acc, rot, now) {
+  const activeReq = vault.active_request !== null ? requests[vault.active_request] : null;
+  if (activeReq && activeReq.status === 'Pending') {
+    const need = APPROVALS_REQUIRED - activeReq.approvals.length;
+    const expired = activeReq.expires_at > 0 && now > activeReq.expires_at;
+    if (expired) return {
+      head: 'Permintaan ini kedaluwarsa. Uang aman di brankas.',
+      sub: 'Waktu untuk mencairkannya sudah lewat. Penjaga masih bisa membatalkannya, atau siapa pun menandainya kedaluwarsa supaya permintaan baru bisa dibuat.' };
+    if (need > 0) return {
+      head: `Uang belum bergerak. Menunggu persetujuan ${need} penjaga lagi.`,
+      sub: 'Telepon peminta lewat nomor lama yang sudah dikenal sebelum setuju. Suara dan video bisa dipalsukan. Ragu berarti batalkan — uang tetap aman.' };
+    if (now < Number(activeReq.execute_after)) return {
+      head: 'Sudah disetujui 2 penjaga. Uang masih menunggu.',
+      sub: `Uang cair paling cepat ${fmtTime(activeReq.execute_after)}, dan hanya bila tidak ada penjaga yang membatalkan sebelum itu.` };
+    return {
+      head: 'Waktu tunggu selesai. Uang siap dicairkan.',
+      sub: 'Dua penjaga sudah setuju dan tidak ada yang membatalkan. Siapa pun bisa menekan tombol cairkan; uang hanya bisa pergi ke penerima yang tercatat di permintaan ini.' };
+  }
+  if (!acc.complete) {
+    const waiting = vault.guardians.map((g, i) => acc.perGuardian[i] ? null : `Penjaga ${i + 1}`)
+      .filter(Boolean).join(', ');
+    return {
+      head: `Uang belum boleh masuk. Menunggu ${3 - acc.count} penjaga lagi menerima peran.`,
+      sub: `Yang belum menerima peran: ${waiting}. Setiap penjaga menekan tombol terima peran dari HP dan dompetnya sendiri. Keluarga boleh mendampingi, tidak boleh meminta kata sandi atau seed phrase.` };
+  }
+  if (rot.blocking) return {
+    head: 'Ada usulan ganti penjaga yang sedang berjalan.',
+    sub: `Permintaan pencairan ditahan sampai usulan itu dijalankan, dibatalkan pemilik, atau kedaluwarsa ${fmtTime(rot.proposal.expires_at)} (paling lama 7 hari). Isi brankas tetap aman.` };
+  const last = requests[requests.length - 1];
+  if (last && last.status === 'Vetoed') return {
+    head: 'Permintaan terakhir dibatalkan. Uang aman di brankas.',
+    sub: 'Tidak ada permintaan pencairan yang menunggu. Penjaga bisa membuat permintaan baru bila memang perlu.' };
+  if (last && last.status === 'Executed') return {
+    head: 'Pencairan terakhir sudah cair. Tidak ada permintaan baru.',
+    sub: 'Uang yang tersisa aman di brankas dan hanya bergerak lewat permintaan baru: 2 dari 3 penjaga setuju, waktu tunggu selesai, tidak ada yang membatalkan.' };
+  return {
+    head: 'Uang aman di brankas. Tidak ada permintaan pencairan.',
+    sub: 'Uang hanya bergerak bila 2 dari 3 penjaga setuju, waktu tunggu selesai, tidak ada yang membatalkan, dan jumlahnya di bawah batas darurat.' };
+}
+function approvalCircles(vault, req) {
+  return `<div class="approval-circles" role="img" aria-label="Persetujuan ${req.approvals.length} dari 3 penjaga; perlu 2">` +
+    vault.guardians.map((g, i) => {
+      const done = req.approvals.includes(g);
+      return `<div class="approval${done ? ' done' : ''}">
+        <div class="circle">${done
+          ? '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+          : ICON_PERSON}</div>
+        <div class="approval-name">Penjaga ${i + 1}${wallet === g ? ' (Anda)' : ''}</div>
+        <div class="approval-state">${done ? 'Sudah setuju' : 'Belum setuju'}</div>
+      </div>`;
+    }).join('') + '</div>';
+}
+function requestButtons(vault, r, i, now) {
+  return requestActions(vault, r, wallet, now).map(a => {
+    const cls = a.fn === 'veto' ? 'danger btn-big'
+      : a.fn === 'approve' ? 'btn-big' : 'secondary btn-big';
+    const btn = `<button type="button" class="${cls}" data-act="${escHtml(a.fn)}" data-req="${i}" ${a.enabled ? '' : 'disabled'}>${escHtml(a.label)}</button>`;
+    const reason = a.reason
+      ? `<p class="disabled-reason">${ICON_ALERT}<span>${escHtml(a.reason)}</span></p>` : '';
+    return a.fn === 'execute' || a.fn === 'expire_request'
+      ? `<div>${btn}${reason}</div>` : btn;
+  });
 }
 function renderDetail() {
   if (!current) return;
@@ -501,140 +586,265 @@ function renderDetail() {
   const activeReq = vault.active_request !== null ? requests[vault.active_request] : null;
   const activeBlocking = !!activeReq && activeReq.status === 'Pending' && now <= activeReq.expires_at;
   const myCooldown = wallet ? cooldownLeft(vault, wallet, now) : 0;
+  const st = statusSentence(vault, requests, acc, rot, now);
   let h = '';
-  if (vault.token === USDC_SAC) h += `<p class="warn">Token USDC testnet: allowlisted, belum dibuktikan end-to-end di vault ini; trustline pihak terkait wajib (di-preflight sebelum fund/execute).</p>`;
-  if (vault.demo_mode) h += `<p class="warn">⏱️ Vault ini <span class="badge warn">MODE DEMO</span> (demo_mode=true tersimpan di kontrak, delay 60 detik) — demonstrasi saja, bukan pengaturan keluarga sungguhan (non-demo wajib minimal 1 jam, ditegakkan kontrak).</p>`;
-  h += `<dl class="kv">
-    <dt>Peran wallet Anda</dt><dd><strong>${escHtml(roleOf(vault))}</strong></dd>
-    <dt>Owner</dt><dd>${acctLink(vault.owner)}</dd>
-    ${vault.guardians.map((g, i) => `<dt>Guardian ${i + 1}${wallet === g ? ' (Anda)' : ''}</dt><dd>${acctLink(g)}<br><span class="badge ${acc.perGuardian[i] ? 'ok' : 'warn'}">${acc.perGuardian[i] ? '✓ sudah menerima peran' : 'belum menerima peran'}</span></dd>`).join('')}
-    <dt>Accept peran guardian</dt><dd><strong>${acc.count}/3</strong>${acc.complete ? ' — lengkap, fund &amp; request terbuka' : ' — fund &amp; request TERKUNCI sampai 3/3'}</dd>
-    <dt>Token</dt><dd>${escHtml(sym)} · SAC <code>${escHtml(vault.token)}</code></dd>
-    <dt>Saldo tercatat vault</dt><dd><strong>${fmtAmount(vault.balance, sym)}</strong></dd>
-    <dt>Cap darurat</dt><dd>${fmtAmount(vault.emergency_cap, sym)} per request <strong>dan</strong> per 24 jam (kumulatif anti-salami)<br>
-      <span class="hint">Sudah cair 24 jam terakhir: ${fmtAmount(spent24, sym)} · sisa kuota 24 jam: <strong>${fmtAmount(remaining24, sym)}</strong></span></dd>
-    <dt>Delay wajib</dt><dd>${vault.demo_mode ? '<span class="badge warn">60 detik DEMO</span>' : escHtml(delayLabel(vault.delay_secs))} — approve cepat tidak memotongnya${vault.demo_mode ? '' : ' (floor 1 jam ditegakkan kontrak)'}</dd>
-    <dt>Dibuat</dt><dd>${fmtTime(vault.created_at)}</dd>
-    <dt>Hash safeword on-chain</dt><dd><code>${escHtml(vault.safeword_hash)}</code><br><span class="hint">sha256(salt || safeword); salt publik <code>${escHtml(vault.safeword_salt || '—')}</code>. Salt hanya anti-rainbow-table. Safeword bukan bukti identitas.</span></dd>
-    <dt>Explorer kontrak</dt><dd><a href="${EXPLORER}/contract/${CONTRACT_ID}" target="_blank" rel="noopener">${CONTRACT_ID}</a> (ID verifikasi, bukan tujuan transfer manual)</dd>
-  </dl>`;
-  h += DISCLOSURE_HTML;
-  // C3 accept peran — bahasa sederhana untuk guardian yang dibantu keluarga
-  h += `<h3>Langkah guardian: terima peran (${acc.count}/3)</h3>`;
-  if (acc.complete) h += `<p class="hint">✓ Ketiga guardian sudah menerima peran dari wallet masing-masing. Vault boleh didanai dan diminta pencairan.</p>`;
-  else {
-    h += `<p>Sebelum uang boleh masuk, <strong>setiap guardian harus menekan tombol terima peran
-      dari HP/dompetnya sendiri</strong>. Ini bukti guardian benar-benar memegang kuncinya.
-      Keluarga boleh mendampingi dan membacakan langkahnya, tetapi <strong>tidak boleh meminta
-      kata sandi/seed phrase dan tidak menekan tombol menggantikan guardian</strong>.</p>
+  if (vault.demo_mode) h += `<div class="demo-note"><strong>Brankas contoh (mode demo).</strong>
+    Waktu tunggunya hanya 60 detik dan berlabel demo di kontrak — ini demonstrasi, bukan pengaturan
+    keluarga sungguhan. Brankas keluarga wajib menunggu minimal 1 jam, ditegakkan kontrak.</div>`;
+  if (vault.token === USDC_SAC) h += `<div class="demo-note"><strong>Uang jenis USDC uji coba.</strong>
+    Diterima kontrak, tetapi belum dibuktikan ujung ke ujung di brankas ini; pihak terkait wajib
+    punya trustline (diperiksa sebelum isi dan cairkan).</div>`;
+  h += `<p class="status-headline">${escHtml(st.head)}</p>
+    <p class="status-sub">${escHtml(st.sub)}</p>
+    <p class="role-line">Anda masuk sebagai: <strong>${escHtml(roleOf(vault))}</strong>.</p>`;
+
+  /* panel permintaan menunggu: nominal raksasa, hitung mundur, lingkaran, veto besar */
+  if (activeReq && activeReq.status === 'Pending') {
+    const i = vault.active_request;
+    const delayDone = now >= Number(activeReq.execute_after);
+    const btns = requestButtons(vault, activeReq, i, now);
+    const vetoBtn = btns.find(b => b.includes('data-act="veto"')) || '';
+    const approveBtn = btns.find(b => b.includes('data-act="approve"')) || '';
+    const restBtns = btns.filter(b => b !== vetoBtn && b !== approveBtn);
+    h += `<div class="pending" aria-label="Permintaan pencairan yang menunggu">
+      <p class="pending-kicker">${ICON_CLOCK} Permintaan pencairan nomor ${i} sedang menunggu</p>
+      <p class="pending-amount num">${fmtAmountTrim(activeReq.amount, sym)}</p>
+      <p class="pending-who">Diminta oleh <strong>${escHtml(guardianName(vault, activeReq.requester))}</strong>
+        ${wallet === activeReq.requester ? '(Anda)' : ''} pada ${fmtTime(activeReq.created_at)},
+        untuk penerima di bawah ini. Penerima terkunci di permintaan ini dan tidak bisa diganti.</p>
+      ${addrLine(activeReq.recipient, 'penerima')}
+      ${approvalCircles(vault, activeReq)}
+      <p class="countdown${delayDone ? ' countdown-done' : ''}" data-countdown="${i}">${escHtml(countdownText(activeReq, now))}</p>
+      <p class="hint">Cair paling cepat pukul ${fmtTime(activeReq.execute_after)}.
+        Permintaan kedaluwarsa ${fmtTime(activeReq.expires_at)}; pembatalan tetap bisa sesudah itu.
+        Persetujuan cepat tidak memotong waktu tunggu.</p>
+      <div class="pending-actions">
+        ${vetoBtn}
+        ${approveBtn}
+        ${restBtns.join('')}
+      </div>
+      ${isGuardian ? '<p class="hint">Sebelum setuju, telepon peminta lewat nomor lama yang sudah dikenal. Membatalkan permintaan yang ternyata sah tidak berbahaya — keluarga tinggal membuat permintaan baru.</p>'
+        : wallet ? '<p class="hint">Dompet Anda bukan penjaga brankas ini, jadi tombol setuju dan batalkan tidak muncul. Mencairkan sesudah waktu tunggu dan 2 persetujuan boleh siapa pun.</p>'
+        : '<p class="hint">Hubungkan dompet Freighter sebagai penjaga untuk melihat tombol setuju dan batalkan. Melihat keadaan ini tidak perlu dompet.</p>'}
+    </div>`;
+  }
+
+  /* isi brankas + batas, angka besar */
+  h += `<div class="facts">
+    <div class="fact"><div class="fact-label">Isi brankas sekarang</div>
+      <div class="balance-value num">${fmtAmountTrim(vault.balance, sym)}</div>
+      <div class="fact-note">Hanya bisa keluar lewat permintaan yang disetujui 2 dari 3 penjaga.</div></div>
+    <div class="fact"><div class="fact-label">Batas darurat</div>
+      <div class="fact-value num">${fmtAmountTrim(vault.emergency_cap, sym)}</div>
+      <div class="fact-note">Sekali cair dan total per 24 jam. Sudah cair 24 jam terakhir:
+        ${fmtAmountTrim(spent24, sym)}; sisa kuota hari ini <strong>${fmtAmountTrim(remaining24, sym)}</strong>.</div></div>
+    <div class="fact"><div class="fact-label">Waktu tunggu setiap pencairan</div>
+      <div class="fact-value">${vault.demo_mode ? '60 detik <span class="badge warn">mode contoh</span>' : escHtml(delayLabel(vault.delay_secs))}</div>
+      <div class="fact-note">${vault.demo_mode ? 'Hanya untuk contoh berlabel demo. Brankas keluarga minimal 1 jam.'
+        : 'Tidak bisa dipotong oleh persetujuan cepat. Minimum 1 jam ditegakkan kontrak.'}</div></div>
+  </div>`;
+
+  /* tiga penjaga: nama peran besar, alamat kecil */
+  h += `<h3>Tiga penjaga keluarga</h3>
+    <p class="hint">Uang bergerak bila 2 dari 3 penjaga ini setuju. ${acc.complete
+      ? 'Ketiganya sudah menerima peran dari dompet masing-masing.'
+      : `Baru ${acc.count} dari 3 yang menerima peran; isi dan permintaan terkunci sampai lengkap.`}</p>
+    <div class="people">
+    ${vault.guardians.map((g, i) => `<div class="person${acc.perGuardian[i] ? '' : ' waiting'}">
+      <div class="avatar">${ICON_PERSON}</div>
+      <div>
+        <div class="person-name">Penjaga ${i + 1}${wallet === g ? ' — Anda' : ''}</div>
+        <div class="person-state ${acc.perGuardian[i] ? 'done' : 'todo'}">${acc.perGuardian[i]
+          ? 'Sudah menerima peran' : 'Belum menerima peran'}</div>
+        ${addrLine(g, `Penjaga ${i + 1}`)}
+      </div>
+    </div>`).join('')}
+    </div>
+    <div class="owner-line"><strong>Pemilik brankas</strong>
+      <span class="hint">membuat brankas; tidak bisa mencairkan sendirian</span>
+      ${addrLine(vault.owner, 'pemilik brankas')}</div>`;
+
+  /* terima peran */
+  if (!acc.complete) {
+    h += `<h3>Langkah penjaga: terima peran (${acc.count} dari 3 selesai)</h3>
+      <p>Sebelum uang boleh masuk, <strong>setiap penjaga menekan tombol terima peran dari HP dan
+      dompetnya sendiri</strong>. Ini bukti penjaga benar-benar memegang kuncinya. Keluarga boleh
+      mendampingi dan membacakan langkahnya, tetapi <strong>tidak boleh meminta kata sandi atau
+      seed phrase, dan tidak menekan tombol menggantikan penjaga</strong>.</p>
       <ol class="steps">
-      ${vault.guardians.map((g, i) => `<li>Guardian ${i + 1}: ${acc.perGuardian[i] ? '✓ selesai' : 'menunggu — buka link vault ini, hubungkan Freighter testnet, lalu tekan tombol di bawah'}</li>`).join('')}
+      ${vault.guardians.map((g, i) => `<li>Penjaga ${i + 1}: ${acc.perGuardian[i] ? 'selesai.' : 'menunggu — buka link brankas ini, hubungkan dompet Freighter testnet, lalu tekan tombol di bawah.'}</li>`).join('')}
       </ol>`;
     if (isGuardian && !acc.accepted.includes(wallet))
-      h += `<div class="actions"><button data-act="accept_guardian">Saya menerima peran guardian vault ini</button></div>
+      h += `<div class="actions"><button type="button" class="btn-big grow" data-act="accept_guardian">Saya menerima peran penjaga brankas ini</button></div>
         <p class="hint">Sesudah menekan, Freighter meminta tanda tangan. Periksa jaringannya <strong>Testnet</strong>, lalu setujui. Tidak ada uang yang bergerak pada langkah ini.</p>`;
-    else if (isGuardian) h += `<p class="hint">Anda sudah menerima peran. Tunggu guardian lain menyelesaikan langkah yang sama.</p>`;
-    else h += `<p class="hint">${wallet ? 'Wallet Anda bukan guardian vault ini.' : 'Hubungkan Freighter sebagai guardian yang belum menerima peran untuk melihat tombolnya.'}</p>`;
+    else if (isGuardian) h += `<p class="hint">Anda sudah menerima peran. Sekarang menunggu penjaga lain menyelesaikan langkah yang sama.</p>`;
+    else h += `<p class="disabled-reason">${ICON_ALERT}<span>${wallet
+      ? 'Dompet Anda bukan penjaga brankas ini, jadi tombol terima peran tidak muncul.'
+      : 'Hubungkan dompet Freighter sebagai penjaga yang belum menerima peran untuk melihat tombolnya.'}</span></p>`;
   }
-  // C2 rotasi guardian / recovery
-  h += `<h3>Rotasi guardian (ganti guardian yang hilang / bermasalah)</h3>`;
+
+  h += DISCLOSURE_HTML;
+
+  /* isi brankas */
+  h += `<h3>Isi brankas</h3>
+    <div class="row"><label>Jumlah (${escHtml(sym)})
+      <input id="fund-amount" inputmode="decimal" placeholder="misalnya 10"></label>
+    <button type="button" data-act="fund" ${wallet && acc.complete ? '' : 'disabled'}>Isi dari dompet saya</button></div>
+    ${!acc.complete ? `<p class="disabled-reason">${ICON_ALERT}<span>Tombol isi mati karena penjaga baru ${acc.count} dari 3 yang menerima peran. Jangan kirim uang manual ke alamat kontrak.</span></p>`
+      : !wallet ? `<p class="disabled-reason">${ICON_ALERT}<span>Tombol isi mati karena dompet belum terhubung. Hubungkan dompet Freighter dulu.</span></p>`
+      : '<p class="hint">Siapa pun boleh mengisi. Uang tercatat sebagai isi brankas dan hanya bisa keluar lewat permintaan 2 dari 3 penjaga, waktu tunggu, tanpa pembatalan, di bawah batas darurat. Tidak ada tombol tarik untuk pemilik atau admin.</p>'}`;
+
+  /* minta pencairan */
+  h += `<h3>Minta pencairan (khusus penjaga)</h3>`;
+  if (!wallet) h += `<p class="disabled-reason">${ICON_ALERT}<span>Hubungkan dompet Freighter sebagai salah satu penjaga untuk meminta pencairan. Melihat brankas contoh tetap bisa tanpa dompet.</span></p>`;
+  else if (!isGuardian) h += `<p class="disabled-reason">${ICON_ALERT}<span>Dompet Anda bukan penjaga brankas ini. Hanya penjaga yang bisa meminta, menyetujui, atau membatalkan. Mencairkan sesudah waktu tunggu dan 2 persetujuan boleh siapa pun.</span></p>`;
+  else if (!acc.complete) h += `<p class="disabled-reason">${ICON_ALERT}<span>Permintaan terkunci sampai ketiga penjaga menerima peran (sekarang ${acc.count} dari 3).</span></p>`;
+  else if (rot.blocking) h += `<p class="disabled-reason">${ICON_ALERT}<span>Permintaan ditolak selama usulan ganti penjaga masih hidup (sampai ${fmtTime(rot.proposal.expires_at)}; sesudah itu usulan kedaluwarsa tidak lagi menahan).</span></p>`;
+  else if (activeBlocking) h += `<p class="disabled-reason">${ICON_ALERT}<span>Sudah ada permintaan nomor ${vault.active_request} yang menunggu di atas (paling banyak 1 permintaan aktif). Tunggu cair, dibatalkan, atau kedaluwarsa.</span></p>`;
+  else h += `<div>
+    ${rot.expired ? '<p class="hint">Ada usulan ganti penjaga kedaluwarsa tersimpan — tidak menahan pencairan; permintaan ini akan membersihkannya otomatis di kontrak.</p>' : ''}
+    <label>Alamat penerima (diawali G)
+      <span class="label-hint">Penerima terkunci permanen di permintaan ini. Periksa huruf demi huruf.</span>
+      <input id="req-recipient" spellcheck="false" autocomplete="off" placeholder="G…"></label>
+    <label>Jumlah (${escHtml(sym)})
+      <span class="label-hint">Paling besar batas darurat ${fmtAmountTrim(vault.emergency_cap, sym)} dan sisa kuota 24 jam ${fmtAmountTrim(remaining24, sym)}.</span>
+      <input id="req-amount" inputmode="decimal" placeholder="misalnya 1"></label>
+    <label>Kata sandi keluarga
+      <span class="label-hint">Kata sandi benar hanya membuka permintaan. Uang tetap menunggu, butuh penjaga kedua, dan bisa dibatalkan penjaga mana pun.</span>
+      <input id="req-safeword" type="password" autocomplete="off"></label>
+    <p class="warn-plain"><strong>Kata sandi yang diketik ikut terkirim dalam transaksi dan terlihat
+    publik selamanya.</strong> Jangan pakai kata sandi yang sama dengan kata sandi lain.
+    Suara dan video peminta bisa dipalsukan — penjaga lain wajib verifikasi lewat nomor lama sebelum setuju.</p>
+    ${myCooldown ? `<p class="disabled-reason">${ICON_ALERT}<span>Anda baru saja meminta; jeda Anda masih ${myCooldown} detik. Penjaga lain bisa meminta lebih dulu.</span></p>` : ''}
+    <div class="actions"><button type="button" class="btn-big grow" data-act="request_release" ${myCooldown ? 'disabled' : ''}>Kirim permintaan pencairan</button></div></div>`;
+
+  /* ganti penjaga */
+  h += `<h3>Ganti penjaga yang hilang atau bermasalah</h3>`;
   if (rot.proposal) {
     const pr = rot.proposal;
-    h += `<p class="${rot.expired ? 'warn' : ''}">${rot.expired ? 'Proposal rotasi ini <strong>kedaluwarsa — tidak memblokir rilis, akan auto-clear saat request / bisa dibersihkan siapa pun</strong> (tombol expire di bawah, permissionless). Jalur tercepat: langsung buat request pencairan; kontrak membersihkan proposal basi ini atomik dalam tx yang sama.' : 'Proposal rotasi sedang berjalan (masih hidup) — request pencairan ditolak selama rotasi ini hidup, maksimum sampai kedaluwarsanya (7 hari sejak diusulkan).'}</p>
-    <dl class="kv">
-      <dt>Guardian diganti</dt><dd>${acctLink(pr.old_guardian)}</dd>
-      <dt>Guardian baru</dt><dd>${acctLink(pr.new_guardian)}</dd>
-      <dt>Persetujuan</dt><dd>${pr.approvals.length}/2 guardian selain yang diganti${pr.approvals.length ? ' (' + pr.approvals.map(a => shortAcct(a)).join(', ') + ')' : ''}</dd>
-      <dt>Bisa dieksekusi</dt><dd>${fmtTime(pr.execute_after)} (sesudah delay vault + 2 persetujuan)</dd>
-      <dt>Proposal kedaluwarsa</dt><dd>${fmtTime(pr.expires_at)}</dd>
-    </dl>
+    h += `<p>${rot.expired
+      ? 'Usulan ganti penjaga ini <strong>kedaluwarsa — tidak menahan pencairan</strong> dan akan dibersihkan otomatis saat permintaan berikutnya, atau bisa dibersihkan siapa pun dengan tombol di bawah. Jalur tercepat: langsung buat permintaan pencairan; kontrak membersihkan usulan basi ini dalam transaksi yang sama.'
+      : 'Usulan ganti penjaga sedang berjalan. Permintaan pencairan ditolak selama usulan ini hidup, paling lama sampai kedaluwarsanya (7 hari sejak diusulkan).'}</p>
+    <div class="people" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
+      <div class="person"><div class="avatar">${ICON_PERSON}</div><div>
+        <div class="person-name">${escHtml(guardianName(vault, pr.old_guardian))} diganti</div>
+        ${addrLine(pr.old_guardian, 'penjaga yang diganti')}</div></div>
+      <div class="person"><div class="avatar">${ICON_PERSON}</div><div>
+        <div class="person-name">Penjaga baru</div>
+        <div class="person-state todo">Wajib menerima peran sesudah penggantian</div>
+        ${addrLine(pr.new_guardian, 'penjaga baru')}</div></div>
+    </div>
+    <p>Persetujuan: <strong>${pr.approvals.length} dari 2</strong> penjaga selain yang diganti.
+      Bisa dijalankan ${fmtTime(pr.execute_after)} (sesudah waktu tunggu brankas dan 2 persetujuan).
+      Usulan kedaluwarsa ${fmtTime(pr.expires_at)}.</p>
     <div class="actions">
       ${isGuardian && wallet !== pr.old_guardian && !pr.approvals.includes(wallet) && !rot.expired
-        ? '<button data-act="approve_rotation">Setujui rotasi ini</button>' : ''}
-      ${wallet === vault.owner ? '<button class="secondary" data-act="cancel_rotation">Batalkan rotasi (owner)</button>' : ''}
-      ${rot.expired ? `<button data-act="expire_rotation" ${wallet ? '' : 'disabled'}>Bersihkan proposal kedaluwarsa (expire, siapa pun boleh${wallet ? '' : ' — hubungkan wallet untuk fee'})</button>`
-        : `<button data-act="execute_rotation" ${wallet && rot.ready ? '' : 'disabled'}>Eksekusi rotasi (siapa pun boleh)</button>`}
+        ? '<button type="button" data-act="approve_rotation">Setujui ganti penjaga ini</button>' : ''}
+      ${wallet === vault.owner ? '<button type="button" class="secondary" data-act="cancel_rotation">Batalkan usulan (pemilik)</button>' : ''}
+      ${rot.expired ? `<button type="button" data-act="expire_rotation" ${wallet ? '' : 'disabled'}>Bersihkan usulan kedaluwarsa (siapa pun boleh)</button>`
+        : `<button type="button" data-act="execute_rotation" ${wallet && rot.ready ? '' : 'disabled'}>Jalankan ganti penjaga (siapa pun boleh)</button>`}
     </div>
-    <p class="hint">Guardian yang diganti tidak bisa menyetujui/memblokir rotasinya sendiri. Owner hanya bisa membatalkan, tidak bisa merotasi sendirian. Guardian baru wajib menerima peran lagi sebelum fund/request lanjut.</p>`;
+    ${rot.expired && !wallet ? `<p class="disabled-reason">${ICON_ALERT}<span>Tombol bersihkan mati karena dompet belum terhubung; hubungkan dompet apa pun untuk membayar biaya kecil jaringan.</span></p>` : ''}
+    ${!rot.expired && !(wallet && rot.ready) ? `<p class="disabled-reason">${ICON_ALERT}<span>Tombol jalankan mati karena ${!wallet ? 'dompet belum terhubung' : pr.approvals.length < APPROVALS_REQUIRED ? `baru ${pr.approvals.length} dari 2 persetujuan penjaga lain` : `waktu tunggu belum selesai, bisa dijalankan ${fmtTime(pr.execute_after)}`}.</span></p>` : ''}
+    <p class="hint">Penjaga yang diganti tidak bisa menyetujui atau menahan penggantian dirinya. Pemilik hanya bisa membatalkan, tidak bisa mengganti sendirian. Penjaga baru wajib menerima peran lagi sebelum isi dan permintaan lanjut.</p>`;
   } else if (wallet && (wallet === vault.owner || isGuardian)) {
-    h += `<p class="hint">Satu guardian hilang atau terus memveto? Owner/guardian bisa mengusulkan pengganti.
-      Rotasi hanya berlaku sesudah <strong>kedua guardian lain menyetujui</strong> + delay vault lewat;
-      owner bisa membatalkan selama menunggu. Selama proposal rotasi masih hidup, request pencairan ditolak (maksimum 7 hari; proposal kedaluwarsa tidak lagi memblokir).</p>
-    <label>Guardian yang diganti
-      <select id="rot-old">${vault.guardians.map((g, i) => `<option value="${escHtml(g)}">Guardian ${i + 1} — ${escHtml(g.slice(0, 8))}…</option>`).join('')}</select></label>
-    <label>Alamat guardian baru (G…, orang + perangkat berbeda) <input id="rot-new" spellcheck="false" placeholder="G..."></label>
-    <div class="actions"><button data-act="propose_rotation" ${activeBlocking ? 'disabled' : ''}>Usulkan rotasi guardian</button></div>
-    ${activeBlocking ? '<p class="hint">Ada request Pending aktif — rotasi tidak bisa diusulkan sampai request itu selesai/diveto/kedaluwarsa.</p>' : ''}`;
+    h += `<p>Satu penjaga hilang atau terus membatalkan? Pemilik atau penjaga bisa mengusulkan pengganti.
+      Penggantian hanya berlaku sesudah <strong>kedua penjaga lain menyetujui</strong> dan waktu tunggu
+      brankas lewat; pemilik bisa membatalkan selama menunggu. Selama usulan masih hidup, permintaan
+      pencairan ditolak (paling lama 7 hari; usulan kedaluwarsa tidak lagi menahan).</p>
+    <label>Penjaga yang diganti
+      <select id="rot-old">${vault.guardians.map((g, i) => `<option value="${escHtml(g)}">Penjaga ${i + 1} — ${shortAcct(g)}</option>`).join('')}</select></label>
+    <label>Alamat penjaga baru (diawali G, orang dan perangkat berbeda)
+      <input id="rot-new" spellcheck="false" autocomplete="off" placeholder="G…"></label>
+    <div class="actions"><button type="button" data-act="propose_rotation" ${activeBlocking ? 'disabled' : ''}>Usulkan ganti penjaga</button></div>
+    ${activeBlocking ? `<p class="disabled-reason">${ICON_ALERT}<span>Tombol usulkan mati karena ada permintaan pencairan yang menunggu. Ganti penjaga tidak bisa diusulkan sampai permintaan itu selesai, dibatalkan, atau kedaluwarsa.</span></p>` : ''}`;
   } else {
-    h += `<p class="hint">Tidak ada rotasi pending. Bila satu guardian hilang/bermasalah, owner atau guardian dapat mengusulkan pengganti dari sini sesudah menghubungkan wallet; kedua guardian lain wajib menyetujui dan delay vault tetap berlaku.</p>`;
+    h += `<p class="hint">Tidak ada usulan ganti penjaga. Bila satu penjaga hilang atau bermasalah,
+      pemilik atau penjaga dapat mengusulkan pengganti dari sini sesudah menghubungkan dompet;
+      kedua penjaga lain wajib menyetujui dan waktu tunggu brankas tetap berlaku.</p>`;
   }
-  // TTL keeper
-  if (ttlError) h += `<p class="warn">⚠️ Status TTL/event gagal dibaca (${escHtml(ttlError)}) — jangan anggap data vault aman dari arsip; muat ulang.</p>`;
-  if (ttl && ttl.missing) h += `<p class="warn">⚠️ ${escHtml(ttl.missing)} entri data vault tidak ditemukan di RPC (mungkin terarsip) — TTL tidak bisa diklaim sehat.</p>`;
-  else if (ttl) {
-    const days = (ttl.remaining * 5 / 86400).toFixed(1);
-    const canExtend = ttl.remaining < TTL_THRESHOLD_LEDGERS;
-    h += `<p class="hint">TTL data vault: sisa ~${ttl.remaining.toLocaleString('id-ID')} ledger (~${days} hari) sampai ledger ${ttl.minLiveUntil.toLocaleString('id-ID')}.
-      Vault keluarga yang diam &gt;~60 hari butuh keeper berkala; pembayar rent = pemanggil extend (permissionless, tidak mengubah dana/status).
-      ${canExtend ? '<strong class="warn">Di bawah ambang 518.400 ledger — perpanjang sekarang.</strong>'
-        : 'Kontrak hanya memperpanjang bila sisa &lt;518.400 ledger (~30 hari), jadi tombol aktif saat itu.'}
-      <button class="secondary" data-act="extend_vault_ttl" ${wallet && canExtend ? '' : 'disabled'}>Perpanjang TTL (permissionless${wallet ? '' : ', butuh wallet untuk fee/rent'})</button></p>`;
-  }
-  // fund + request forms
-  h += `<h3>Fund vault</h3>
-    <div class="row"><label>Nominal (${escHtml(sym)}, maks 7 desimal) <input id="fund-amount" inputmode="decimal" placeholder="mis. 10"></label>
-    <button data-act="fund" ${wallet && acc.complete ? '' : 'disabled'}>Fund dari wallet saya</button></div>
-    <p class="hint">${acc.complete ? 'Siapa pun boleh fund; dana masuk tercatat sebagai saldo vault dan hanya bisa keluar lewat request 2-of-3 + delay + tanpa veto, di bawah cap per request dan cap kumulatif 24 jam. Tidak ada withdraw/admin.'
-      : `Fund terkunci kontrak sampai accept guardian 3/3 (sekarang ${acc.count}/3) — jangan kirim token manual ke alamat kontrak.`}</p>`;
-  h += `<h3>Minta pencairan (guardian)</h3>`;
-  if (!wallet) h += `<p class="hint">Hubungkan Freighter sebagai salah satu guardian untuk meminta pencairan. Demo baca tetap jalan tanpa wallet.</p>`;
-  else if (!isGuardian) h += `<p class="hint">Wallet Anda bukan guardian vault ini — hanya guardian yang bisa meminta, menyetujui, atau memveto. Execute sesudah delay + 2 persetujuan boleh siapa pun.</p>`;
-  else if (!acc.complete) h += `<p class="warn">Request terkunci sampai accept guardian 3/3 (sekarang ${acc.count}/3).</p>`;
-  else if (rot.blocking) h += `<p class="warn">Request ditolak selama proposal rotasi guardian masih hidup (sampai ${fmtTime(rot.proposal.expires_at)}; sesudah itu proposal kedaluwarsa tidak lagi memblokir).</p>`;
-  else if (activeBlocking) h += `<p class="warn">Sudah ada request #${vault.active_request} yang Pending (maks 1 request aktif per vault) — tunggu cair/diveto/kedaluwarsa.</p>`;
-  else h += `<div>
-    ${rot.expired ? '<p class="hint">Ada proposal rotasi kedaluwarsa tersimpan — tidak memblokir rilis; request ini akan meng-auto-clear-nya atomik di kontrak.</p>' : ''}
-    <label>Recipient (G…) — terikat permanen di request ini <input id="req-recipient" spellcheck="false" placeholder="G..."></label>
-    <label>Nominal (${escHtml(sym)}, maks cap ${fmtAmount(vault.emergency_cap, sym)} dan sisa kuota 24 jam ${fmtAmount(remaining24, sym)}, maks 7 desimal) <input id="req-amount" inputmode="decimal" placeholder="mis. 1"></label>
-    <label>Safeword keluarga <input id="req-safeword" type="password" autocomplete="off"></label>
-    <p class="warn">⚠️ Safeword benar hanya membuka request — uang tetap menunggu delay, butuh guardian kedua,
-    dan bisa diveto guardian mana pun. Safeword yang diketik ikut terkirim dalam transaksi dan terlihat publik;
-    jangan pakai safeword yang sama dengan kata sandi lain. Suara/video peminta bisa dipalsukan — verifikasi
-    lewat nomor lama sebelum guardian lain approve.</p>
-    ${myCooldown ? `<p class="warn">Cooldown Anda masih ${myCooldown} detik (guardian lain bisa meminta lebih dulu).</p>` : ''}
-    <div class="actions"><button data-act="request_release" ${myCooldown ? 'disabled' : ''}>Kirim request pencairan</button></div></div>`;
-  // requests
-  h += `<h3>Request pencairan (${requests.length})</h3>`;
-  if (!requests.length) h += `<p class="hint">Belum ada request.</p>`;
+
+  /* riwayat permintaan: kartu, bukan tabel */
+  const history = requests.map((r, i) => ({ r, i }))
+    .filter(({ r }) => r.status !== 'Pending');
+  h += `<h3>Riwayat permintaan pencairan</h3>`;
+  if (!requests.length) h += `<p class="hint">Belum ada permintaan pencairan. Bila penjaga membuat permintaan, ia muncul besar di atas halaman ini.</p>`;
+  else if (!history.length) h += `<p class="hint">Permintaan yang menunggu ada di panel besar di atas. Belum ada riwayat selesai.</p>`;
   else {
-    h += `<table><tr><th>#</th><th>Peminta → Recipient</th><th>Nominal</th><th>Status</th><th>Persetujuan</th><th>Delay / cair paling cepat</th><th>Aksi</th></tr>`;
-    requests.forEach((r, i) => {
-      const badge = r.status === 'Executed' ? 'ok' : (r.status === 'Vetoed' || r.status === 'Expired') ? 'bad' : 'warn';
-      const btns = requestActions(vault, r, wallet, now).map(a =>
-        `<button data-act="${escHtml(a.fn)}" data-req="${i}" ${a.enabled ? '' : 'disabled'} title="${escHtml(a.reason || '')}">${escHtml(a.label)}</button>${a.reason ? `<div class="hint">${escHtml(a.reason)}</div>` : ''}`).join('');
-      h += `<tr><td>${i}</td>
-        <td>${acctLink(r.requester)}<br>→ ${acctLink(r.recipient)}<br><span class="hint">diminta ${fmtTime(r.created_at)}</span></td>
-        <td>${fmtAmount(r.amount, sym)}</td>
-        <td><span class="badge ${badge}">${escHtml(r.status)}</span>${r.vetoed_by ? `<br><span class="hint">diveto ${shortAcct(r.vetoed_by)}</span>` : ''}</td>
-        <td>${r.approvals.length}/3 guardian (${r.approvals.length >= APPROVALS_REQUIRED ? 'ambang 2 tercapai' : 'butuh ' + (APPROVALS_REQUIRED - r.approvals.length) + ' lagi'})<br>${r.approvals.map(a => shortAcct(a)).join(', ')}</td>
-        <td>${fmtTime(r.execute_after)}${r.status === 'Pending' ? `<br><span data-countdown="${i}">${escHtml(countdownText(r, now))}</span><br><span class="hint">kedaluwarsa ${fmtTime(r.expires_at)}</span>` : ''}</td>
-        <td>${btns || '<span class="hint">—</span>'}</td></tr>`;
-    });
-    h += `</table>`;
+    const statusId = { Executed: 'Sudah cair', Vetoed: 'Dibatalkan penjaga', Expired: 'Kedaluwarsa' };
+    h += `<div class="req-list">` + history.slice().reverse().map(({ r, i }) => {
+      const badge = r.status === 'Executed' ? 'ok' : 'bad';
+      return `<div class="req-card">
+        <div class="req-top"><span class="req-amount num">${fmtAmountTrim(r.amount, sym)}</span>
+          <span class="badge ${badge}">${escHtml(statusId[r.status] || r.status)}</span>
+          <span class="hint">permintaan nomor ${i}</span></div>
+        <p class="req-meta">Diminta ${escHtml(guardianName(vault, r.requester))} pada ${fmtTime(r.created_at)}.
+          Disetujui ${r.approvals.length} dari 3 penjaga${r.approvals.length ? ' (' + r.approvals.map(a => escHtml(guardianName(vault, a))).join(', ') + ')' : ''}.
+          ${r.vetoed_by ? `Dibatalkan oleh ${escHtml(guardianName(vault, r.vetoed_by))} — uang tetap aman di brankas.` : ''}
+          Penerima tercatat:</p>
+        ${addrLine(r.recipient, 'penerima')}
+      </div>`;
+    }).join('') + '</div>';
   }
-  // timeline event pelengkap
-  h += `<h3>Timeline / event (pelengkap; bukti utama = state di atas)</h3>`;
-  if (events === null) h += `<p class="hint">Memuat event RPC…</p>`;
-  else if (!events.length) h += `<p class="hint">Event tidak ditemukan dalam retensi RPC (~7 hari) — state persisten di atas tetap utuh.</p>`;
-  else h += `<ul class="timeline">${events.map(e => `<li><strong>${escHtml(e.name)}</strong>${e.reqId !== undefined && e.reqId !== null ? ' request #' + escHtml(e.reqId) : ''} · ledger ${escHtml(e.ledger)} · <a href="${EXPLORER}/tx/${escHtml(e.tx)}" target="_blank" rel="noopener">tx ${escHtml(String(e.tx).slice(0, 12))}…</a></li>`).join('')}</ul>`;
-  if (eventsNote) h += `<p class="hint">⚠️ ${escHtml(eventsNote)}; bukti utama tetap state persisten di atas.</p>`;
-  h += `<div class="actions"><button class="secondary" data-act="reload">↻ Baca ulang dari rantai</button></div>`;
+
+  /* lapisan kedua: detail teknis untuk verifikasi */
+  const ttlLine = ttlError
+    ? `<dt>Umur data brankas</dt><dd>Gagal dibaca (${escHtml(ttlError)}) — jangan anggap data aman dari arsip; muat ulang.</dd>`
+    : ttl && ttl.missing
+    ? `<dt>Umur data brankas</dt><dd>${escHtml(ttl.missing)} entri data tidak ditemukan di RPC (mungkin terarsip) — umur data tidak bisa diklaim sehat.</dd>`
+    : ttl
+    ? `<dt>Umur data brankas (TTL)</dt><dd>Sisa sekitar ${ttl.remaining.toLocaleString('id-ID')} ledger
+        (sekitar ${(ttl.remaining * 5 / 86400).toFixed(1)} hari) sampai ledger ${ttl.minLiveUntil.toLocaleString('id-ID')}.
+        Brankas yang diam lebih dari sekitar 60 hari butuh perpanjangan berkala; yang membayar biaya
+        adalah yang menekan tombol (siapa pun boleh, tidak mengubah uang atau keadaan).
+        ${ttl.remaining < TTL_THRESHOLD_LEDGERS
+          ? '<strong>Di bawah ambang 518.400 ledger — perpanjang sekarang.</strong>'
+          : 'Kontrak hanya memperpanjang bila sisa di bawah 518.400 ledger (sekitar 30 hari), jadi tombol aktif saat itu.'}
+        <div class="actions"><button type="button" class="secondary" data-act="extend_vault_ttl" ${wallet && ttl.remaining < TTL_THRESHOLD_LEDGERS ? '' : 'disabled'}>Perpanjang umur data (siapa pun boleh)</button></div>
+        ${wallet && ttl.remaining < TTL_THRESHOLD_LEDGERS ? '' : `<p class="disabled-reason">${ICON_ALERT}<span>Tombol perpanjang mati karena ${!wallet ? 'dompet belum terhubung untuk membayar biaya' : 'umur data masih di atas ambang perpanjangan'}.</span></p>`}
+      </dd>`
+    : `<dt>Umur data brankas</dt><dd>Memuat…</dd>`;
+  h += `<details class="tech">
+    <summary>Detail teknis untuk verifikasi</summary>
+    <p class="hint">Lapisan kedua untuk yang ingin memeriksa sendiri. Bukti utama adalah keadaan
+    brankas di atas, dibaca langsung dari catatan publik testnet.</p>
+    <dl class="kv">
+      <dt>Nomor brankas</dt><dd>${id} · dibuat ${fmtTime(vault.created_at)}</dd>
+      <dt>Jenis uang</dt><dd>${escHtml(sym)} · alamat token (SAC) <code>${escHtml(vault.token)}</code></dd>
+      <dt>Alamat pemilik lengkap</dt><dd><code>${escHtml(vault.owner)}</code></dd>
+      ${vault.guardians.map((g, i) => `<dt>Alamat Penjaga ${i + 1} lengkap</dt><dd><code>${escHtml(g)}</code></dd>`).join('')}
+      <dt>Hash kata sandi keluarga</dt><dd><code>${escHtml(vault.safeword_hash)}</code><br>
+        <span class="hint">sha256(salt || kata sandi); salt publik <code>${escHtml(vault.safeword_salt || '—')}</code>.
+        Salt hanya melawan tabel tebakan siap pakai. Kata sandi bukan bukti identitas.</span></dd>
+      <dt>Kontrak</dt><dd><a href="${EXPLORER}/contract/${CONTRACT_ID}" target="_blank" rel="noopener"><code>${CONTRACT_ID}</code></a>
+        <span class="hint">(nomor verifikasi, bukan tujuan transfer manual)</span></dd>
+      ${ttlLine}
+    </dl>
+    <h3>Riwayat kejadian (bukti transaksi)</h3>
+    ${events === null ? '<p class="hint">Memuat kejadian dari catatan publik…</p>'
+      : !events.length ? '<p class="hint">Kejadian tidak ditemukan dalam masa simpan RPC (sekitar 7 hari) — keadaan brankas di atas tetap utuh.</p>'
+      : `<ul class="timeline">${events.map(e => `<li><strong>${escHtml(e.name)}</strong>${e.reqId !== undefined && e.reqId !== null ? ' permintaan nomor ' + escHtml(e.reqId) : ''} · ledger ${escHtml(e.ledger)} · <a href="${EXPLORER}/tx/${escHtml(e.tx)}" target="_blank" rel="noopener">bukti transaksi ${escHtml(String(e.tx).slice(0, 12))}…</a></li>`).join('')}</ul>`}
+    ${eventsNote ? `<p class="hint">${escHtml(eventsNote)}; bukti utama tetap keadaan brankas di atas.</p>` : ''}
+  </details>
+  <div class="actions"><button type="button" class="secondary" data-act="reload">${ICON_REFRESH} Baca ulang dari catatan publik</button></div>`;
   $('detail-body').innerHTML = h;
   $('detail-body').querySelectorAll('[data-act]').forEach(b =>
     b.addEventListener('click', () => doAction(b.dataset.act, b.dataset.req).catch(async e => {
       toast(translateError(e));
       if (current && b.dataset.act !== 'reload') loadVault(current.id).catch(() => {});
     })));
+  $('detail-body').querySelectorAll('[data-copy]').forEach(b =>
+    b.addEventListener('click', async () => {
+      const text = b.dataset.copy;
+      try { await navigator.clipboard.writeText(text); toast('Alamat lengkap tersalin.'); }
+      catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); toast('Alamat lengkap tersalin.'); }
+        catch (e2) { toast('Gagal menyalin otomatis. Alamat lengkap ada di Detail teknis untuk verifikasi.'); }
+        ta.remove();
+      }
+    }));
 }
 /* countdown 1 detik; saat delay sebuah request Pending baru lewat, render ulang
    sekali agar tombol execute aktif dari state segar */
@@ -654,7 +864,7 @@ setInterval(() => {
 }, 1000);
 
 async function doAction(fn, reqIdx) {
-  if (busy) throw new Error('Transaksi sebelumnya masih berjalan — tunggu konfirmasi.');
+  if (busy) throw new Error('Tombol sebelumnya masih berjalan — tunggu konfirmasi dulu.');
   busy = true;
   document.querySelectorAll('#detail-body [data-act]').forEach(b => { b.disabled = true; });
   try { return await doActionInner(fn, reqIdx); }
@@ -663,13 +873,13 @@ async function doAction(fn, reqIdx) {
 async function doActionInner(fn, reqIdx) {
   const { id, vault, requests } = current;
   const sym = tokenSymbol(vault.token);
-  if (fn === 'reload') { await loadVault(id); toast('State dibaca ulang dari rantai.'); return; }
-  toast('Menyiapkan transaksi…');
+  if (fn === 'reload') { await loadVault(id); toast('Keadaan brankas dibaca ulang dari catatan publik.'); return; }
+  toast('Menyiapkan… periksa layar Freighter sebelum tanda tangan.');
   let args;
   if (fn === 'accept_guardian') {
-    if (!vault.guardians.includes(wallet)) throw new Error('Wallet ini bukan guardian vault tersebut.');
-    if ((vault.accepted_guardians || []).includes(wallet)) throw new Error('Anda sudah menerima peran guardian.');
-    if (!confirm('Terima peran guardian vault ini?\n\nAnda menyatakan memegang kunci wallet ini sendiri. Tidak ada uang yang bergerak. Fund/request baru terbuka sesudah ketiga guardian menerima peran.')) return;
+    if (!vault.guardians.includes(wallet)) throw new Error('Dompet ini bukan penjaga brankas tersebut.');
+    if ((vault.accepted_guardians || []).includes(wallet)) throw new Error('Anda sudah menerima peran penjaga.');
+    if (!confirm('Terima peran penjaga brankas ini?\n\nAnda menyatakan memegang kunci dompet ini sendiri. Tidak ada uang yang bergerak. Isi dan permintaan baru terbuka sesudah ketiga penjaga menerima peran.')) return;
     args = [u64Sc(id), addrSc(wallet)];
   } else if (['propose_rotation', 'approve_rotation', 'cancel_rotation', 'execute_rotation', 'expire_rotation'].includes(fn)) {
     /* Cross-check rotasi segar dari rantai sebelum mengirim apa pun. */
@@ -680,62 +890,62 @@ async function doActionInner(fn, reqIdx) {
       r.execute_after, r.expires_at].join('|') : '';
     if (fn !== 'propose_rotation' && rotKey(shownRot) !== rotKey(freshRot)) {
       await loadVault(id);
-      throw new Error('State rotasi di rantai BERBEDA dari yang ditampilkan (layar basi) — aksi dibatalkan, tampilan dimuat ulang.');
+      throw new Error('Keadaan ganti penjaga di catatan publik BERBEDA dari yang ditampilkan (layar basi) — tombol dibatalkan, tampilan dimuat ulang. Periksa lagi sebelum bertindak.');
     }
     if (fn === 'propose_rotation') {
       const oldG = $('rot-old').value, newG = $('rot-new').value.trim();
-      if (!fresh.guardians.includes(oldG)) throw new Error('Guardian yang diganti tidak ada di vault ini.');
+      if (!fresh.guardians.includes(oldG)) throw new Error('Penjaga yang diganti tidak ada di brankas ini.');
       validateRecipient(newG); // akun polos G… saja (C6), bukan kontrak/token
-      if (fresh.guardians.includes(newG)) throw new Error('Guardian baru sudah menjadi guardian vault ini.');
+      if (fresh.guardians.includes(newG)) throw new Error('Penjaga baru sudah menjadi penjaga brankas ini.');
       let missing = false;
       try { missing = (await fetch(`${HORIZON_URL}/accounts/${newG}`)).status === 404; } catch (_) {}
-      if (!confirm(`Usulkan mengganti guardian:\n${oldG}\ndengan:\n${newG}\n\nRotasi hanya berlaku sesudah kedua guardian lain menyetujui + delay ${delayLabel(fresh.delay_secs)} lewat. Owner bisa membatalkan selama menunggu. Selama proposal rotasi masih hidup, request pencairan ditolak (maksimum 7 hari).${missing ? '\n\n⚠️ Akun guardian baru belum ditemukan di testnet — periksa alamat huruf demi huruf.' : ''}`)) return;
+      if (!confirm(`Usulkan mengganti ${guardianName(fresh, oldG)} (${shortAddr(oldG)})\ndengan penjaga baru ${shortAddr(newG)}?\n\nAlamat lengkap penjaga baru:\n${newG}\n\nPenggantian hanya berlaku sesudah kedua penjaga lain menyetujui dan waktu tunggu ${delayLabel(fresh.delay_secs)} lewat. Pemilik bisa membatalkan selama menunggu. Selama usulan masih hidup, permintaan pencairan ditolak (paling lama 7 hari).${missing ? '\n\nPerhatian: akun penjaga baru belum ditemukan di testnet — periksa alamat huruf demi huruf.' : ''}`)) return;
       args = [u64Sc(id), addrSc(wallet), addrSc(oldG), addrSc(newG)];
     } else if (fn === 'approve_rotation') {
-      if (!confirm(`Setujui rotasi guardian:\n${freshRot.old_guardian}\n→ ${freshRot.new_guardian}\n\nPersetujuan: ${freshRot.approvals.length} → ${freshRot.approvals.length + 1} dari 2 guardian selain yang diganti. Rotasi berlaku sesudah delay ${fmtTime(freshRot.execute_after)}; owner masih bisa membatalkan.`)) return;
+      if (!confirm(`Setujui ganti penjaga?\n\n${guardianName(fresh, freshRot.old_guardian)} (${shortAddr(freshRot.old_guardian)}) diganti penjaga baru ${shortAddr(freshRot.new_guardian)}.\n\nPersetujuan menjadi ${freshRot.approvals.length + 1} dari 2 penjaga selain yang diganti. Penggantian berlaku sesudah ${fmtTime(freshRot.execute_after)}; pemilik masih bisa membatalkan sebelum itu.`)) return;
       args = [u64Sc(id), addrSc(wallet)];
     } else if (fn === 'cancel_rotation') {
-      if (!confirm('Batalkan proposal rotasi ini (owner)? Request pencairan akan terbuka lagi.')) return;
+      if (!confirm('Batalkan usulan ganti penjaga ini?\n\nPenjaga tidak berubah, dan permintaan pencairan terbuka lagi.')) return;
       args = [u64Sc(id), addrSc(wallet)];
     } else if (fn === 'expire_rotation') {
-      if (!freshRot) throw new Error('Tidak ada proposal rotasi tersimpan — kontrak menolak #24.');
+      if (!freshRot) throw new Error('Tidak ada usulan ganti penjaga tersimpan — kontrak menolak (kode #24).');
       if (Math.floor(Date.now() / 1000) <= Number(freshRot.expires_at))
-        throw new Error('Proposal rotasi belum kedaluwarsa — kontrak menolak #28; rotasi hidup hanya bisa dibatalkan owner.');
-      if (!confirm('Bersihkan proposal rotasi yang sudah kedaluwarsa?\n\nSiapa pun boleh (permissionless), dana tidak bergerak, guardian tidak berubah. Catatan: membersihkan lebih dulu membuka jendela bagi proposal baru sebelum request guardian masuk — jalur tercepat sesudah expiry adalah langsung request pencairan (auto-clear atomik).')) return;
+        throw new Error('Usulan ganti penjaga belum kedaluwarsa — kontrak menolak (kode #28); usulan hidup hanya bisa dibatalkan pemilik.');
+      if (!confirm('Bersihkan usulan ganti penjaga yang sudah kedaluwarsa?\n\nSiapa pun boleh. Uang tidak bergerak, penjaga tidak berubah. Catatan: membersihkan lebih dulu membuka jendela bagi usulan baru sebelum permintaan penjaga masuk — jalur tercepat sesudah kedaluwarsa adalah langsung meminta pencairan (usulan basi dibersihkan otomatis).')) return;
       args = [u64Sc(id)];
     } else {
-      if (!confirm(`Eksekusi rotasi guardian sekarang?\n${freshRot.old_guardian}\n→ ${freshRot.new_guardian}\n\nGuardian baru wajib menerima peran lagi sebelum fund/request lanjut.`)) return;
+      if (!confirm(`Jalankan ganti penjaga sekarang?\n\n${guardianName(fresh, freshRot.old_guardian)} (${shortAddr(freshRot.old_guardian)}) diganti penjaga baru ${shortAddr(freshRot.new_guardian)}.\n\nPenjaga baru wajib menerima peran lagi sebelum isi dan permintaan lanjut.`)) return;
       args = [u64Sc(id)];
     }
   } else if (fn === 'fund') {
     if (!acceptStatus(vault).complete)
-      throw new Error(`Fund terkunci sampai accept guardian 3/3 (sekarang ${acceptStatus(vault).count}/3).`);
+      throw new Error(`Isi terkunci sampai ketiga penjaga menerima peran (sekarang ${acceptStatus(vault).count} dari 3).`);
     await requireAllowlist();
     const amount = parseAmount7($('fund-amount').value);
-    if (vault.token === USDC_SAC) await preflightUsdc('Wallet Anda', wallet);
-    if (!confirm(`Fund ${fmtAmount(amount, sym)} dari wallet Anda ke vault #${id}? Dana hanya bisa keluar lewat request 2-of-3 + delay + tanpa veto di bawah cap. Tidak ada withdraw.`)) return;
+    if (vault.token === USDC_SAC) await preflightUsdc('Dompet Anda', wallet);
+    if (!confirm(`Isi brankas nomor ${id} sebesar ${fmtAmountTrim(amount, sym)} dari dompet Anda?\n\nUang hanya bisa keluar lewat permintaan yang disetujui 2 dari 3 penjaga, sesudah waktu tunggu, tanpa pembatalan, di bawah batas darurat. Tidak ada tombol tarik kembali.`)) return;
     args = [u64Sc(id), addrSc(wallet), i128Sc(amount)];
   } else if (fn === 'request_release') {
     if (vault.token !== XLM_SAC && vault.token !== USDC_SAC)
-      throw new Error('Token vault tidak dikenal (bukan XLM/USDC allowlist) — request ditolak.');
+      throw new Error('Jenis uang brankas tidak dikenal (bukan XLM/USDC yang diterima) — permintaan ditolak.');
     const recipient = $('req-recipient').value.trim();
     validateRecipient(recipient);
     const amount = parseAmount7($('req-amount').value);
     if (!acceptStatus(vault).complete)
-      throw new Error(`Request terkunci sampai accept guardian 3/3 (sekarang ${acceptStatus(vault).count}/3).`);
+      throw new Error(`Permintaan terkunci sampai ketiga penjaga menerima peran (sekarang ${acceptStatus(vault).count} dari 3).`);
     const nowSec = Math.floor(Date.now() / 1000);
     if (rotationStatus(vault, nowSec).blocking)
-      throw new Error('Ada proposal rotasi guardian yang masih hidup — request ditolak kontrak (#23) sampai rotasi dieksekusi, dibatalkan owner, atau kedaluwarsa (maks 7 hari).');
+      throw new Error('Ada usulan ganti penjaga yang masih hidup — permintaan ditolak kontrak (kode #23) sampai usulan dijalankan, dibatalkan pemilik, atau kedaluwarsa (paling lama 7 hari).');
     if (amount > vault.emergency_cap)
-      throw new Error(`Nominal melebihi cap darurat ${fmtAmount(vault.emergency_cap, sym)} — ditolak di UI; kontrak juga menegakkan cap yang sama.`);
+      throw new Error(`Jumlah melebihi batas darurat ${fmtAmountTrim(vault.emergency_cap, sym)} — ditolak di halaman ini; kontrak juga menegakkan batas yang sama.`);
     if (amount > remainingPeriodCap(vault, nowSec))
-      throw new Error(`Nominal melebihi sisa cap kumulatif 24 jam ${fmtAmount(remainingPeriodCap(vault, nowSec), sym)} (sudah cair ${fmtAmount(periodSpent(vault, nowSec), sym)} dalam 24 jam terakhir) — kontrak menolak anti-salami (#16).`);
+      throw new Error(`Jumlah melebihi sisa batas total 24 jam ${fmtAmountTrim(remainingPeriodCap(vault, nowSec), sym)} (sudah cair ${fmtAmountTrim(periodSpent(vault, nowSec), sym)} dalam 24 jam terakhir) — kontrak menolak (kode #16).`);
     const cd = cooldownLeft(vault, wallet, nowSec);
-    if (cd > 0) throw new Error(`Cooldown Anda masih ${cd} detik — guardian lain bisa meminta lebih dulu.`);
+    if (cd > 0) throw new Error(`Jeda Anda masih ${cd} detik — penjaga lain bisa meminta lebih dulu.`);
     if (amount > vault.balance)
-      throw new Error(`Nominal melebihi saldo tercatat vault ${fmtAmount(vault.balance, sym)}.`);
+      throw new Error(`Jumlah melebihi isi brankas ${fmtAmountTrim(vault.balance, sym)}.`);
     const safeword = $('req-safeword').value;
-    if (!safeword) throw new Error('Safeword wajib diisi.');
+    if (!safeword) throw new Error('Kata sandi keluarga wajib diisi.');
     /* QC: recipient checksum-valid tapi salah ketik tidak bisa dibatalkan
        sesudah execute; akun belum ada di testnet = peringatan lunak. */
     let recipientMissing = false;
@@ -743,51 +953,63 @@ async function doActionInner(fn, reqIdx) {
       const r = await fetch(`${HORIZON_URL}/accounts/${recipient}`);
       recipientMissing = r.status === 404;
     } catch (_) { /* lunak: abaikan */ }
-    if (!confirm(`Request ${fmtAmount(amount, sym)} ke ${recipient}?\n\nSafeword benar hanya membuka request: dana tetap menunggu delay ${delayLabel(vault.delay_secs)}, butuh persetujuan guardian kedua, dan guardian mana pun bisa memveto. Safeword yang diketik terlihat publik di transaksi.${rotationStatus(vault, nowSec).expired ? '\n\nProposal rotasi kedaluwarsa tersimpan akan di-auto-clear atomik oleh request ini (tidak memblokir rilis).' : ''}${recipientMissing ? '\n\n⚠️ Akun recipient belum ditemukan di testnet — periksa alamatnya huruf demi huruf; bila salah ketik, dana bisa cair ke alamat yang tidak dikuasai siapa pun.' : ''}`)) return;
+    if (!confirm(`Minta pencairan ${fmtAmountTrim(amount, sym)} ke penerima ${shortAddr(recipient)}?\n\nAlamat lengkap penerima:\n${recipient}\n\nKata sandi benar hanya membuka permintaan: uang tetap menunggu ${delayLabel(vault.delay_secs)}, butuh persetujuan penjaga kedua, dan penjaga mana pun bisa membatalkan. Kata sandi yang diketik terlihat publik di transaksi.${rotationStatus(vault, nowSec).expired ? '\n\nUsulan ganti penjaga kedaluwarsa yang tersimpan akan dibersihkan otomatis oleh permintaan ini (tidak menahan pencairan).' : ''}${recipientMissing ? '\n\nPerhatian: akun penerima belum ditemukan di testnet — periksa alamatnya huruf demi huruf; bila salah ketik, uang bisa cair ke alamat yang tidak dikuasai siapa pun.' : ''}`)) return;
     args = [u64Sc(id), addrSc(wallet), addrSc(recipient), i128Sc(amount),
       bytesSc(new TextEncoder().encode(safeword))];
   } else if (fn === 'extend_vault_ttl') {
-    if (!confirm('Perpanjang TTL data vault? Fee + rent dibayar wallet Anda (permissionless, tidak mengubah dana/status).')) return;
+    if (!confirm('Perpanjang umur data brankas?\n\nBiaya dibayar dompet Anda. Siapa pun boleh melakukan ini; uang dan keadaan brankas tidak berubah.')) return;
     args = [u64Sc(id)];
   } else if (['approve', 'veto', 'execute', 'expire_request'].includes(fn)) {
     const i = Number(reqIdx), shown = requests[i];
-    if (!shown) throw new Error('Request tidak ditemukan di layar — muat ulang.');
+    if (!shown) throw new Error('Permintaan tidak ditemukan di layar — muat ulang.');
     /* Cross-check QC: baca ulang request dari rantai dan cocokkan SEMUA field
        dengan yang ditampilkan sebelum tombol benar-benar mengirim apa pun. */
     const fresh = normReq(await readCall('get_request', [u64Sc(id), u64Sc(i)]));
     if (!requestMatchesChain(shown, fresh)) {
       await loadVault(id);
-      throw new Error('State request di rantai BERBEDA dari yang ditampilkan (layar basi) — aksi dibatalkan, tampilan dimuat ulang. Periksa lagi sebelum bertindak.');
+      throw new Error('Keadaan permintaan di catatan publik BERBEDA dari yang ditampilkan (layar basi) — tombol dibatalkan, tampilan dimuat ulang. Periksa lagi sebelum bertindak.');
     }
     if (fn === 'approve' && !confirm(
-      `Setujui pencairan ${fmtAmount(fresh.amount, sym)} ke recipient tercatat:\n${fresh.recipient}\n\nDiminta oleh ${fresh.requester}. Persetujuan Anda: ${fresh.approvals.length} → ${fresh.approvals.length + 1} dari 3 (ambang 2). Dana tetap menunggu delay sampai ${fmtTime(fresh.execute_after)} dan guardian lain masih bisa memveto.\n\nSuara/video bisa dipalsukan — sudah verifikasi peminta lewat nomor lama?`)) return;
+      `Setujui pencairan ${fmtAmountTrim(fresh.amount, sym)} ke penerima ${shortAddr(fresh.recipient)}?\n\nAlamat lengkap penerima:\n${fresh.recipient}\n\nDiminta oleh ${guardianName(vault, fresh.requester)} (${shortAddr(fresh.requester)}). Persetujuan menjadi ${fresh.approvals.length + 1} dari 3 penjaga (perlu 2). Uang tetap menunggu sampai ${fmtTime(fresh.execute_after)} dan penjaga lain masih bisa membatalkan.\n\nSuara dan video bisa dipalsukan — sudah telepon peminta lewat nomor lama yang dikenal?`)) return;
     if (fn === 'veto' && !confirm(
-      `VETO request #${i}: batalkan pencairan ${fmtAmount(fresh.amount, sym)} ke ${fresh.recipient} secara permanen?\n\nVeto membatalkan request ini saja, bukan membekukan vault — request sah baru selalu bisa dibuat.`)) return;
+      `Batalkan pencairan ${fmtAmountTrim(fresh.amount, sym)} ke penerima ${shortAddr(fresh.recipient)}?\n\nPermintaan nomor ${i} ini batal selamanya dan uang tetap aman di brankas. Ini hanya membatalkan permintaan ini, bukan membekukan brankas — permintaan sah baru selalu bisa dibuat keluarga.`)) return;
     if (fn === 'execute') {
-      if (vault.token === USDC_SAC) await preflightUsdc('Recipient', fresh.recipient);
-      if (!confirm(`Execute request #${i}: cairkan ${fmtAmount(fresh.amount, sym)} ke recipient tercatat ${fresh.recipient}? Delay sudah lewat dan persetujuan ${fresh.approvals.length}/3.`)) return;
+      if (vault.token === USDC_SAC) await preflightUsdc('Penerima', fresh.recipient);
+      if (!confirm(`Cairkan ${fmtAmountTrim(fresh.amount, sym)} sekarang ke penerima ${shortAddr(fresh.recipient)}?\n\nAlamat lengkap penerima:\n${fresh.recipient}\n\nWaktu tunggu sudah selesai dan ${fresh.approvals.length} dari 3 penjaga setuju. Sesudah cair, uang tidak bisa ditarik kembali.`)) return;
       args = [u64Sc(id), u64Sc(i)];
     } else if (fn === 'expire_request') {
-      if (!confirm(`Tandai request #${i} kedaluwarsa? Dana tidak bergerak; slot request aktif terbuka lagi.`)) return;
+      if (!confirm(`Tandai permintaan nomor ${i} kedaluwarsa?\n\nUang tidak bergerak dan tetap aman di brankas; tempat permintaan aktif terbuka lagi untuk permintaan baru.`)) return;
       args = [u64Sc(id), u64Sc(i)];
     } else args = [u64Sc(id), u64Sc(i), addrSc(wallet)];
-  } else throw new Error('Aksi tidak dikenal: ' + fn);
+  } else throw new Error('Tombol tidak dikenal: ' + fn);
   const { hash, retval } = await invoke(fn, args);
-  toast(`✓ ${fn} terkonfirmasi${retval !== null && retval !== undefined ? ' (hasil: ' + retval + ')' : ''}. Tx ${hash} — ${EXPLORER}/tx/${hash}`);
+  const doneLabel = { accept_guardian: 'Peran penjaga diterima', fund: 'Brankas terisi',
+    request_release: 'Permintaan pencairan terkirim — uang masih menunggu persetujuan penjaga kedua dan waktu tunggu',
+    approve: 'Persetujuan tercatat — uang tetap menunggu waktu tunggu dan bisa dibatalkan penjaga lain',
+    veto: 'Permintaan dibatalkan. Uang aman di brankas',
+    execute: 'Uang sudah cair ke penerima tercatat',
+    expire_request: 'Permintaan ditandai kedaluwarsa. Uang aman di brankas',
+    propose_rotation: 'Usulan ganti penjaga terkirim — menunggu persetujuan 2 penjaga lain dan waktu tunggu',
+    approve_rotation: 'Persetujuan ganti penjaga tercatat',
+    cancel_rotation: 'Usulan ganti penjaga dibatalkan',
+    execute_rotation: 'Penjaga sudah diganti — penjaga baru wajib menerima peran',
+    expire_rotation: 'Usulan kedaluwarsa dibersihkan',
+    extend_vault_ttl: 'Umur data brankas diperpanjang' }[fn] || 'Selesai';
+  toast(`${doneLabel}. Bukti transaksi: ${EXPLORER}/tx/${hash}`);
   await loadVault(id);
 }
 
 /* ---------- create form ---------- */
 async function createVault(ev) {
   ev.preventDefault(); toast('');
-  if (busy) throw new Error('Transaksi sebelumnya masih berjalan — tunggu konfirmasi.');
+  if (busy) throw new Error('Tombol sebelumnya masih berjalan — tunggu konfirmasi dulu.');
   busy = true;
   $('btn-create').disabled = true;
   try { return await createVaultInner(); }
   finally { busy = false; $('btn-create').disabled = false; }
 }
 async function createVaultInner() {
-  if (!wallet) throw new Error('Hubungkan Freighter (testnet) sebagai owner dulu.');
+  if (!wallet) throw new Error('Hubungkan dompet Freighter (testnet) sebagai pemilik dulu.');
   await requireAllowlist(); // allowlist vs konstanta beku SEBELUM create
   const guardians = [$('f-g1').value.trim(), $('f-g2').value.trim(), $('f-g3').value.trim()];
   validateGuardians(guardians);
@@ -797,10 +1019,10 @@ async function createVaultInner() {
   const demoMode = delaySecs === DEMO_DELAY_SECS;
   const delayKind = validateDelayMode(delaySecs, demoMode);
   const safeword = $('f-safeword').value;
-  if (safeword.length < 8) throw new Error('Safeword minimal 8 karakter — pakai frasa panjang yang tidak bisa ditebak dari medsos.');
-  if (safeword !== $('f-safeword2').value) throw new Error('Safeword dan ulangannya tidak sama.');
-  if (delayKind === 'demo' && !confirm('Delay 60 detik adalah MODE DEMO berlabel di kontrak (demo_mode=true, tidak bisa diubah) — vault keluarga sungguhan wajib minimal 1 jam. Lanjut membuat vault DEMO?')) return;
-  if (guardians.includes(wallet) && !confirm('Wallet owner Anda juga salah satu guardian. Itu boleh dan dinyatakan apa adanya: owner + 1 guardian lain cukup untuk mencairkan, dan owner-guardian memegang veto + pembatalan rotasi sekaligus. Dua guardian lain tetap wajib orang + perangkat berbeda. Lanjut?')) return;
+  if (safeword.length < 8) throw new Error('Kata sandi keluarga minimal 8 karakter — pakai frasa panjang yang tidak bisa ditebak dari media sosial.');
+  if (safeword !== $('f-safeword2').value) throw new Error('Kata sandi keluarga dan ulangannya tidak sama.');
+  if (delayKind === 'demo' && !confirm('Waktu tunggu 60 detik adalah mode contoh (demo) berlabel di kontrak dan tidak bisa diubah — brankas keluarga sungguhan wajib minimal 1 jam. Lanjut membuat brankas contoh?')) return;
+  if (guardians.includes(wallet) && !confirm('Dompet pemilik Anda juga salah satu penjaga. Itu boleh dan dinyatakan apa adanya: pemilik ditambah 1 penjaga lain cukup untuk mencairkan, dan pemilik-penjaga memegang pembatalan permintaan dan pembatalan usulan ganti penjaga sekaligus. Dua penjaga lain tetap wajib orang dan perangkat berbeda. Lanjut?')) return;
   /* QC: guardian checksum-valid tapi salah ketik = orang lain/tidak ada yang
      memegang kuncinya; accept 3/3 + rotasi adalah jaring pengamannya.
      Cek keberadaan akun di Horizon secara lunak: 404 pasti = peringatan di
@@ -813,7 +1035,7 @@ async function createVaultInner() {
     } catch (_) { /* lunak: abaikan */ }
   }
   /* QC: ringkasan final wajib — guardian/cap/delay/token imutabel sesudah ini. */
-  if (!confirm(`Buat vault dengan pengaturan ini?\n\nOwner: ${wallet}\nGuardian 1: ${guardians[0]}\nGuardian 2: ${guardians[1]}\nGuardian 3: ${guardians[2]}\nToken: ${symbol}\nCap darurat: ${fmtAmount(cap, symbol)} per request DAN per 24 jam\nDelay wajib: ${delayLabel(delaySecs)}${delayKind === 'demo' ? ' (MODE DEMO berlabel di kontrak)' : ''}\n\nCap, delay, dan mode demo TIDAK bisa diubah sesudah vault dibuat. Guardian bisa dirotasi hanya lewat persetujuan 2 guardian lain + delay. Fund/request terkunci sampai ketiga guardian menerima peran (accept 3/3). Periksa tiap alamat guardian huruf demi huruf.${missing.length ? `\n\n⚠️ Guardian ${missing.join(', ')} belum ditemukan di testnet (akun belum didanai atau alamat salah ketik) — ia tetap wajib accept dari walletnya sebelum fund terbuka.` : ''}`)) return;
+  if (!confirm(`Buat brankas dengan pengaturan ini?\n\nPemilik: ${shortAddr(wallet)}\nPenjaga 1: ${guardians[0]}\nPenjaga 2: ${guardians[1]}\nPenjaga 3: ${guardians[2]}\nJenis uang: ${symbol}\nBatas darurat: ${fmtAmountTrim(cap, symbol)} sekali cair DAN total per 24 jam\nWaktu tunggu: ${delayLabel(delaySecs)}${delayKind === 'demo' ? ' (mode contoh berlabel di kontrak)' : ''}\n\nBatas darurat, waktu tunggu, dan mode contoh TIDAK bisa diubah sesudah brankas dibuat. Penjaga bisa diganti hanya lewat persetujuan 2 penjaga lain dan waktu tunggu. Isi dan permintaan terkunci sampai ketiga penjaga menerima peran. Periksa tiap alamat penjaga huruf demi huruf.${missing.length ? `\n\nPerhatian: Penjaga ${missing.join(', ')} belum ditemukan di testnet (akun belum didanai atau alamat salah ketik) — ia tetap wajib menerima peran dari dompetnya sebelum isi terbuka.` : ''}`)) return;
   /* Hash tersalt di browser; HANYA hash + salt publik yang dikirim saat setup. */
   const salt = randomSalt();
   const safewordHash = await sha256Salted(salt, safeword);
@@ -826,19 +1048,20 @@ async function createVaultInner() {
   const id = retval !== null && retval !== undefined ? Number(retval)
     : Number(await readCall('vault_count', [])) - 1;
   const link = `${location.origin}${location.pathname}?vault=${id}`;
-  $('create-result').innerHTML = `<p>✓ Vault #${escHtml(id)} dibuat (cap ${fmtAmount(cap, symbol)}, delay ${escHtml(delayLabel(delaySecs))}${delayKind === 'demo' ? ' — DEMO' : ''}).
-    Tx <a href="${EXPLORER}/tx/${escHtml(hash)}" target="_blank" rel="noopener">${escHtml(hash.slice(0, 12))}…</a></p>
-    <p>Bagikan link ini ke ketiga guardian. Langkah berikut berurutan: <strong>(1)</strong> tiap guardian
-    membuka link, menghubungkan Freighter testnet, dan menekan “Saya menerima peran guardian” dari
-    perangkatnya sendiri (keluarga boleh mendampingi, tidak boleh meminta seed/kata sandi);
-    <strong>(2)</strong> sesudah accept 3/3, fund vault dari detail di bawah;
-    <strong>(3)</strong> uji satu request latihan + veto sebelum dana besar masuk.</p>
+  $('create-result').innerHTML = `<p><strong>Brankas nomor ${escHtml(id)} sudah dibuat</strong>
+    (batas darurat ${fmtAmountTrim(cap, symbol)}, waktu tunggu ${escHtml(delayLabel(delaySecs))}${delayKind === 'demo' ? ' — mode contoh' : ''}).
+    <a href="${EXPLORER}/tx/${escHtml(hash)}" target="_blank" rel="noopener">Bukti transaksi ${escHtml(hash.slice(0, 12))}…</a></p>
+    <p>Bagikan link ini ke ketiga penjaga. Langkah berikut berurutan: <strong>(1)</strong> tiap penjaga
+    membuka link, menghubungkan dompet Freighter testnet, dan menekan “Saya menerima peran penjaga” dari
+    perangkatnya sendiri (keluarga boleh mendampingi, tidak boleh meminta seed phrase atau kata sandi);
+    <strong>(2)</strong> sesudah ketiga penjaga menerima peran, isi brankas dari keadaan brankas di atas;
+    <strong>(3)</strong> uji satu permintaan latihan lalu batalkan, sebelum uang besar masuk.</p>
     <input readonly id="created-link" value="${escHtml(link)}">
-    <div class="actions"><button type="button" id="btn-copy-link">Salin link</button>
-    <button type="button" class="secondary" id="btn-open-created">Buka vault #${escHtml(id)}</button></div>`;
+    <div class="actions"><button type="button" id="btn-copy-link">Salin link brankas</button>
+    <button type="button" class="secondary" id="btn-open-created">Buka brankas nomor ${escHtml(id)}</button></div>`;
   $('created-link').onclick = e => e.target.select();
   $('btn-copy-link').onclick = () => navigator.clipboard.writeText(link)
-    .then(() => toast('Link tersalin.')).catch(() => toast('Gagal menyalin otomatis — salin manual dari kolom link.'));
+    .then(() => toast('Link brankas tersalin.')).catch(() => toast('Gagal menyalin otomatis — salin manual dari kolom link.'));
   $('btn-open-created').onclick = () => loadVault(id).catch(e => toast(translateError(e)));
   await loadVault(id);
 }
@@ -850,13 +1073,14 @@ $('disclosure-create').innerHTML = DISCLOSURE_HTML;
 $('btn-connect').addEventListener('click', connectWallet);
 $('btn-demo').addEventListener('click', () => loadVault(0).catch(e => toast(translateError(e))));
 $('btn-open').addEventListener('click', () => {
+  if ($('open-id').value.trim() === '') return toast('Isi nomor brankas dulu, misalnya 0 untuk brankas contoh.');
   const id = Number($('open-id').value);
-  if (!Number.isInteger(id) || id < 0) return toast('ID vault tidak valid.');
+  if (!Number.isInteger(id) || id < 0) return toast('Nomor brankas tidak valid. Isi angka 0 atau lebih.');
   loadVault(id).catch(e => toast(translateError(e)));
 });
 $('create-form').addEventListener('submit', ev => createVault(ev).catch(e => toast(translateError(e))));
 verifyAllowlist();
 const params = new URLSearchParams(location.search);
 loadVault(params.get('vault') !== null ? Number(params.get('vault')) : 0)
-  .catch(e => toast('Vault gagal dimuat: ' + translateError(e)));
+  .catch(e => toast('Brankas gagal dimuat: ' + translateError(e) + ' Periksa koneksi internet, lalu muat ulang halaman.'));
 }
