@@ -1,9 +1,11 @@
 # Paket Submit — Stellar Hacks: Full Orbit (DoraHacks)
 
 Kemasan Submit → PM Stellar. Disusun 16 Des 2026 dari keadaan terbukti:
-frontend v3 live GitHub Pages byte-identik repo (QA `docs/family-v3-qa.md`),
-kontrak v3 testnet, E2E Freighter v3 20/20 tx SUCCESS
-(`docs/family-e2e-v3.md`), panel eksternal 4/4 OK + Judgement 77/100
+frontend v3 + video v3 live GitHub Pages byte-identik repo (QA
+`docs/family-v3-qa.md`), kontrak v3 testnet, E2E Freighter v3 20/20 tx
+SUCCESS (`docs/family-e2e-v3.md`), E2E delay produksi 1 jam vault #2 via
+CLI tx execute `6ea35f82…` (`docs/family-prod-delay-e2e.md`), panel
+eksternal 4/4 OK + Judgement 77/100
 (`docs/panel-judgement-v3.md`), badge CI dicabut jujur (workflow belum
 ter-publish, token tanpa `workflow` scope).
 
@@ -80,19 +82,27 @@ SACs on testnet) is immutable from the constructor.
   1 XLM release after the delay, cumulative 24h cap blocking an
   over-quota request, guardian rotation + re-accept + new guardian
   releasing 0.5 XLM. Recipient 10000 → 10001.5 XLM exactly.
+- Production-delay end-to-end run on vault 2 (non-demo, delay 3600 s,
+  via Stellar CLI on testnet — not Freighter popups): early execute
+  rejected (error #10, simulation, 0 tx sent), then after a real
+  1-hour wait execute released exactly 1 XLM (recipient +1.0000000 XLM
+  exactly): https://stellar.expert/explorer/testnet/tx/6ea35f82e071db6bbae728167ee3d681d5516b0ac96535ba7e1128dae258c980
 - 28/28 family-vault + 35/35 escrow unit tests; fresh-clone QA
   reproduced the deployed WASM hash from this source; the live Pages
   frontend is byte-identical to the repo.
 - Demo videos (English subtitles): v1 kill-gate screen recording (82 s)
   https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4 and a v3
   screenshot montage of the real Freighter run (80 s, labelled not a
-  screen recording) in the repo at docs/demo-family-v3.mp4
+  screen recording) https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4
 
 ## Honest limits
 
-Testnet only; no mainnet, no real funds, no real users yet. The proven
-delay is the labelled 60-second DEMO delay (production-delay release
-not yet run end to end). The safeword is not identity proof and its
+Testnet only; no mainnet, no real funds, no real users yet. Both delays
+are proven by different runs: the Freighter run used the labelled
+60-second DEMO delay, and the production minimum 1-hour delay was run
+end to end on vault 2 via Stellar CLI (not Freighter popups); delays
+longer than 1 hour are the same code path, unit-tested, not run live.
+The safeword is not identity proof and its
 plaintext is public in the request transaction — assume it leaks; the
 2-of-3 + delay + veto + caps must hold without it. Two colluding (or
 simultaneously fooled) guardians can release up to the 24h cap. Two
@@ -105,7 +115,7 @@ or a leaked safeword alone cannot move the money.
 
 ## What's next
 
-Production-delay and USDC vault end-to-end runs,
+A USDC vault end-to-end run,
 publishing CI, and — the real gate — putting the vault in front of
 actual families (assisted-guardian onboarding for non-technical parents
 is already in the UI; it has not been usability-tested with them yet).
@@ -127,7 +137,7 @@ is already in the UI; it has not been usability-tested with them yet).
 | Jaringan | Stellar **testnet** saja |
 | Lisensi | MIT |
 | BUIDL URL DoraHacks | `[BELUM ADA: terisi sesudah submit 28 Des]` |
-| Video v3 | `docs/demo-family-v3.mp4` di repo (80 dtk montase screenshot run nyata, berlabel bukan rekaman; URL Pages-nya masih 404 saat dicek 16 Des — jangan klaim live sebelum 200) |
+| Video v3 | https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4 (live Pages, byte-identik `docs/demo-family-v3.mp4` di repo; 80 dtk montase screenshot run nyata, berlabel bukan rekaman) |
 | Unggahan YouTube | `[BELUM ADA: bila form mewajibkan YouTube]` |
 
 ## 4. Tx kunci (explorer, semua SUCCESS)
@@ -148,6 +158,19 @@ Penolakan terbukti simulasi (0 tx): safeword salah #8, over-cap #6,
 execute sesudah veto #9, execute sebelum delay #10, cap kumulatif 24 jam
 #16, fund sebelum accept 3/3 #17.
 
+**Vault 2 kontrak v3 — E2E delay produksi 1 jam via CLI** (non-demo,
+`delay_secs=3600`, `demo_mode=false`; tabel penuh
+`docs/family-prod-delay-e2e.md`; jalur ini CLI, bukan popup Freighter):
+
+| Langkah | Tx |
+|---|---|
+| Create vault #2 (delay 3600 dtk, non-demo) | `730434ba8c9616ab798265351391ed56d245c3cd01398399f2d9876e7de6be61` |
+| Fund 3 XLM (sesudah accept 3/3) | `d915f76efe04822fb433a461427dc19d9d75221b19830b0302aeb4a2cc6fcb99` |
+| Request cair 1 XLM | `6c80efc92335bc649e580592a5f7e95159d488ae2abb9ec4cc258d31315bea46` |
+| Approve guardian ke-2 (2/3) | `eaa8f7373d85578ccb4a3980908abcffcdd89c9813213a7e3c06686e8c917005` |
+| Execute dini | ditolak simulasi error #10 DelayNotElapsed, 0 tx terkirim |
+| **Execute sesudah delay produksi 1 jam nyata** (recipient +1,0000000 XLM persis, vault sisa 2 XLM) | `6ea35f82e071db6bbae728167ee3d681d5516b0ac96535ba7e1128dae258c980` |
+
 **Vault 1 kontrak v1 — kill-gate/video:** veto serangan
 `80ad8ad1523e3fd79e4ee905f9f1b04ed198f1ad4c916e7270a8bdd481b9417c`,
 cair sah `d9e2760014849974488dcf637d4a80e6febef68e2fa794963be9c82646f45626`.
@@ -159,9 +182,12 @@ cair sah `d9e2760014849974488dcf637d4a80e6febef68e2fa794963be9c82646f45626`.
    berlabel, accept 3/3, request #0 **Executed** 1 XLM terhitung cap
    24 jam, saldo vault 4 XLM.
 2. Klik tx kunci §4 di explorer: serangan diveto → cair sah → rotasi →
-   guardian baru cair. Saldo akhir vault 1 v3 = 3,5 XLM.
+   guardian baru cair. Saldo akhir vault 1 v3 = 3,5 XLM. Lalu tx
+   execute vault 2 `6ea35f82…`: cair delay produksi 1 jam nyata via CLI
+   (bukan Freighter), recipient +1,0000000 XLM persis.
 3. (Opsional) Tonton video: 82 detik = rekaman kill-gate v1; 80 detik
-   `docs/demo-family-v3.mp4` = montase screenshot run v3 (bukan rekaman).
+   https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4 =
+   montase screenshot run v3 (bukan rekaman), live di Pages.
 4. (Opsional, wallet) Freighter → Testnet → Friendbot → buat vault
    sendiri; guardian wajib accept 3/3 sebelum fund; delay 60 detik
    hanya MODE DEMO berlabel, vault keluarga ≥1 jam dipaksa kontrak.
@@ -175,8 +201,13 @@ One-command run lokal (dari README):
 
 - Testnet saja; tanpa mainnet, dana nyata, atau **pengguna nyata**
   (semua akun Friendbot). Traksi = nol; paket pasar siap, nol terkirim.
-- Delay terbukti = **60 detik MODE DEMO berlabel**; lantai ≥1 jam
-  dipaksa kontrak v2/v3, tapi cair delay produksi belum E2E.
+- Delay terbukti dua jalur, jangan digabung: **60 detik MODE DEMO
+  berlabel via Freighter** (vault 1) dan **delay produksi minimum 1 jam
+  E2E via CLI** (vault 2 non-demo, execute tx `6ea35f82…`, execute dini
+  ditolak #10 simulasi 0 tx, tunggu nyata 1 jam, recipient +1,0000000
+  XLM persis). Lantai ≥1 jam dipaksa kontrak v2/v3. Bukan klaim "delay
+  produksi via Freighter"; delay >1 jam jalur kode sama, unit-test saja,
+  belum live. Testnet saja.
 - Safeword bukan bukti identitas; plaintext-nya publik permanen di tx
   `request_release`. Salt menghentikan rainbow table, bukan brute force
   frasa lemah. Anggap bocor.
@@ -189,8 +220,9 @@ One-command run lokal (dari README):
   tetap memblokir cair maks 7 hari per proposal, griefer bisa
   memperpanjang — jendela race menyempit, tidak hilang matematis.
 - Video v1 = rekaman layar; video v3 = montase screenshot berlabel
-  (bukan rekaman), URL Pages-nya belum 200 saat dicek; frontend live =
-  v3 byte-identik; E2E v3 dijalankan
+  (bukan rekaman), live di Pages
+  https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4
+  byte-identik repo; frontend live = v3 byte-identik; E2E v3 dijalankan
   atas UI repo disajikan lokal (file sama persis dengan Pages).
 - **CI publik belum hijau/belum ter-publish** (workflow
   `ci/ci.yml.pending`, token tanpa `workflow` scope, badge dicabut).
@@ -225,7 +257,10 @@ emits a public event and persistent state reconstructs the receipt."
 
 **What's proven / demo:** "Live judge demo without a wallet (vault 0),
 a 20-transaction Freighter end-to-end run on vault 1 (attack vetoed,
-delayed release, cumulative-cap block, guardian rotation), 28/28 +
+delayed release, cumulative-cap block, guardian rotation), a
+production-delay (1 hour, non-demo) end-to-end run on vault 2 via
+Stellar CLI (early execute rejected, real wait, exactly 1 XLM released,
+tx 6ea35f82…), 28/28 +
 35/35 unit tests, fresh-clone QA reproducing the deployed WASM hash,
 Pages frontend byte-identical to the repo. Links and tx hashes in the
 description."
@@ -242,7 +277,7 @@ guaranteeing safety via threshold + delay + veto + caps; closing
 rotation-liveness (an expired proposal must never block releases);
 and keeping every claim exactly as strong as the testnet proof."
 
-**What's next:** "Production-delay and USDC vault end-to-end runs, a
+**What's next:** "A USDC vault end-to-end run,
 publishing CI (prepared; blocked on token scope), then
 real-family usability validation before any mainnet discussion."
 

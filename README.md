@@ -34,8 +34,10 @@ key, or a leaked safeword alone cannot move the money.
 - **Demo videos (English subtitles):** v1 kill-gate screen recording,
   82 s — https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4;
   v3 end-to-end **screenshot montage** of the real Freighter run (not a
-  screen recording, labelled as such), 80 s — `docs/demo-family-v3.mp4`
-  in this repo (`docs/family-video-v3.md`). The v3 proof itself is the
+  screen recording, labelled as such), 80 s —
+  https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4
+  (live on Pages, byte-identical to `docs/demo-family-v3.mp4` in this
+  repo; `docs/family-video-v3.md`). The v3 proof itself is the
   transactions below.
 - **Family vault contract v3 (testnet, current frontend target):**
   `CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD`
@@ -80,7 +82,19 @@ key, or a leaked safeword alone cannot move the money.
    [rotation executed](https://stellar.expert/explorer/testnet/tx/16809cdf1d097759e395d401136fe2f0b6f2ec13814a8f05b0803b253c663e5c),
    [new guardian release](https://stellar.expert/explorer/testnet/tx/49f6fd9904725b437a44d719d6ab0b9be72456ba9484a512260d14fc5ce61cb1).
    Full table: `docs/family-e2e-v3.md`.
-3. The kill-gate vault from the video recording is **vault 1 of contract
+3. The production-delay proof is **vault 2 of contract v3**: a non-demo
+   vault (`delay_secs=3600`, `demo_mode=false`) driven end to end via
+   Stellar CLI on testnet — create → guardian accept 3/3 → fund 3 XLM →
+   request 1 XLM → approve 2-of-3 → early execute rejected in simulation
+   (error #10 DelayNotElapsed, 0 transactions sent) → after a real
+   1-hour wait, execute released exactly 1 XLM (recipient +1.0000000 XLM
+   exactly, vault balance 2 XLM):
+   [production-delay execute](https://stellar.expert/explorer/testnet/tx/6ea35f82e071db6bbae728167ee3d681d5516b0ac96535ba7e1128dae258c980).
+   This run was CLI, not Freighter popups (Freighter is proven in the
+   vault 1 run above, at the labelled DEMO delay) — the two are not
+   combined into a "production delay via Freighter" claim. Full table:
+   `docs/family-prod-delay-e2e.md`.
+4. The kill-gate vault from the video recording is **vault 1 of contract
    v1** (explorer link above): request #0 is the leaked-safeword attack,
    **Vetoed**; request #1 is **Executed** (+1 XLM exactly to the
    recipient); request #2 is the delay-proof request, vetoed in cleanup.
@@ -88,7 +102,7 @@ key, or a leaked safeword alone cannot move the money.
    [veto of the attack](https://stellar.expert/explorer/testnet/tx/80ad8ad1523e3fd79e4ee905f9f1b04ed198f1ad4c916e7270a8bdd481b9417c)
    and
    [legitimate release](https://stellar.expert/explorer/testnet/tx/d9e2760014849974488dcf637d4a80e6febef68e2fa794963be9c82646f45626).
-4. Optional wallet flow: install Freighter, switch to **Testnet**, fund via
+5. Optional wallet flow: install Freighter, switch to **Testnet**, fund via
    Friendbot, connect, and create your own vault. Guardians must each
    accept their role (3/3) before funding opens; the page includes a
    plain-language assisted-guardian guide. The 60-second delay exists only
@@ -116,7 +130,7 @@ USDC SACs on testnet) is immutable from the constructor. Every step emits
 a public event, and persistent state (`get_vault` / `get_request`)
 reconstructs the receipt after RPC event retention expires.
 
-## Proof on testnet (real Freighter, real transactions)
+## Proof on testnet (real transactions; Freighter and CLI runs labelled)
 
 **Current contract v3, end to end (16 Dec 2026).** Vault 1 of v3 (cap
 2 XLM, **60-second labelled DEMO delay**, funded 5 XLM) was driven through
@@ -135,6 +149,24 @@ The run drove the repo UI served locally; the same files are now live on
 Pages, QA-verified byte-identical to this repo (`docs/family-v3-qa.md`:
 fresh clone, 28/28 family-vault + 35/35 escrow tests, deployed WASM hash
 reproduced from this source). Full evidence: `docs/family-e2e-v3.md`.
+
+**Production-delay end to end (contract v3, vault 2, 16 Dec 2026).**
+A non-demo vault at the production minimum delay (`delay_secs=3600`,
+`demo_mode=false`, cap 2 XLM, funded 3 XLM) was driven via Stellar CLI
+against testnet RPC: create → guardian accept 3/3 → fund → request
+1 XLM → approve 2-of-3 → early execute rejected (error #10
+DelayNotElapsed, proven by simulation, 0 transactions sent) → after a
+real 1-hour wait (executed 3,645 s after the request, 45 s after the
+delay elapsed; `execute_after` = `created_at` + 3600 s exactly),
+[execute](https://stellar.expert/explorer/testnet/tx/6ea35f82e071db6bbae728167ee3d681d5516b0ac96535ba7e1128dae258c980)
+released exactly 1 XLM (recipient +1.0000000 XLM exactly, vault balance
+2 XLM), all write transactions SUCCESS on Horizon. Boundaries, stated
+exactly: this run was **CLI, not Freighter popups** — Freighter is
+proven in the vault 1 run above at the labelled 60-second DEMO delay,
+and the two are not combined into a "production delay via Freighter"
+claim; testnet only; delays longer than 1 hour are the same code path,
+unit-tested, not run live. Full evidence:
+`docs/family-prod-delay-e2e.md`.
 
 **Kill-gate K1–K6 (contract v1, the video recording).** Vault 1 (cap
 2 XLM, **60-second DEMO delay**, funded 5 XLM) was driven
@@ -174,10 +206,15 @@ of the real run, not a recording.
 
 - **Testnet only.** No mainnet deployment, no real funds, **no real users
   yet** — every account above is a Friendbot test account.
-- **The proven delay is a labelled 60-second DEMO delay.** In v2/v3 the
+- **Both delays are proven, by different runs.** The Freighter UI run
+  (vault 1) used the labelled 60-second DEMO delay; the production
+  minimum 1-hour delay is proven end to end on vault 2 via Stellar CLI
+  (early execute rejected #10 in simulation, real 1-hour wait, execute
+  tx `6ea35f82…` above) — not via Freighter popups. In v2/v3 the
   contract itself enforces the floor: non-demo vaults require ≥1 hour
   and 60 seconds is only possible as stored, labelled `demo_mode`.
-  A production-delay (hours/days) release has not been run end to end.
+  Delays longer than 1 hour (days) are the same code path, unit-tested,
+  not run live.
 - **The safeword is not identity proof, and its plaintext is public** in
   the `request_release` transaction forever. v2/v3 salt the stored hash
   (`sha256(salt || safeword)`, public salt), which stops rainbow tables
