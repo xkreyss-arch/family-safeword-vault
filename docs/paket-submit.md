@@ -90,10 +90,17 @@ SACs on testnet) is immutable from the constructor.
 - 28/28 family-vault + 35/35 escrow unit tests; fresh-clone QA
   reproduced the deployed WASM hash from this source; the live Pages
   frontend is byte-identical to the repo.
-- Demo videos (English subtitles): v1 kill-gate screen recording (82 s)
-  https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4 and a v3
-  screenshot montage of the real Freighter run (80 s, labelled not a
-  screen recording) https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4
+- Demo videos (English subtitles, Stellar testnet): attack video — real
+  screen recording of the v3 Freighter run (leaked-safeword request,
+  guardian veto, legitimate 2-of-3 release; 80.6 s, only waiting/loading
+  time cut and disclosed, opening call card generated and labelled
+  SIMULATED, persistent testnet/DEMO-delay label)
+  https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4 ;
+  v1 kill-gate screen recording (82 s)
+  https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4 ; and,
+  distinct from the attack recording, a v3 screenshot montage of the
+  same Freighter run (80 s, labelled not a screen recording)
+  https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4
 
 ## Prior art — what already exists, and what is different here
 
@@ -176,7 +183,8 @@ is already in the UI; it has not been usability-tested with them yet).
 | Jaringan | Stellar **testnet** saja |
 | Lisensi | MIT |
 | BUIDL URL DoraHacks | `[BELUM ADA: terisi sesudah submit 28 Des]` |
-| Video v3 | https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4 (live Pages, byte-identik `docs/demo-family-v3.mp4` di repo; 80 dtk montase screenshot run nyata, berlabel bukan rekaman) |
+| Video serangan v3 (utama) | https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4 (live Pages, byte-identik `docs/demo-family-attack.mp4`; 80,6 dtk **rekaman layar nyata** run Freighter v3, subtitle Inggris, hanya jeda tunggu dipotong dan dinyatakan, kartu panggilan pembuka generated berlabel SIMULATED, label persisten testnet/DEMO-delay; disclosure `docs/family-video-attack.md`) |
+| Video v3 montase | https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4 (live Pages, byte-identik `docs/demo-family-v3.mp4` di repo; 80 dtk montase screenshot run nyata yang sama, berlabel bukan rekaman — berbeda dari video serangan) |
 | Unggahan YouTube | `[BELUM ADA: bila form mewajibkan YouTube]` |
 
 ## 4. Tx kunci (explorer, semua SUCCESS)
@@ -224,9 +232,13 @@ cair sah `d9e2760014849974488dcf637d4a80e6febef68e2fa794963be9c82646f45626`.
    guardian baru cair. Saldo akhir vault 1 v3 = 3,5 XLM. Lalu tx
    execute vault 2 `6ea35f82…`: cair delay produksi 1 jam nyata via CLI
    (bukan Freighter), recipient +1,0000000 XLM persis.
-3. (Opsional) Tonton video: 82 detik = rekaman kill-gate v1; 80 detik
+3. (Opsional) Tonton video serangan 80,6 detik =
+   https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4
+   rekaman layar nyata run Freighter v3 (subtitle Inggris, jeda tunggu
+   dipotong dan dinyatakan, label testnet/DEMO-delay persisten); 82
+   detik = rekaman kill-gate v1; 80 detik
    https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4 =
-   montase screenshot run v3 (bukan rekaman), live di Pages.
+   montase screenshot run v3 yang sama (bukan rekaman), live di Pages.
 4. (Opsional, wallet) Freighter → Testnet → Friendbot → buat vault
    sendiri; guardian wajib accept 3/3 sebelum fund; delay 60 detik
    hanya MODE DEMO berlabel, vault keluarga ≥1 jam dipaksa kontrak.
@@ -258,8 +270,13 @@ One-command run lokal (dari README):
   tidak bisa time-travel testnet); proposal rotasi hidup belum disetujui
   tetap memblokir cair maks 7 hari per proposal, griefer bisa
   memperpanjang — jendela race menyempit, tidak hilang matematis.
-- Video v1 = rekaman layar; video v3 = montase screenshot berlabel
-  (bukan rekaman), live di Pages
+- Video serangan = rekaman layar nyata run Freighter v3 (80,6 dtk,
+  jeda tunggu dipotong dan dinyatakan, kartu panggilan generated
+  berlabel SIMULATED), live di Pages
+  https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4
+  byte-identik repo; video v1 = rekaman layar; video v3 = montase
+  screenshot berlabel (bukan rekaman, berbeda dari video serangan),
+  live di Pages
   https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4
   byte-identik repo; frontend live = v3 byte-identik; E2E v3 dijalankan
   atas UI repo disajikan lokal (file sama persis dengan Pages).

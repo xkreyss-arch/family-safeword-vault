@@ -31,14 +31,24 @@ What the contract guarantees is narrower and provable — panic, one stolen
 key, or a leaked safeword alone cannot move the money.
 
 - **Live frontend (testnet):** https://xkreyss-arch.github.io/titiptuntas/family.html
-- **Demo videos (English subtitles):** v1 kill-gate screen recording,
-  82 s — https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4;
-  v3 end-to-end **screenshot montage** of the real Freighter run (not a
-  screen recording, labelled as such), 80 s —
+- **Demo videos (English subtitles, Stellar testnet):**
+  **attack video — real screen recording** of the v3 Freighter run
+  (leaked-safeword request → guardian veto → legitimate 2-of-3 release),
+  80.6 s, only waiting/loading time cut (disclosed on screen; opening
+  call card is generated and labelled SIMULATED), persistent
+  "STELLAR TESTNET · DEMO DELAY 60s (PRODUCTION ≥1H)" label —
+  https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4
+  (live on Pages, byte-identical to `docs/demo-family-attack.mp4`;
+  disclosure `docs/family-video-attack.md`); v1 kill-gate screen
+  recording, 82 s —
+  https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4; and,
+  distinct from the attack recording, the v3 end-to-end **screenshot
+  montage** of the same Freighter run (not a screen recording, labelled
+  as such), 80 s —
   https://xkreyss-arch.github.io/titiptuntas/demo-family-v3.mp4
-  (live on Pages, byte-identical to `docs/demo-family-v3.mp4` in this
-  repo; `docs/family-video-v3.md`). The v3 proof itself is the
-  transactions below.
+  (live on Pages, byte-identical to `docs/demo-family-v3.mp4`;
+  `docs/family-video-v3.md`). The v3 proof itself is the transactions
+  below.
 - **Family vault contract v3 (testnet, current frontend target):**
   `CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD`
   ([explorer](https://stellar.expert/explorer/testnet/contract/CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD))
@@ -81,7 +91,10 @@ key, or a leaked safeword alone cannot move the money.
    [legitimate release](https://stellar.expert/explorer/testnet/tx/b879e23357c7531f38c861c35a5c1b7960c2b004d7215faa731741e9ea56f5bc),
    [rotation executed](https://stellar.expert/explorer/testnet/tx/16809cdf1d097759e395d401136fe2f0b6f2ec13814a8f05b0803b253c663e5c),
    [new guardian release](https://stellar.expert/explorer/testnet/tx/49f6fd9904725b437a44d719d6ab0b9be72456ba9484a512260d14fc5ce61cb1).
-   Full table: `docs/family-e2e-v3.md`.
+   Full table: `docs/family-e2e-v3.md`. Watch the attack half as a real
+   screen recording (80.6 s, English subtitles, waiting time cut and
+   disclosed, testnet/DEMO-delay label throughout):
+   https://xkreyss-arch.github.io/titiptuntas/demo-family-attack.mp4
 3. The production-delay proof is **vault 2 of contract v3**: a non-demo
    vault (`delay_secs=3600`, `demo_mode=false`) driven end to end via
    Stellar CLI on testnet — create → guardian accept 3/3 → fund 3 XLM →
@@ -238,7 +251,7 @@ The frontend in this repo targets v3 and is live on Pages byte-identical
 (`scripts/family-v2-e2e/`). Public CI is not green yet (see status note
 at the top), the successful expire/auto-expire path is proven by unit
 tests only (7-day proposal expiry cannot be time-travelled on testnet).
-Videos: v1 is a screen recording; v3 is a labelled screenshot montage
+Videos: the attack video is a real screen recording (waits cut, disclosed); v1 is a screen recording; v3 is a labelled screenshot montage
 of the real run, not a recording.
 
 ## Honest limits
