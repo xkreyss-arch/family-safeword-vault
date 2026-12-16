@@ -1,6 +1,10 @@
 # Family SafeWord Vault — on the TitipTuntas escrow engine
 
-[![CI](https://github.com/xkreyss-arch/titiptuntas/actions/workflows/ci.yml/badge.svg)](https://github.com/xkreyss-arch/titiptuntas/actions/workflows/ci.yml)
+> **CI status (honest):** the GitHub Actions workflow (`.github/workflows/ci.yml`)
+> is in this repo but has **not run publicly yet** — pushing it is blocked by a
+> token without `workflow` scope, so the badge URL returned 404 and the badge
+> was removed rather than left broken. Restore the badge only after the first
+> green public CI run. Local checks are reported in `docs/family-frontend-v2.md`.
 
 **A voice clone can sound exactly like your child. Family money must not move on a voice.**
 
@@ -9,7 +13,8 @@ Family SafeWord Vault is a family emergency vault on **Stellar testnet**
 milestone-escrow engine in this same repo. No single person — and no voice
 clone — can move family money alone: releases need **2 of 3 guardians**,
 must **wait out a mandatory delay**, survive **any guardian's veto**, and
-stay **under a per-request cap**. The safeword is an extra layer, not
+stay **under a cap that applies per request and cumulatively per 24 hours**.
+The safeword is an extra layer, not
 identity proof.
 
 > Safeword is a shared secret, not proof of identity. The vault protects
@@ -24,7 +29,15 @@ key, or a leaked safeword alone cannot move the money.
 - **Live frontend (testnet):** https://xkreyss-arch.github.io/titiptuntas/family.html
 - **Demo video (82 s, real testnet recording, English subtitles):**
   https://xkreyss-arch.github.io/titiptuntas/demo-family.mp4
-- **Family vault contract (testnet):**
+- **Family vault contract v2 (testnet, current frontend target):**
+  `CAARZDP6Q5XUUM56ZU72LZTAGATW3B3TAWDA67DHWT63QLKJRYCJVDCH`
+  ([explorer](https://stellar.expert/explorer/testnet/contract/CAARZDP6Q5XUUM56ZU72LZTAGATW3B3TAWDA67DHWT63QLKJRYCJVDCH))
+  — rolling 24 h cap, guardian rotation/recovery, guardian accept-role
+  gate (3/3 before funding), contract delay floor (≥1 h; 60 s only as a
+  labelled on-chain DEMO mode), cooldown/expiry/one-active-request,
+  plain-account-only guardians/recipients, salted safeword hash.
+  Evidence: `docs/family-vault-v2.md`, `docs/family-v2-qc-qa.md`.
+- **Family vault contract v1 (testnet, kill-gate proof below):**
   `CB4YFKQIW4LNKT6TBB2LSXQDNJWCZGTBAVGZR2G7OAPJ5DYAEPRZ7S4H`
   ([explorer](https://stellar.expert/explorer/testnet/contract/CB4YFKQIW4LNKT6TBB2LSXQDNJWCZGTBAVGZR2G7OAPJ5DYAEPRZ7S4H))
 - **Escrow contract (testnet, the foundation):**
@@ -34,21 +47,27 @@ key, or a leaked safeword alone cannot move the money.
 ## Try it in 60 seconds (judges, no wallet)
 
 1. Open https://xkreyss-arch.github.io/titiptuntas/family.html — the judge
-   demo reads **vault 0** live from testnet RPC: request #0 released
-   legitimately (2-of-3 + delay), request #1 vetoed. No wallet needed.
-2. Open https://xkreyss-arch.github.io/titiptuntas/family.html?vault=1 —
-   **vault 1** is the kill-gate vault from the real Freighter recording:
-   request #0 is the leaked-safeword attack, **Vetoed**; request #1 is
-   **Executed** (+1 XLM exactly to the recipient); request #2 is the
-   delay-proof request, vetoed during cleanup.
+   demo reads **vault 0 of contract v2** live from testnet RPC (no wallet):
+   a labelled DEMO vault where all 3 guardians accepted their role, one
+   guardian was rotated and the replacement re-accepted, request #0
+   **Executed** (1 XLM, counted against the 24 h cap) and request #1
+   **Vetoed** by the rotated guardian. (Pages serves `docs/` from this
+   repo; until the current stack is pushed, the public page may still be
+   the v1 build — the v2 frontend is in `docs/family.html`/`family.js`.)
+2. The kill-gate vault from the real Freighter recording is **vault 1 of
+   contract v1** (explorer link above): request #0 is the leaked-safeword
+   attack, **Vetoed**; request #1 is **Executed** (+1 XLM exactly to the
+   recipient); request #2 is the delay-proof request, vetoed in cleanup.
 3. Verify the two key transactions on the explorer:
    [veto of the attack](https://stellar.expert/explorer/testnet/tx/80ad8ad1523e3fd79e4ee905f9f1b04ed198f1ad4c916e7270a8bdd481b9417c)
    and
    [legitimate release](https://stellar.expert/explorer/testnet/tx/d9e2760014849974488dcf637d4a80e6febef68e2fa794963be9c82646f45626).
 4. Optional wallet flow: install Freighter, switch to **Testnet**, fund via
-   Friendbot, connect, and create your own vault. The 60-second delay is
-   labelled **DEMO** everywhere it appears; production delays are hours to
-   days, chosen by the family at setup.
+   Friendbot, connect, and create your own vault. Guardians must each
+   accept their role (3/3) before funding opens; the page includes a
+   plain-language assisted-guardian guide. The 60-second delay exists only
+   as a labelled on-chain **DEMO** mode; family vaults require ≥1 hour,
+   enforced by the contract itself.
 
 ## How the defense works (in this order)
 
@@ -59,8 +78,9 @@ key, or a leaked safeword alone cannot move the money.
    with two instant approvals. Fast approval never cuts the delay.
 3. **Any guardian can veto** — one veto cancels the request permanently,
    at any point before execution, including after the delay has passed.
-4. **Per-request cap** — no single request can exceed the family's
-   emergency cap.
+4. **Cap per request and per 24 hours** — no single request, and no
+   sequence of small requests within a day, can exceed the family's
+   emergency cap (rolling window, enforced in the contract).
 5. **Safeword last** — a correct safeword only *opens* a request. It does
    not release anything, does not shorten the delay, and does not lower
    the 2-of-3 threshold. A wrong safeword is rejected by the contract.
@@ -92,34 +112,50 @@ Adversarial QC (96/96 independent probes) and independent QA (fresh clone,
 reproduced from this source): `docs/family-qc.md`, `docs/family-qa.md`.
 Threat model and claim boundaries: `docs/family-threat-qc.md`.
 
+**v2 status, stated exactly:** contract v2 is deployed on testnet with
+25/25 unit tests and a CLI smoke of every changed path (accept 3/3,
+rotation + re-accept, cumulative-cap rejection, delay-floor/demo
+rejections, salted safeword) — `docs/family-vault-v2.md`; independent
+QC/QA verified state, transactions, and WASM hash and found one Medium
+liveness issue (M1, below) — `docs/family-v2-qc-qa.md`. The frontend in
+this repo targets v2 and a read-only RPC probe passes against it
+(`scripts/family-v2-e2e/`), but **a Freighter end-to-end run on v2 has
+not happened yet** — it is scheduled against the final contract once
+the M1 fix-or-accept decision (possible v3) is made. The video above
+is the v1 kill-gate recording.
+
 ## Honest limits
 
 - **Testnet only.** No mainnet deployment, no real funds, **no real users
   yet** — every account above is a Friendbot test account.
-- **The proven delay is a labelled 60-second DEMO delay.** Production
-  delays (hours/days) use the same mechanism but are not what the video
-  shows; the contract currently also accepts a zero delay from a direct
-  caller (the UI enforces safe choices) — a contract-level delay floor is
-  queued post-kill-gate (finding C4 in `docs/family-qc.md`).
+- **The proven delay is a labelled 60-second DEMO delay.** In v2 the
+  contract itself enforces the floor: non-demo vaults require ≥1 hour
+  and 60 seconds is only possible as stored, labelled `demo_mode`.
+  A production-delay (hours/days) release has not been run end to end.
 - **The safeword is not identity proof, and its plaintext is public** in
-  the `request_release` transaction forever; before first use, its
-  unsalted SHA-256 hash can be brute-forced offline. Assume it leaks —
-  the 2-of-3 + delay + veto layers must hold without it. Never reuse a
-  real password as a safeword.
+  the `request_release` transaction forever. v2 salts the stored hash
+  (`sha256(salt || safeword)`, public salt), which stops rainbow tables
+  but not offline brute force of a weak phrase. Assume it leaks — the
+  2-of-3 + delay + veto + caps must hold without it. Never reuse a real
+  password as a safeword.
 - **Colluding 2-of-3 guardians win.** Two guardians acting together (or
   one person holding two keys, or two guardians fooled by the same
   deepfake) can release funds after the delay if the third does not veto.
   The vault protects against outside scammers and one-person panic, not
   against a malicious or deceived majority.
-- **Not yet in the contract:** cumulative per-period cap (repeated
-  under-cap requests are each still 2-of-3 + delay + veto, but there is
-  no rolling quota), guardian rotation/recovery (one veto-griefing
-  guardian can stall legitimate releases; two lost keys lock funds
-  permanently — no admin reset), and a guardian accept-role step
-  (guardians currently prove key ownership by acting, not by a formal
-  accept transaction). All three are declared in the UI and queued as
-  the post-kill-gate contract revision.
-- **USDC is allowlisted but not yet proven inside the family vault.**
+- **Rotation rescues one guardian, not two — and M1 is open.** v2 adds
+  the cumulative 24 h cap, guardian accept-role (3/3 before funding),
+  and rotation (both other guardians approve + delay + replacement
+  re-accepts; the replaced guardian cannot block their own removal;
+  the owner can only cancel). Two lost guardian keys still lock funds
+  permanently, and two colluding guardians can release up to the 24 h
+  cap. Known Medium (QC finding M1): a pending rotation proposal —
+  *including an expired one* — blocks release requests until the owner
+  cancels it or a replacement rotation executes, so a malicious owner
+  repeating propose/cancel can stall releases indefinitely (without
+  being able to release or rotate alone). Fix-or-accept is pending;
+  the UI discloses it where it bites.
+- **USDC is allowlisted but not yet proven inside the family vault v2.**
   The vault proof above is XLM. (USDC *is* proven end to end in the
   escrow engine below — claims are not transferred between contracts.)
 - Balances, requests, and vetoes are public on-chain. This is not a
@@ -153,7 +189,7 @@ auto-release and dispute fallback, and no platform fee.
 Prerequisites: Rust toolchain (cargo); Stellar CLI only for building/deploying.
 
 ```bash
-# Unit tests — both contracts (15 family-vault + 35 escrow)
+# Unit tests — both contracts (25 family-vault v2 + 35 escrow)
 cargo test --manifest-path contracts/family-vault/Cargo.toml
 cargo test --manifest-path contracts/escrow/Cargo.toml
 
@@ -163,11 +199,16 @@ python3 -m http.server --directory docs 8000
 # then open http://localhost:8000/family.html
 ```
 
-CI (badge above) runs `cargo test` for every contract crate, probes the
-static frontend (including the family page and demo video), syntax-checks
-the JavaScript, and scans tracked files for Stellar secret keys.
+CI (`.github/workflows/ci.yml`, not yet run publicly — see status note at
+the top) runs `cargo test` for every contract crate, probes the static
+frontend (including the family page and demo video), syntax-checks the
+JavaScript, and scans tracked files for Stellar secret keys. A read-only
+live probe of the frontend's contract config can be run any time with
+`node scripts/family-v2-e2e/probe-readonly.cjs` (simulations only, no
+transactions, no secrets).
 
 See `STATUS.md` for project status and the road to submission,
-`docs/family-vault-contract.md` for the vault contract, `INTERFACE.md`
+`docs/family-vault-v2.md` for the current vault contract,
+`docs/family-frontend-v2.md` for the v2 frontend/E2E status, `INTERFACE.md`
 for the frozen escrow interface, and `docs/family-threat-qc.md` for the
 threat model behind every claim on this page. License: MIT.

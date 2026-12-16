@@ -22,7 +22,7 @@
   <strong>1)</strong> 2-of-3 guardian — tidak ada yang bisa bergerak sepihak ·
   <strong>2)</strong> delay wajib — memberi waktu sadar, approve cepat tidak memotong delay ·
   <strong>3)</strong> veto 1 guardian membatalkan request ·
-  <strong>4)</strong> cap darurat membatasi jumlah per request ·
+  <strong>4)</strong> cap darurat membatasi jumlah per request <em>dan</em> total per 24 jam ·
   <strong>5)</strong> safeword — lapisan tambahan terakhir, bukan bukti identitas.</p>
   <div id="allowlist-status" class="status-line">Memeriksa kontrak &amp; allowlist token di testnet…</div>
   <div class="wallet-bar">
@@ -38,24 +38,58 @@
 
 <main>
 <section id="demo" class="card highlight">
-  <h2>🎬 Demo juri — dua jalur, tanpa wallet</h2>
-  <p>Vault <strong>0</strong> di bawah adalah vault smoke testnet asli (cap 2 XLM, delay
-  <span class="badge warn">60 detik DEMO</span>), dibaca langsung dari RPC testnet
-  sekarang — bukan data contoh. Dua request-nya menunjukkan dua jalur:</p>
+  <h2>🎬 Demo juri — tanpa wallet, dibaca live dari kontrak v2</h2>
+  <p>Vault <strong>0</strong> di kontrak v2 adalah vault smoke testnet asli (cap 2 XLM,
+  <span class="badge warn">MODE DEMO</span> delay 60 detik berlabel di kontrak), dibaca langsung
+  dari RPC testnet sekarang — bukan data contoh. State-nya sekaligus menunjukkan fitur v2:
+  ketiga guardian sudah <strong>menerima peran (accept 3/3)</strong>, satu guardian sudah
+  <strong>dirotasi</strong> dan guardian baru menerima peran lagi, dan cap berlaku
+  <strong>kumulatif per 24 jam</strong>.</p>
   <ul>
-    <li><strong>Jalur A — serangan deepfake diblokir:</strong> request <strong>#1</strong> memakai safeword
-    yang <em>benar</em> (anggap saja sudah bocor ke penipu). Uang tetap tidak cair: request menunggu delay,
-    dan guardian ketiga mem-<strong>veto</strong> — status <span class="badge bad">Vetoed</span> permanen.
-    Safeword benar hanya membuka <em>request</em>, tidak pernah mencairkan.</li>
-    <li><strong>Jalur B — pencairan sah:</strong> request <strong>#0</strong> diminta guardian 1, disetujui
-    guardian 2 (2-of-3), menunggu delay demo lewat tanpa veto, lalu di-execute — 1 XLM cair ke recipient
-    tercatat, status <span class="badge ok">Executed</span>.</li>
+    <li><strong>Jalur sah — cair terdelay:</strong> request <strong>#0</strong> diminta guardian 1,
+    disetujui guardian 2 (2-of-3), menunggu delay demo lewat tanpa veto, lalu di-execute —
+    1 XLM cair ke recipient tercatat, status <span class="badge ok">Executed</span>.
+    Jumlah itu tercatat sebagai kuota 24 jam terpakai di detail vault.</li>
+    <li><strong>Jalur serangan — diveto:</strong> request <strong>#1</strong> (0,5 XLM) diveto oleh
+    guardian hasil rotasi — status <span class="badge bad">Vetoed</span> permanen, dana tidak bergerak.
+    Safeword benar hanya membuka <em>request</em>, tidak pernah mencairkan sendirian.</li>
   </ul>
   <div class="row">
-    <button type="button" id="btn-demo">Lihat vault 0 (request #0 cair sah + request #1 diveto)</button>
+    <button type="button" id="btn-demo">Lihat vault 0 v2 (accept 3/3 + rotasi + request #0 cair + #1 diveto)</button>
   </div>
-  <p class="hint">Delay 60 detik pada vault demo hanya untuk demonstrasi. Vault keluarga sungguhan wajib
-  memakai delay jam/hari — pilihan aman itu yang ditegakkan formulir setup di bawah.</p>
+  <p class="hint">Delay 60 detik hanya sah karena vault ini berlabel DEMO di kontrak
+  (<code>demo_mode=true</code>). Vault keluarga sungguhan wajib delay minimal 1 jam —
+  floor itu ditegakkan kontrak untuk semua pemanggil, bukan hanya formulir ini.
+  Bukti kill-gate Freighter dua jalur (serangan safeword bocor diveto + cair sah) ada di
+  kontrak v1 dan video demo; E2E Freighter di atas v2 belum dijalankan dan tidak diklaim di sini.</p>
+</section>
+
+<section class="card">
+  <h2>👵 Panduan guardian — dibantu keluarga, bahasa sederhana</h2>
+  <p>Guardian tidak harus paham kripto. Tugas guardian hanya tiga tombol:
+  <strong>terima peran</strong>, <strong>setuju</strong>, dan <strong>veto (batalkan)</strong>.
+  Keluarga boleh duduk di sebelah, membacakan, dan menunjuk tombol — tetapi guardian
+  menekan sendiri di HP/dompetnya sendiri.</p>
+  <ol class="steps">
+    <li><strong>Pasang dompet sekali, didampingi.</strong> Pasang Freighter, buat akun,
+    pilih jaringan <strong>Testnet</strong>. Kata sandi dan seed phrase hanya guardian yang tahu —
+    keluarga pendamping <strong>tidak boleh meminta, memotret, atau menyimpannya</strong>.
+    Siapa pun yang meminta seed phrase adalah penipu, termasuk yang mengaku keluarga.</li>
+    <li><strong>Terima peran.</strong> Buka link vault dari keluarga, tekan
+    “Hubungkan Freighter”, lalu “Saya menerima peran guardian”. Tidak ada uang bergerak.
+    Uang baru boleh masuk sesudah ketiga guardian selesai langkah ini.</li>
+    <li><strong>Kalau ada permintaan pencairan, jangan buru-buru.</strong> Uang memang
+    sengaja menunggu (delay). Telepon dulu peminta lewat <strong>nomor lama yang sudah dikenal</strong>,
+    bukan nomor dari pesan permintaan. Suara dan video bisa dipalsukan.</li>
+    <li><strong>Ragu = veto.</strong> Satu veto membatalkan permintaan itu dan uang tetap aman.
+    Memveto permintaan yang ternyata sah tidak berbahaya — keluarga tinggal membuat permintaan baru.</li>
+    <li><strong>Setuju hanya bila yakin.</strong> Periksa jumlah dan penerima di layar,
+    cocokkan dengan yang dibicarakan keluarga, baru tekan setuju dan tanda tangan di Freighter.</li>
+  </ol>
+  <p class="hint">Bila guardian kehilangan HP/kunci atau tidak bisa lagi bertugas, keluarga dapat
+  mengusulkan <strong>rotasi guardian</strong> di detail vault: dua guardian lain menyetujui,
+  menunggu delay, lalu guardian baru menerima peran. Dua kunci guardian hilang sekaligus berarti
+  dana terkunci permanen — tidak ada admin yang bisa membuka.</p>
 </section>
 
 <section class="card">
@@ -76,9 +110,12 @@
 
 <section class="card">
   <h2>Setup vault keluarga baru (owner)</h2>
-  <p class="hint">Owner adalah wallet yang terhubung. Tiga guardian harus tiga alamat berbeda (checksum
-  StrKey divalidasi; duplikat ditolak di UI dan di kontrak). Safeword di-hash SHA-256 <em>di browser ini</em>
-  dan hanya hash-nya yang dikirim saat setup — safeword asli tidak pernah naik rantai saat setup.
+  <p class="hint">Owner adalah wallet yang terhubung. Tiga guardian harus tiga alamat akun polos
+  G… berbeda (checksum StrKey divalidasi; duplikat dan alamat kontrak ditolak di UI dan di kontrak).
+  Sesudah vault dibuat, fund/request terkunci sampai ketiga guardian menerima peran (accept 3/3)
+  dari wallet masing-masing. Safeword di-hash <em>di browser ini</em> dengan salt acak 16 byte
+  (sha256(salt || safeword)) dan hanya hash + salt publik yang dikirim saat setup — safeword asli
+  tidak pernah naik rantai saat setup.
   <strong>Namun jujur:</strong> saat <em>request</em> pencairan, safeword yang diketik ikut terkirim dalam
   transaksi dan terlihat publik selamanya; hash on-chain juga bisa ditebak offline. Karena itu safeword
   harus frasa panjang yang tidak bisa ditebak dari medsos, dan pertahanan sebenarnya tetap
@@ -88,26 +125,27 @@
     <label>Guardian 2 (G…) <input id="f-g2" required spellcheck="false" placeholder="G..."></label>
     <label>Guardian 3 (G…) <input id="f-g3" required spellcheck="false" placeholder="G..."></label>
     <p class="warn">⚠️ Tiga guardian = tiga orang, tiga perangkat, tiga seed phrase yang masing-masing
-    dijaga sendiri. Bila satu orang memegang 2–3 kunci, seluruh model runtuh. Satu kunci hilang masih
-    tertoleransi 2-of-3; <strong>dua kunci hilang = dana terkunci permanen</strong> (tidak ada admin/recovery).</p>
+    dijaga sendiri. Bila satu orang memegang 2–3 kunci, seluruh model runtuh. Satu guardian
+    hilang/bermasalah bisa dirotasi (2 guardian lain setuju + delay + accept guardian baru);
+    <strong>dua kunci hilang = dana terkunci permanen</strong> (tidak ada admin).</p>
     <label>Token
       <select id="f-token">
         <option value="XLM" selected>XLM native testnet (default, jalur demo terbukti)</option>
-        <option value="USDC">USDC testnet — allowlisted, BELUM dibuktikan di vault ini; butuh trustline</option>
+        <option value="USDC">USDC testnet — allowlisted, BELUM dibuktikan di vault v2 ini; butuh trustline</option>
       </select>
     </label>
-    <label>Cap darurat per request (maks 7 desimal) <input id="f-cap" inputmode="decimal" placeholder="mis. 50" required></label>
-    <p class="hint">Cap membatasi jumlah maksimum <em>per request</em>. Kontrak v1 belum punya cap kumulatif
-    per periode — request kecil berulang di bawah cap tetap butuh 2-of-3 + delay + lolos veto setiap kali,
-    dan riwayatnya publik, tetapi batas itu dinyatakan apa adanya di bawah.</p>
+    <label>Cap darurat (maks 7 desimal) <input id="f-cap" inputmode="decimal" placeholder="mis. 50" required></label>
+    <p class="hint">Cap membatasi jumlah maksimum <em>per request</em> <strong>dan</strong> total cair
+    <em>per 24 jam</em> (kumulatif rolling, anti-salami): request kecil berulang tidak bisa menguras
+    melebihi cap dalam sehari. Cap raksasa tetap diterima kontrak — pilih cap sekecil kebutuhan darurat nyata.</p>
     <label>Delay wajib sebelum cair
       <select id="f-delay">
         <option value="86400" selected>24 jam (default keluarga)</option>
-        <option value="3600">1 jam (jalur darurat cap kecil)</option>
+        <option value="3600">1 jam (minimum kontrak untuk vault keluarga)</option>
         <option value="21600">6 jam</option>
         <option value="259200">72 jam</option>
         <option value="604800">7 hari</option>
-        <option value="60">60 detik — MODE DEMO saja, bukan untuk keluarga</option>
+        <option value="60">60 detik — MODE DEMO berlabel di kontrak, bukan untuk keluarga</option>
       </select>
     </label>
     <label>Safeword keluarga (frasa panjang, min. 8 karakter) <input id="f-safeword" type="password" required minlength="8" autocomplete="off" placeholder="frasa yang hanya keluarga tahu"></label>
@@ -127,32 +165,44 @@
     <li><strong>Kolusi 2-of-3:</strong> dua guardian yang bersekongkol (atau satu orang menguasai 2 kunci)
     bisa mencairkan sesudah delay bila guardian ketiga lalai memveto. Vault ini melindungi dari penipu luar
     dan kepanikan sepihak, bukan dari mayoritas keluarga yang jahat.</li>
-    <li><strong>Tidak ada rotasi guardian / recovery di v1:</strong> satu guardian yang memveto terus-menerus
-    bisa menahan pencairan sah (request baru selalu bisa dibuat, veto hanya membatalkan request itu), dan
-    dua kunci hilang berarti dana terkunci permanen. Tidak ada admin yang bisa menyelamatkan.</li>
-    <li><strong>Cap per request saja:</strong> belum ada cap kumulatif per periode di kontrak v1.</li>
-    <li><strong>Belum ada accept peran guardian:</strong> vault bisa dibuat dan didanai sebelum ketiga
-    guardian membuktikan memegang kuncinya masing-masing. Sebelum dana besar masuk, uji satu request
-    latihan + veto dari tiap guardian.</li>
+    <li><strong>Rotasi menyelamatkan satu guardian, bukan dua:</strong> satu guardian hilang/griefing
+    bisa diganti bila kedua guardian lain menyetujui + delay lewat + guardian baru accept; guardian
+    yang diganti tidak bisa memblokir rotasinya sendiri, owner hanya bisa membatalkan. Dua kunci
+    hilang = dana terkunci permanen. Dua guardian berkolusi tetap bisa mencairkan sampai cap per
+    24 jam dan merotasi guardian ketiga bila owner tidak membatalkan dalam jendela delay.</li>
+    <li><strong>Proposal rotasi memblokir pencairan (batas M1):</strong> selama proposal rotasi
+    pending — <em>termasuk yang sudah kedaluwarsa</em> — request pencairan ditolak kontrak.
+    Proposal kedaluwarsa hanya bisa dibersihkan owner (batalkan) atau diganti proposal baru yang
+    benar-benar dieksekusi. Owner jahat yang mengulang usul-batal bisa menahan pencairan tanpa
+    batas, walau tidak bisa mencairkan/merotasi sendirian. Ini dinyatakan apa adanya, belum diperbaiki.</li>
+    <li><strong>Accept 3/3 bukan bukti orang berbeda:</strong> fund/request terkunci sampai ketiga
+    guardian accept dari wallet masing-masing, tetapi kontrak tidak bisa membuktikan tiga wallet
+    itu tiga manusia. Owner yang juga guardian boleh: owner + 1 guardian cukup untuk cair.</li>
+    <li><strong>Satu request aktif + cooldown + kedaluwarsa:</strong> maks 1 request Pending per
+    vault; guardian yang baru meminta menunggu cooldown 1 jam (60 detik di DEMO) sebelum meminta
+    lagi; request kedaluwarsa 7 hari sesudah delay lewat (veto tetap bisa).</li>
     <li><strong>Safeword bukan identitas:</strong> safeword benar tidak mempercepat delay dan tidak mengurangi
-    ambang 2-of-3. Safeword yang diketik saat request terlihat publik di transaksi; hash-nya bisa ditebak
-    offline bila frasanya lemah.</li>
+    ambang 2-of-3. Hash-nya kini tersalt (anti-rainbow-table), tetapi safeword lemah tetap bisa
+    ditebak offline, dan safeword yang diketik saat request terlihat publik di transaksi selamanya.</li>
     <li><strong>Privasi:</strong> saldo, jumlah, waktu, alamat guardian, dan veto publik on-chain selamanya.
     Jangan tulis alasan darurat atau data pribadi di mana pun pada halaman ini — tidak ada kolomnya, dan
     memang tidak boleh ada.</li>
     <li><strong>TTL/keeper:</strong> data vault diperpanjang ±60 hari tiap mutasi. Vault yang diam lebih lama
     butuh keeper berkala (<code>extend_vault_ttl</code>, permissionless; pembayar rent adalah pemanggil) —
     tombolnya ada di detail vault. Dana tidak hilang bila terarsip, tetapi tidak bisa cair sampai di-restore.</li>
-    <li><strong>USDC:</strong> allowlisted di kontrak, tetapi belum dibuktikan end-to-end di vault keluarga
-    ini; butuh trustline USDC pihak terkait. Demo terbukti memakai XLM.</li>
-    <li>Testnet bisa di-reset SDF; ini bukan mainnet, belum ada pengguna nyata, dan angka delay demo
-    (60 detik) berlabel DEMO di mana pun ia muncul.</li>
+    <li><strong>USDC:</strong> allowlisted di kontrak v2, tetapi belum dibuktikan end-to-end di vault
+    keluarga v2; butuh trustline USDC pihak terkait. Demo terbukti memakai XLM.</li>
+    <li><strong>Belum terbukti di v2:</strong> E2E Freighter di atas frontend v2 ini, pencairan
+    delay produksi jam/hari end-to-end, dan pengguna nyata. Bukti Freighter dua jalur yang ada
+    adalah kill-gate kontrak v1 (video + docs/family-e2e.md).</li>
+    <li>Testnet bisa di-reset SDF; ini bukan mainnet, belum ada pengguna nyata, dan vault delay
+    60 detik berlabel MODE DEMO di kontrak dan di mana pun ia muncul di UI.</li>
   </ul>
 </section>
 </main>
 
 <footer>
-  <p>Kontrak testnet <code id="contract-id"></code> (ID kontrak untuk verifikasi — <strong>bukan</strong>
+  <p>Kontrak v2 testnet <code id="contract-id"></code> (ID kontrak untuk verifikasi — <strong>bukan</strong>
   alamat tujuan transfer manual) ·
   <a id="contract-explorer" target="_blank" rel="noopener">explorer</a> ·
   <a href="index.html">TitipTuntas (escrow milestone)</a> ·

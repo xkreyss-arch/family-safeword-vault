@@ -4,7 +4,8 @@
    emergency cap -> safeword last (shared secret, NOT proof of identity).
    Read path (demo vault 0) needs only vendored Stellar SDK + public RPC.
    Wallet path additionally needs Freighter; reads keep working without it. */
-const CONTRACT_ID = 'CB4YFKQIW4LNKT6TBB2LSXQDNJWCZGTBAVGZR2G7OAPJ5DYAEPRZ7S4H';
+const CONTRACT_ID = 'CAARZDP6Q5XUUM56ZU72LZTAGATW3B3TAWDA67DHWT63QLKJRYCJVDCH'; // v2 (C1-C8)
+const V1_CONTRACT_ID = 'CB4YFKQIW4LNKT6TBB2LSXQDNJWCZGTBAVGZR2G7OAPJ5DYAEPRZ7S4H'; // kill-gate proof only, not used by this UI
 const XLM_SAC = 'CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC';
 const USDC_SAC = 'CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA';
 const USDC_ISSUER = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
@@ -13,7 +14,9 @@ const HORIZON_URL = 'https://horizon-testnet.stellar.org';
 const EXPLORER = 'https://stellar.expert/explorer/testnet';
 const TTL_THRESHOLD_LEDGERS = 518400; // ~30 hari; kontrak extend ke 1036800 (~60 hari)
 const APPROVALS_REQUIRED = 2;
-const SAFE_DELAYS = [3600, 21600, 86400, 259200, 604800]; // jam/hari; 60 = DEMO saja
+const SAFE_DELAYS = [3600, 21600, 86400, 259200, 604800]; // jam/hari; floor kontrak v2 = 3600
+const DEMO_DELAY_SECS = 60; // hanya sah bila demo_mode=true tersimpan di kontrak (C4)
+const PERIOD_SECS = 86400; // jendela cap kumulatif rolling 24 jam (C1)
 
 const ERRORS_ID = {
   1: 'Vault tidak ditemukan.',
@@ -30,6 +33,19 @@ const ERRORS_ID = {
   12: 'Guardian ini sudah menyetujui request tersebut (requester terhitung persetujuan pertama).',
   13: 'Token tidak ada di allowlist kontrak (hanya XLM/USDC testnet).',
   14: 'Overflow / nilai melebihi batas kontrak.',
+  15: 'Delay tidak sah: vault keluarga wajib minimal 1 jam di kontrak; 60 detik hanya mode DEMO berlabel.',
+  16: 'Melebihi cap kumulatif 24 jam: total cair 24 jam terakhir + request ini melewati cap vault — ditolak kontrak (anti-salami).',
+  17: 'Guardian belum menerima peran 3/3 — fund/request ditolak sampai ketiga guardian accept dari wallet masing-masing.',
+  18: 'Guardian ini sudah menerima peran.',
+  19: 'Masih ada satu request Pending aktif (maks 1 per vault) — selesaikan/veto/kedaluwarsakan dulu.',
+  20: 'Cooldown: guardian ini baru saja membuat request; tunggu 1 jam (60 detik di vault DEMO) atau guardian lain yang meminta.',
+  21: 'Request sudah kedaluwarsa (7 hari sesudah delay lewat) — approve/execute ditolak; veto/expire masih bisa.',
+  22: 'Alamat tidak sah: guardian/recipient wajib akun polos G…; alamat kontrak C… dan muxed M… ditolak kontrak.',
+  23: 'Ada rotasi guardian yang masih pending — request pencairan ditolak sampai rotasi dieksekusi atau dibatalkan owner (termasuk proposal kedaluwarsa, lihat batas jujur).',
+  24: 'Tidak ada rotasi guardian yang pending.',
+  25: 'Rotasi belum siap: butuh persetujuan 2 guardian selain yang diganti + delay vault lewat.',
+  26: 'Salt safeword tidak sah (wajib 16 byte acak bukan nol).',
+  27: 'Proposal rotasi sudah kedaluwarsa (7 hari) — owner bisa membatalkan, atau proposal baru menggantikannya.',
 };
 function translateError(raw) {
   const s = String((raw && raw.message) || raw || '');
@@ -95,10 +111,63 @@ function validateRecipient(recipient) {
 }
 function validateDelay(secs) {
   const s = Number(secs);
-  if (s === 60) return 'demo';
+  if (s === DEMO_DELAY_SECS) return 'demo';
   if (!SAFE_DELAYS.includes(s))
-    throw new Error('Delay harus pilihan aman (1 jam – 7 hari); 60 detik hanya mode DEMO berlabel.');
+    throw new Error('Delay harus pilihan aman (1 jam – 7 hari, floor kontrak); 60 detik hanya mode DEMO berlabel.');
   return 'safe';
+}
+/* C4: demo_mode eksplisit — 60 detik HANYA dengan demo_mode=true; non-demo
+   wajib >=3600. Kontrak menegakkan hal yang sama untuk pemanggil langsung. */
+function validateDelayMode(secs, demoMode) {
+  const s = Number(secs);
+  if (demoMode) {
+    if (s !== DEMO_DELAY_SECS)
+      throw new Error('Mode DEMO wajib delay tepat 60 detik dan berlabel DEMO di kontrak.');
+    return 'demo';
+  }
+  if (!SAFE_DELAYS.includes(s) || s < 3600)
+    throw new Error('Vault keluarga (non-demo) wajib delay minimal 1 jam — floor ditegakkan kontrak, bukan hanya UI.');
+  return 'safe';
+}
+/* C3: status accept peran 3/3 dari state on-chain. */
+function acceptStatus(vault) {
+  const accepted = (vault && vault.accepted_guardians) || [];
+  const perGuardian = ((vault && vault.guardians) || []).map(g => accepted.includes(g));
+  return { accepted, perGuardian, count: perGuardian.filter(Boolean).length,
+    total: 3, complete: perGuardian.length === 3 && perGuardian.every(Boolean) };
+}
+/* C1: total executed dalam (now-86400, now] — persis jendela kontrak. */
+function periodSpent(vault, now) {
+  let total = 0n;
+  for (const r of ((vault && vault.executed_releases) || [])) {
+    const at = Number(r.executed_at);
+    if (at > now - PERIOD_SECS && at <= now) total += BigInt(r.amount);
+  }
+  return total;
+}
+function remainingPeriodCap(vault, now) {
+  const left = BigInt(vault.emergency_cap) - periodSpent(vault, now);
+  return left > 0n ? left : 0n;
+}
+/* C2: status rotasi dari state; expired TIDAK otomatis membuka request
+   (temuan QC M1) — hanya owner cancel / proposal pengganti / execute. */
+function rotationStatus(vault, now) {
+  const proposal = vault && Array.isArray(vault.rotation) && vault.rotation.length
+    ? vault.rotation[0] : null;
+  if (!proposal) return { proposal: null, pending: false, expired: false, ready: false };
+  const expired = now > Number(proposal.expires_at);
+  const ready = !expired && now >= Number(proposal.execute_after) &&
+    (proposal.approvals || []).length >= APPROVALS_REQUIRED;
+  return { proposal, pending: true, expired, ready,
+    approvals: (proposal.approvals || []).length };
+}
+/* C5: cooldown tersisa (detik) untuk seorang guardian, 0 bila bebas. */
+function cooldownLeft(vault, guardian, now) {
+  const span = vault && vault.demo_mode ? 60 : 3600;
+  for (const e of ((vault && vault.cooldowns) || []))
+    if (e.guardian === guardian)
+      return Math.max(0, Number(e.last_request_at) + span - now);
+  return 0;
 }
 /* QC cross-check: field request yang ditampilkan WAJIB sama persis dengan state
    on-chain segar sebelum approve/veto/execute dikirim. Beda = layar basi/palsu. */
@@ -109,6 +178,7 @@ function requestMatchesChain(shown, fresh) {
       shown.recipient === fresh.recipient &&
       BigInt(shown.amount) === BigInt(fresh.amount) &&
       BigInt(shown.execute_after) === BigInt(fresh.execute_after) &&
+      BigInt(shown.expires_at || 0) === BigInt(fresh.expires_at || 0) &&
       shown.status === fresh.status &&
       Array.isArray(shown.approvals) && Array.isArray(fresh.approvals) &&
       shown.approvals.length === fresh.approvals.length &&
@@ -124,6 +194,17 @@ function requestActions(vault, req, wallet, now) {
   const already = !!wallet && req.approvals.includes(wallet);
   const delayDone = now >= Number(req.execute_after);
   const enough = req.approvals.length >= APPROVALS_REQUIRED;
+  const expired = Number(req.expires_at || 0) > 0 && now > Number(req.expires_at);
+  if (expired) {
+    // C5: approve/execute mati sesudah expiry; veto (kill switch) + expire tetap bisa.
+    if (isGuardian)
+      acts.push({ fn: 'veto', label: 'VETO — batalkan request ini', enabled: true });
+    acts.push({ fn: 'expire_request', label: 'Tandai kedaluwarsa (expire, siapa pun boleh)',
+      enabled: !!wallet, reason: wallet ? '' : 'Hubungkan wallet apa pun untuk membayar fee' });
+    acts.push({ fn: 'execute', label: 'Execute (cairkan ke recipient tercatat)', enabled: false,
+      reason: 'Request kedaluwarsa — tidak bisa dicairkan; buat request baru.' });
+    return acts;
+  }
   if (isGuardian && !already)
     acts.push({ fn: 'approve', label: 'Setujui (approve)', enabled: true });
   else if (isGuardian && already)
@@ -142,15 +223,19 @@ function requestActions(vault, req, wallet, now) {
 }
 const DISCLOSURE_HTML = `<div class="disclosure"><strong>Sebelum setup/fund, pahami:</strong>
  safeword is a shared secret, not proof of identity — yang menahan uang adalah 2-of-3 guardian +
- delay wajib + veto + cap. Dua kunci guardian hilang = dana terkunci permanen; tidak ada rotasi
- guardian/recovery/admin dan belum ada accept peran guardian di v1 (vault bisa didanai sebelum ketiga
- guardian membuktikan memegang kuncinya — uji request + veto latihan dulu); cap hanya per request
- (belum kumulatif per periode); safeword yang diketik saat request terlihat
- publik di transaksi. Delay 60 detik = mode DEMO. USDC allowlisted tetapi belum dibuktikan di vault ini.</div>`;
+ delay wajib (floor 1 jam di kontrak; 60 detik hanya vault DEMO berlabel) + veto + cap per request
+ DAN cap kumulatif 24 jam. Fund/request terkunci sampai ketiga guardian menerima peran (accept 3/3)
+ dari wallet masing-masing. Satu guardian hilang/griefing bisa dirotasi (2 guardian lain setuju +
+ delay + accept guardian baru), tetapi dua kunci hilang = dana terkunci permanen, tidak ada admin.
+ Proposal rotasi yang pending — termasuk yang sudah kedaluwarsa — memblokir request pencairan
+ sampai owner membatalkannya atau rotasi selesai (batas jujur M1). Safeword di-hash dengan salt acak
+ saat setup, tetapi safeword yang diketik saat request terlihat publik di transaksi selamanya.
+ USDC allowlisted tetapi belum dibuktikan di vault v2 ini.</div>`;
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { CONTRACT_ID, XLM_SAC, USDC_SAC, ERRORS_ID, translateError, parseAmount7,
-    fmtAmount, delayLabel, validateGuardians, validateRecipient, validateDelay,
-    requestMatchesChain, requestActions };
+  module.exports = { CONTRACT_ID, V1_CONTRACT_ID, XLM_SAC, USDC_SAC, ERRORS_ID, translateError,
+    parseAmount7, fmtAmount, delayLabel, validateGuardians, validateRecipient, validateDelay,
+    validateDelayMode, acceptStatus, periodSpent, remainingPeriodCap, rotationStatus,
+    cooldownLeft, requestMatchesChain, requestActions };
 }
 
 /* ---------- browser app ---------- */
@@ -170,6 +255,19 @@ const READ_SOURCE = 'GAY7XDF66EBNJZRZ3QTGPMQ5NPJ6JN54NIF5S2L6Q75DNL6BBDYSFWVP'; 
 
 async function sha256Bytes(text) {
   return new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+}
+/* C7: hash tersimpan = sha256(salt 16 byte acak || safeword). Salt publik
+   on-chain; hanya anti-rainbow-table, bukan penyelamat safeword lemah. */
+function randomSalt() {
+  const salt = new Uint8Array(16);
+  do { crypto.getRandomValues(salt); } while (salt.every(b => b === 0));
+  return salt;
+}
+async function sha256Salted(salt, text) {
+  const word = new TextEncoder().encode(text);
+  const buf = new Uint8Array(salt.length + word.length);
+  buf.set(salt); buf.set(word, salt.length);
+  return new Uint8Array(await crypto.subtle.digest('SHA-256', buf));
 }
 function bytesToHex(v) {
   if (!v) return null;
@@ -272,11 +370,24 @@ async function invoke(fn, args) {
 
 function normVault(v) {
   return { ...v, emergency_cap: BigInt(v.emergency_cap), balance: BigInt(v.balance),
-    safeword_hash: bytesToHex(v.safeword_hash) };
+    safeword_hash: bytesToHex(v.safeword_hash),
+    safeword_salt: bytesToHex(v.safeword_salt),
+    demo_mode: !!v.demo_mode,
+    accepted_guardians: v.accepted_guardians || [],
+    active_request: (v.active_request === null || v.active_request === undefined)
+      ? null : Number(v.active_request),
+    executed_releases: (v.executed_releases || []).map(r =>
+      ({ executed_at: Number(r.executed_at), amount: BigInt(r.amount) })),
+    cooldowns: (v.cooldowns || []).map(e =>
+      ({ guardian: e.guardian, last_request_at: Number(e.last_request_at) })),
+    rotation: (v.rotation || []).map(r => ({ ...r,
+      approvals: r.approvals || [], created_at: Number(r.created_at),
+      execute_after: Number(r.execute_after), expires_at: Number(r.expires_at) })) };
 }
 function normReq(r) {
   return { ...r, status: Array.isArray(r.status) ? r.status[0] : r.status,
-    amount: BigInt(r.amount), vetoed_by: r.vetoed_by || null };
+    amount: BigInt(r.amount), vetoed_by: r.vetoed_by || null,
+    expires_at: Number(r.expires_at || 0) };
 }
 const tokenSymbol = t => t === XLM_SAC ? 'XLM' : t === USDC_SAC ? 'USDC' : 'TOKEN?';
 const fmtTime = ts => Number(ts) ? new Date(Number(ts) * 1000).toLocaleString('id-ID') : '—';
@@ -379,22 +490,77 @@ function renderDetail() {
   const { id, vault, requests, ttl, ttlError, events, eventsNote } = current;
   const sym = tokenSymbol(vault.token), now = Math.floor(Date.now() / 1000);
   const isGuardian = !!wallet && vault.guardians.includes(wallet);
+  const acc = acceptStatus(vault), rot = rotationStatus(vault, now);
+  const spent24 = periodSpent(vault, now), remaining24 = remainingPeriodCap(vault, now);
+  const activeReq = vault.active_request !== null ? requests[vault.active_request] : null;
+  const activeBlocking = !!activeReq && activeReq.status === 'Pending' && now <= activeReq.expires_at;
+  const myCooldown = wallet ? cooldownLeft(vault, wallet, now) : 0;
   let h = '';
   if (vault.token === USDC_SAC) h += `<p class="warn">Token USDC testnet: allowlisted, belum dibuktikan end-to-end di vault ini; trustline pihak terkait wajib (di-preflight sebelum fund/execute).</p>`;
-  if (Number(vault.delay_secs) === 60) h += `<p class="warn">⏱️ Delay vault ini <span class="badge warn">60 detik DEMO</span> — mode demonstrasi, bukan pengaturan keluarga sungguhan (wajib jam/hari).</p>`;
+  if (vault.demo_mode) h += `<p class="warn">⏱️ Vault ini <span class="badge warn">MODE DEMO</span> (demo_mode=true tersimpan di kontrak, delay 60 detik) — demonstrasi saja, bukan pengaturan keluarga sungguhan (non-demo wajib minimal 1 jam, ditegakkan kontrak).</p>`;
   h += `<dl class="kv">
     <dt>Peran wallet Anda</dt><dd><strong>${escHtml(roleOf(vault))}</strong></dd>
     <dt>Owner</dt><dd>${acctLink(vault.owner)}</dd>
-    ${vault.guardians.map((g, i) => `<dt>Guardian ${i + 1}${wallet === g ? ' (Anda)' : ''}</dt><dd>${acctLink(g)}</dd>`).join('')}
+    ${vault.guardians.map((g, i) => `<dt>Guardian ${i + 1}${wallet === g ? ' (Anda)' : ''}</dt><dd>${acctLink(g)}<br><span class="badge ${acc.perGuardian[i] ? 'ok' : 'warn'}">${acc.perGuardian[i] ? '✓ sudah menerima peran' : 'belum menerima peran'}</span></dd>`).join('')}
+    <dt>Accept peran guardian</dt><dd><strong>${acc.count}/3</strong>${acc.complete ? ' — lengkap, fund &amp; request terbuka' : ' — fund &amp; request TERKUNCI sampai 3/3'}</dd>
     <dt>Token</dt><dd>${escHtml(sym)} · SAC <code>${escHtml(vault.token)}</code></dd>
     <dt>Saldo tercatat vault</dt><dd><strong>${fmtAmount(vault.balance, sym)}</strong></dd>
-    <dt>Cap darurat / request</dt><dd>${fmtAmount(vault.emergency_cap, sym)}</dd>
-    <dt>Delay wajib</dt><dd>${Number(vault.delay_secs) === 60 ? '<span class="badge warn">60 detik DEMO</span>' : escHtml(delayLabel(vault.delay_secs))} — approve cepat tidak memotongnya</dd>
+    <dt>Cap darurat</dt><dd>${fmtAmount(vault.emergency_cap, sym)} per request <strong>dan</strong> per 24 jam (kumulatif anti-salami)<br>
+      <span class="hint">Sudah cair 24 jam terakhir: ${fmtAmount(spent24, sym)} · sisa kuota 24 jam: <strong>${fmtAmount(remaining24, sym)}</strong></span></dd>
+    <dt>Delay wajib</dt><dd>${vault.demo_mode ? '<span class="badge warn">60 detik DEMO</span>' : escHtml(delayLabel(vault.delay_secs))} — approve cepat tidak memotongnya${vault.demo_mode ? '' : ' (floor 1 jam ditegakkan kontrak)'}</dd>
     <dt>Dibuat</dt><dd>${fmtTime(vault.created_at)}</dd>
-    <dt>Hash safeword on-chain</dt><dd><code>${escHtml(vault.safeword_hash)}</code><br><span class="hint">Hanya hash yang disimpan saat setup. Safeword bukan bukti identitas.</span></dd>
+    <dt>Hash safeword on-chain</dt><dd><code>${escHtml(vault.safeword_hash)}</code><br><span class="hint">sha256(salt || safeword); salt publik <code>${escHtml(vault.safeword_salt || '—')}</code>. Salt hanya anti-rainbow-table. Safeword bukan bukti identitas.</span></dd>
     <dt>Explorer kontrak</dt><dd><a href="${EXPLORER}/contract/${CONTRACT_ID}" target="_blank" rel="noopener">${CONTRACT_ID}</a> (ID verifikasi, bukan tujuan transfer manual)</dd>
   </dl>`;
   h += DISCLOSURE_HTML;
+  // C3 accept peran — bahasa sederhana untuk guardian yang dibantu keluarga
+  h += `<h3>Langkah guardian: terima peran (${acc.count}/3)</h3>`;
+  if (acc.complete) h += `<p class="hint">✓ Ketiga guardian sudah menerima peran dari wallet masing-masing. Vault boleh didanai dan diminta pencairan.</p>`;
+  else {
+    h += `<p>Sebelum uang boleh masuk, <strong>setiap guardian harus menekan tombol terima peran
+      dari HP/dompetnya sendiri</strong>. Ini bukti guardian benar-benar memegang kuncinya.
+      Keluarga boleh mendampingi dan membacakan langkahnya, tetapi <strong>tidak boleh meminta
+      kata sandi/seed phrase dan tidak menekan tombol menggantikan guardian</strong>.</p>
+      <ol class="steps">
+      ${vault.guardians.map((g, i) => `<li>Guardian ${i + 1}: ${acc.perGuardian[i] ? '✓ selesai' : 'menunggu — buka link vault ini, hubungkan Freighter testnet, lalu tekan tombol di bawah'}</li>`).join('')}
+      </ol>`;
+    if (isGuardian && !acc.accepted.includes(wallet))
+      h += `<div class="actions"><button data-act="accept_guardian">Saya menerima peran guardian vault ini</button></div>
+        <p class="hint">Sesudah menekan, Freighter meminta tanda tangan. Periksa jaringannya <strong>Testnet</strong>, lalu setujui. Tidak ada uang yang bergerak pada langkah ini.</p>`;
+    else if (isGuardian) h += `<p class="hint">Anda sudah menerima peran. Tunggu guardian lain menyelesaikan langkah yang sama.</p>`;
+    else h += `<p class="hint">${wallet ? 'Wallet Anda bukan guardian vault ini.' : 'Hubungkan Freighter sebagai guardian yang belum menerima peran untuk melihat tombolnya.'}</p>`;
+  }
+  // C2 rotasi guardian / recovery
+  h += `<h3>Rotasi guardian (ganti guardian yang hilang / bermasalah)</h3>`;
+  if (rot.proposal) {
+    const pr = rot.proposal;
+    h += `<p class="${rot.expired ? 'warn' : ''}">${rot.expired ? '⚠️ Proposal rotasi ini <strong>sudah kedaluwarsa</strong>, tetapi tetap memblokir request pencairan sampai owner membatalkannya atau proposal baru menggantikannya (batas jujur M1).' : 'Proposal rotasi sedang berjalan — request pencairan ditolak selama rotasi pending.'}</p>
+    <dl class="kv">
+      <dt>Guardian diganti</dt><dd>${acctLink(pr.old_guardian)}</dd>
+      <dt>Guardian baru</dt><dd>${acctLink(pr.new_guardian)}</dd>
+      <dt>Persetujuan</dt><dd>${pr.approvals.length}/2 guardian selain yang diganti${pr.approvals.length ? ' (' + pr.approvals.map(a => shortAcct(a)).join(', ') + ')' : ''}</dd>
+      <dt>Bisa dieksekusi</dt><dd>${fmtTime(pr.execute_after)} (sesudah delay vault + 2 persetujuan)</dd>
+      <dt>Proposal kedaluwarsa</dt><dd>${fmtTime(pr.expires_at)}</dd>
+    </dl>
+    <div class="actions">
+      ${isGuardian && wallet !== pr.old_guardian && !pr.approvals.includes(wallet) && !rot.expired
+        ? '<button data-act="approve_rotation">Setujui rotasi ini</button>' : ''}
+      ${wallet === vault.owner ? '<button class="secondary" data-act="cancel_rotation">Batalkan rotasi (owner)</button>' : ''}
+      <button data-act="execute_rotation" ${wallet && rot.ready ? '' : 'disabled'}>Eksekusi rotasi (siapa pun boleh)</button>
+    </div>
+    <p class="hint">Guardian yang diganti tidak bisa menyetujui/memblokir rotasinya sendiri. Owner hanya bisa membatalkan, tidak bisa merotasi sendirian. Guardian baru wajib menerima peran lagi sebelum fund/request lanjut.</p>`;
+  } else if (wallet && (wallet === vault.owner || isGuardian)) {
+    h += `<p class="hint">Satu guardian hilang atau terus memveto? Owner/guardian bisa mengusulkan pengganti.
+      Rotasi hanya berlaku sesudah <strong>kedua guardian lain menyetujui</strong> + delay vault lewat;
+      owner bisa membatalkan selama menunggu. Selama rotasi pending, request pencairan ditolak.</p>
+    <label>Guardian yang diganti
+      <select id="rot-old">${vault.guardians.map((g, i) => `<option value="${escHtml(g)}">Guardian ${i + 1} — ${escHtml(g.slice(0, 8))}…</option>`).join('')}</select></label>
+    <label>Alamat guardian baru (G…, orang + perangkat berbeda) <input id="rot-new" spellcheck="false" placeholder="G..."></label>
+    <div class="actions"><button data-act="propose_rotation" ${activeBlocking ? 'disabled' : ''}>Usulkan rotasi guardian</button></div>
+    ${activeBlocking ? '<p class="hint">Ada request Pending aktif — rotasi tidak bisa diusulkan sampai request itu selesai/diveto/kedaluwarsa.</p>' : ''}`;
+  } else {
+    h += `<p class="hint">Tidak ada rotasi pending. Bila satu guardian hilang/bermasalah, owner atau guardian dapat mengusulkan pengganti dari sini sesudah menghubungkan wallet; kedua guardian lain wajib menyetujui dan delay vault tetap berlaku.</p>`;
+  }
   // TTL keeper
   if (ttlError) h += `<p class="warn">⚠️ Status TTL/event gagal dibaca (${escHtml(ttlError)}) — jangan anggap data vault aman dari arsip; muat ulang.</p>`;
   if (ttl && ttl.missing) h += `<p class="warn">⚠️ ${escHtml(ttl.missing)} entri data vault tidak ditemukan di RPC (mungkin terarsip) — TTL tidak bisa diklaim sehat.</p>`;
@@ -410,27 +576,32 @@ function renderDetail() {
   // fund + request forms
   h += `<h3>Fund vault</h3>
     <div class="row"><label>Nominal (${escHtml(sym)}, maks 7 desimal) <input id="fund-amount" inputmode="decimal" placeholder="mis. 10"></label>
-    <button data-act="fund" ${wallet ? '' : 'disabled'}>Fund dari wallet saya</button></div>
-    <p class="hint">Siapa pun boleh fund; dana masuk tercatat sebagai saldo vault dan hanya bisa keluar lewat request 2-of-3 + delay + tanpa veto, di bawah cap per request. Tidak ada withdraw/admin.</p>`;
+    <button data-act="fund" ${wallet && acc.complete ? '' : 'disabled'}>Fund dari wallet saya</button></div>
+    <p class="hint">${acc.complete ? 'Siapa pun boleh fund; dana masuk tercatat sebagai saldo vault dan hanya bisa keluar lewat request 2-of-3 + delay + tanpa veto, di bawah cap per request dan cap kumulatif 24 jam. Tidak ada withdraw/admin.'
+      : `Fund terkunci kontrak sampai accept guardian 3/3 (sekarang ${acc.count}/3) — jangan kirim token manual ke alamat kontrak.`}</p>`;
   h += `<h3>Minta pencairan (guardian)</h3>`;
   if (!wallet) h += `<p class="hint">Hubungkan Freighter sebagai salah satu guardian untuk meminta pencairan. Demo baca tetap jalan tanpa wallet.</p>`;
   else if (!isGuardian) h += `<p class="hint">Wallet Anda bukan guardian vault ini — hanya guardian yang bisa meminta, menyetujui, atau memveto. Execute sesudah delay + 2 persetujuan boleh siapa pun.</p>`;
+  else if (!acc.complete) h += `<p class="warn">Request terkunci sampai accept guardian 3/3 (sekarang ${acc.count}/3).</p>`;
+  else if (rot.pending) h += `<p class="warn">Request ditolak selama rotasi guardian pending${rot.expired ? ' (termasuk proposal kedaluwarsa — owner perlu membatalkan, atau proposal baru menggantikannya)' : ''}.</p>`;
+  else if (activeBlocking) h += `<p class="warn">Sudah ada request #${vault.active_request} yang Pending (maks 1 request aktif per vault) — tunggu cair/diveto/kedaluwarsa.</p>`;
   else h += `<div>
     <label>Recipient (G…) — terikat permanen di request ini <input id="req-recipient" spellcheck="false" placeholder="G..."></label>
-    <label>Nominal (${escHtml(sym)}, maks cap ${fmtAmount(vault.emergency_cap, sym)}, maks 7 desimal) <input id="req-amount" inputmode="decimal" placeholder="mis. 1"></label>
+    <label>Nominal (${escHtml(sym)}, maks cap ${fmtAmount(vault.emergency_cap, sym)} dan sisa kuota 24 jam ${fmtAmount(remaining24, sym)}, maks 7 desimal) <input id="req-amount" inputmode="decimal" placeholder="mis. 1"></label>
     <label>Safeword keluarga <input id="req-safeword" type="password" autocomplete="off"></label>
     <p class="warn">⚠️ Safeword benar hanya membuka request — uang tetap menunggu delay, butuh guardian kedua,
     dan bisa diveto guardian mana pun. Safeword yang diketik ikut terkirim dalam transaksi dan terlihat publik;
     jangan pakai safeword yang sama dengan kata sandi lain. Suara/video peminta bisa dipalsukan — verifikasi
     lewat nomor lama sebelum guardian lain approve.</p>
-    <div class="actions"><button data-act="request_release">Kirim request pencairan</button></div></div>`;
+    ${myCooldown ? `<p class="warn">Cooldown Anda masih ${myCooldown} detik (guardian lain bisa meminta lebih dulu).</p>` : ''}
+    <div class="actions"><button data-act="request_release" ${myCooldown ? 'disabled' : ''}>Kirim request pencairan</button></div></div>`;
   // requests
   h += `<h3>Request pencairan (${requests.length})</h3>`;
   if (!requests.length) h += `<p class="hint">Belum ada request.</p>`;
   else {
     h += `<table><tr><th>#</th><th>Peminta → Recipient</th><th>Nominal</th><th>Status</th><th>Persetujuan</th><th>Delay / cair paling cepat</th><th>Aksi</th></tr>`;
     requests.forEach((r, i) => {
-      const badge = r.status === 'Executed' ? 'ok' : r.status === 'Vetoed' ? 'bad' : 'warn';
+      const badge = r.status === 'Executed' ? 'ok' : (r.status === 'Vetoed' || r.status === 'Expired') ? 'bad' : 'warn';
       const btns = requestActions(vault, r, wallet, now).map(a =>
         `<button data-act="${escHtml(a.fn)}" data-req="${i}" ${a.enabled ? '' : 'disabled'} title="${escHtml(a.reason || '')}">${escHtml(a.label)}</button>${a.reason ? `<div class="hint">${escHtml(a.reason)}</div>` : ''}`).join('');
       h += `<tr><td>${i}</td>
@@ -438,7 +609,7 @@ function renderDetail() {
         <td>${fmtAmount(r.amount, sym)}</td>
         <td><span class="badge ${badge}">${escHtml(r.status)}</span>${r.vetoed_by ? `<br><span class="hint">diveto ${shortAcct(r.vetoed_by)}</span>` : ''}</td>
         <td>${r.approvals.length}/3 guardian (${r.approvals.length >= APPROVALS_REQUIRED ? 'ambang 2 tercapai' : 'butuh ' + (APPROVALS_REQUIRED - r.approvals.length) + ' lagi'})<br>${r.approvals.map(a => shortAcct(a)).join(', ')}</td>
-        <td>${fmtTime(r.execute_after)}${r.status === 'Pending' ? `<br><span data-countdown="${i}">${escHtml(countdownText(r, now))}</span>` : ''}</td>
+        <td>${fmtTime(r.execute_after)}${r.status === 'Pending' ? `<br><span data-countdown="${i}">${escHtml(countdownText(r, now))}</span><br><span class="hint">kedaluwarsa ${fmtTime(r.expires_at)}</span>` : ''}</td>
         <td>${btns || '<span class="hint">—</span>'}</td></tr>`;
     });
     h += `</table>`;
@@ -487,7 +658,44 @@ async function doActionInner(fn, reqIdx) {
   if (fn === 'reload') { await loadVault(id); toast('State dibaca ulang dari rantai.'); return; }
   toast('Menyiapkan transaksi…');
   let args;
-  if (fn === 'fund') {
+  if (fn === 'accept_guardian') {
+    if (!vault.guardians.includes(wallet)) throw new Error('Wallet ini bukan guardian vault tersebut.');
+    if ((vault.accepted_guardians || []).includes(wallet)) throw new Error('Anda sudah menerima peran guardian.');
+    if (!confirm('Terima peran guardian vault ini?\n\nAnda menyatakan memegang kunci wallet ini sendiri. Tidak ada uang yang bergerak. Fund/request baru terbuka sesudah ketiga guardian menerima peran.')) return;
+    args = [u64Sc(id), addrSc(wallet)];
+  } else if (['propose_rotation', 'approve_rotation', 'cancel_rotation', 'execute_rotation'].includes(fn)) {
+    /* Cross-check rotasi segar dari rantai sebelum mengirim apa pun. */
+    const fresh = normVault(await readCall('get_vault', [u64Sc(id)]));
+    const shownRot = (vault.rotation || [])[0] || null;
+    const freshRot = (fresh.rotation || [])[0] || null;
+    const rotKey = r => r ? [r.old_guardian, r.new_guardian, r.approvals.join(','),
+      r.execute_after, r.expires_at].join('|') : '';
+    if (fn !== 'propose_rotation' && rotKey(shownRot) !== rotKey(freshRot)) {
+      await loadVault(id);
+      throw new Error('State rotasi di rantai BERBEDA dari yang ditampilkan (layar basi) — aksi dibatalkan, tampilan dimuat ulang.');
+    }
+    if (fn === 'propose_rotation') {
+      const oldG = $('rot-old').value, newG = $('rot-new').value.trim();
+      if (!fresh.guardians.includes(oldG)) throw new Error('Guardian yang diganti tidak ada di vault ini.');
+      validateRecipient(newG); // akun polos G… saja (C6), bukan kontrak/token
+      if (fresh.guardians.includes(newG)) throw new Error('Guardian baru sudah menjadi guardian vault ini.');
+      let missing = false;
+      try { missing = (await fetch(`${HORIZON_URL}/accounts/${newG}`)).status === 404; } catch (_) {}
+      if (!confirm(`Usulkan mengganti guardian:\n${oldG}\ndengan:\n${newG}\n\nRotasi hanya berlaku sesudah kedua guardian lain menyetujui + delay ${delayLabel(fresh.delay_secs)} lewat. Owner bisa membatalkan selama menunggu. Selama rotasi pending, request pencairan ditolak.${missing ? '\n\n⚠️ Akun guardian baru belum ditemukan di testnet — periksa alamat huruf demi huruf.' : ''}`)) return;
+      args = [u64Sc(id), addrSc(wallet), addrSc(oldG), addrSc(newG)];
+    } else if (fn === 'approve_rotation') {
+      if (!confirm(`Setujui rotasi guardian:\n${freshRot.old_guardian}\n→ ${freshRot.new_guardian}\n\nPersetujuan: ${freshRot.approvals.length} → ${freshRot.approvals.length + 1} dari 2 guardian selain yang diganti. Rotasi berlaku sesudah delay ${fmtTime(freshRot.execute_after)}; owner masih bisa membatalkan.`)) return;
+      args = [u64Sc(id), addrSc(wallet)];
+    } else if (fn === 'cancel_rotation') {
+      if (!confirm('Batalkan proposal rotasi ini (owner)? Request pencairan akan terbuka lagi.')) return;
+      args = [u64Sc(id), addrSc(wallet)];
+    } else {
+      if (!confirm(`Eksekusi rotasi guardian sekarang?\n${freshRot.old_guardian}\n→ ${freshRot.new_guardian}\n\nGuardian baru wajib menerima peran lagi sebelum fund/request lanjut.`)) return;
+      args = [u64Sc(id)];
+    }
+  } else if (fn === 'fund') {
+    if (!acceptStatus(vault).complete)
+      throw new Error(`Fund terkunci sampai accept guardian 3/3 (sekarang ${acceptStatus(vault).count}/3).`);
     await requireAllowlist();
     const amount = parseAmount7($('fund-amount').value);
     if (vault.token === USDC_SAC) await preflightUsdc('Wallet Anda', wallet);
@@ -499,8 +707,17 @@ async function doActionInner(fn, reqIdx) {
     const recipient = $('req-recipient').value.trim();
     validateRecipient(recipient);
     const amount = parseAmount7($('req-amount').value);
+    if (!acceptStatus(vault).complete)
+      throw new Error(`Request terkunci sampai accept guardian 3/3 (sekarang ${acceptStatus(vault).count}/3).`);
+    const nowSec = Math.floor(Date.now() / 1000);
+    if ((vault.rotation || []).length)
+      throw new Error('Ada rotasi guardian pending — request ditolak kontrak (#23) sampai rotasi dieksekusi/dibatalkan owner.');
     if (amount > vault.emergency_cap)
       throw new Error(`Nominal melebihi cap darurat ${fmtAmount(vault.emergency_cap, sym)} — ditolak di UI; kontrak juga menegakkan cap yang sama.`);
+    if (amount > remainingPeriodCap(vault, nowSec))
+      throw new Error(`Nominal melebihi sisa cap kumulatif 24 jam ${fmtAmount(remainingPeriodCap(vault, nowSec), sym)} (sudah cair ${fmtAmount(periodSpent(vault, nowSec), sym)} dalam 24 jam terakhir) — kontrak menolak anti-salami (#16).`);
+    const cd = cooldownLeft(vault, wallet, nowSec);
+    if (cd > 0) throw new Error(`Cooldown Anda masih ${cd} detik — guardian lain bisa meminta lebih dulu.`);
     if (amount > vault.balance)
       throw new Error(`Nominal melebihi saldo tercatat vault ${fmtAmount(vault.balance, sym)}.`);
     const safeword = $('req-safeword').value;
@@ -518,7 +735,7 @@ async function doActionInner(fn, reqIdx) {
   } else if (fn === 'extend_vault_ttl') {
     if (!confirm('Perpanjang TTL data vault? Fee + rent dibayar wallet Anda (permissionless, tidak mengubah dana/status).')) return;
     args = [u64Sc(id)];
-  } else if (['approve', 'veto', 'execute'].includes(fn)) {
+  } else if (['approve', 'veto', 'execute', 'expire_request'].includes(fn)) {
     const i = Number(reqIdx), shown = requests[i];
     if (!shown) throw new Error('Request tidak ditemukan di layar — muat ulang.');
     /* Cross-check QC: baca ulang request dari rantai dan cocokkan SEMUA field
@@ -535,6 +752,9 @@ async function doActionInner(fn, reqIdx) {
     if (fn === 'execute') {
       if (vault.token === USDC_SAC) await preflightUsdc('Recipient', fresh.recipient);
       if (!confirm(`Execute request #${i}: cairkan ${fmtAmount(fresh.amount, sym)} ke recipient tercatat ${fresh.recipient}? Delay sudah lewat dan persetujuan ${fresh.approvals.length}/3.`)) return;
+      args = [u64Sc(id), u64Sc(i)];
+    } else if (fn === 'expire_request') {
+      if (!confirm(`Tandai request #${i} kedaluwarsa? Dana tidak bergerak; slot request aktif terbuka lagi.`)) return;
       args = [u64Sc(id), u64Sc(i)];
     } else args = [u64Sc(id), u64Sc(i), addrSc(wallet)];
   } else throw new Error('Aksi tidak dikenal: ' + fn);
@@ -560,14 +780,15 @@ async function createVaultInner() {
   const symbol = $('f-token').value, token = symbol === 'XLM' ? XLM_SAC : USDC_SAC;
   const cap = parseAmount7($('f-cap').value);
   const delaySecs = Number($('f-delay').value);
-  const delayKind = validateDelay(delaySecs);
+  const demoMode = delaySecs === DEMO_DELAY_SECS;
+  const delayKind = validateDelayMode(delaySecs, demoMode);
   const safeword = $('f-safeword').value;
   if (safeword.length < 8) throw new Error('Safeword minimal 8 karakter — pakai frasa panjang yang tidak bisa ditebak dari medsos.');
   if (safeword !== $('f-safeword2').value) throw new Error('Safeword dan ulangannya tidak sama.');
-  if (delayKind === 'demo' && !confirm('Delay 60 detik adalah MODE DEMO saja — vault keluarga sungguhan wajib jam/hari. Lanjut membuat vault DEMO?')) return;
-  if (guardians.includes(wallet) && !confirm('Wallet owner Anda juga salah satu guardian. Itu boleh, tetapi dua guardian lain wajib orang + perangkat berbeda. Lanjut?')) return;
+  if (delayKind === 'demo' && !confirm('Delay 60 detik adalah MODE DEMO berlabel di kontrak (demo_mode=true, tidak bisa diubah) — vault keluarga sungguhan wajib minimal 1 jam. Lanjut membuat vault DEMO?')) return;
+  if (guardians.includes(wallet) && !confirm('Wallet owner Anda juga salah satu guardian. Itu boleh dan dinyatakan apa adanya: owner + 1 guardian lain cukup untuk mencairkan, dan owner-guardian memegang veto + pembatalan rotasi sekaligus. Dua guardian lain tetap wajib orang + perangkat berbeda. Lanjut?')) return;
   /* QC: guardian checksum-valid tapi salah ketik = orang lain/tidak ada yang
-     memegang kuncinya, dan setup tidak bisa diubah (tidak ada rotasi).
+     memegang kuncinya; accept 3/3 + rotasi adalah jaring pengamannya.
      Cek keberadaan akun di Horizon secara lunak: 404 pasti = peringatan di
      ringkasan; kegagalan jaringan tidak memblokir. */
   const missing = [];
@@ -578,12 +799,14 @@ async function createVaultInner() {
     } catch (_) { /* lunak: abaikan */ }
   }
   /* QC: ringkasan final wajib — guardian/cap/delay/token imutabel sesudah ini. */
-  if (!confirm(`Buat vault PERMANEN dengan pengaturan ini?\n\nOwner: ${wallet}\nGuardian 1: ${guardians[0]}\nGuardian 2: ${guardians[1]}\nGuardian 3: ${guardians[2]}\nToken: ${symbol}\nCap darurat per request: ${fmtAmount(cap, symbol)}\nDelay wajib: ${delayLabel(delaySecs)}${delayKind === 'demo' ? ' (MODE DEMO)' : ''}\n\nGuardian, cap, dan delay TIDAK bisa diubah sesudah vault dibuat (tidak ada rotasi/admin di v1). Periksa tiap alamat guardian huruf demi huruf.${missing.length ? `\n\n⚠️ Guardian ${missing.join(', ')} belum ditemukan di testnet (akun belum didanai atau alamat salah ketik) — guardian itu belum terbukti memegang kuncinya.` : ''}`)) return;
-  /* Hash di browser; HANYA hash yang dikirim saat setup. */
-  const safewordHash = await sha256Bytes(safeword);
+  if (!confirm(`Buat vault dengan pengaturan ini?\n\nOwner: ${wallet}\nGuardian 1: ${guardians[0]}\nGuardian 2: ${guardians[1]}\nGuardian 3: ${guardians[2]}\nToken: ${symbol}\nCap darurat: ${fmtAmount(cap, symbol)} per request DAN per 24 jam\nDelay wajib: ${delayLabel(delaySecs)}${delayKind === 'demo' ? ' (MODE DEMO berlabel di kontrak)' : ''}\n\nCap, delay, dan mode demo TIDAK bisa diubah sesudah vault dibuat. Guardian bisa dirotasi hanya lewat persetujuan 2 guardian lain + delay. Fund/request terkunci sampai ketiga guardian menerima peran (accept 3/3). Periksa tiap alamat guardian huruf demi huruf.${missing.length ? `\n\n⚠️ Guardian ${missing.join(', ')} belum ditemukan di testnet (akun belum didanai atau alamat salah ketik) — ia tetap wajib accept dari walletnya sebelum fund terbuka.` : ''}`)) return;
+  /* Hash tersalt di browser; HANYA hash + salt publik yang dikirim saat setup. */
+  const salt = randomSalt();
+  const safewordHash = await sha256Salted(salt, safeword);
   const { hash, retval } = await invoke('create_vault',
     [addrSc(wallet), S.xdr.ScVal.scvVec(guardians.map(addrSc)), addrSc(token),
-     bytesSc(safewordHash), i128Sc(cap), u64Sc(delaySecs)]);
+     bytesSc(safewordHash), bytesSc(salt), i128Sc(cap), u64Sc(delaySecs),
+     S.nativeToScVal(demoMode, { type: 'bool' })]);
   /* QC: jangan tinggalkan safeword plaintext di DOM sesudah setup berhasil. */
   $('f-safeword').value = ''; $('f-safeword2').value = '';
   const id = retval !== null && retval !== undefined ? Number(retval)
@@ -591,8 +814,11 @@ async function createVaultInner() {
   const link = `${location.origin}${location.pathname}?vault=${id}`;
   $('create-result').innerHTML = `<p>✓ Vault #${escHtml(id)} dibuat (cap ${fmtAmount(cap, symbol)}, delay ${escHtml(delayLabel(delaySecs))}${delayKind === 'demo' ? ' — DEMO' : ''}).
     Tx <a href="${EXPLORER}/tx/${escHtml(hash)}" target="_blank" rel="noopener">${escHtml(hash.slice(0, 12))}…</a></p>
-    <p>Bagikan link ini ke ketiga guardian. Langkah berikut: fund vault dari detail di bawah, lalu uji satu
-    request latihan + veto agar terbukti tiap guardian benar-benar memegang kuncinya sebelum dana besar masuk.</p>
+    <p>Bagikan link ini ke ketiga guardian. Langkah berikut berurutan: <strong>(1)</strong> tiap guardian
+    membuka link, menghubungkan Freighter testnet, dan menekan “Saya menerima peran guardian” dari
+    perangkatnya sendiri (keluarga boleh mendampingi, tidak boleh meminta seed/kata sandi);
+    <strong>(2)</strong> sesudah accept 3/3, fund vault dari detail di bawah;
+    <strong>(3)</strong> uji satu request latihan + veto sebelum dana besar masuk.</p>
     <input readonly id="created-link" value="${escHtml(link)}">
     <div class="actions"><button type="button" id="btn-copy-link">Salin link</button>
     <button type="button" class="secondary" id="btn-open-created">Buka vault #${escHtml(id)}</button></div>`;

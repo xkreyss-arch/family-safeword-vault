@@ -34,3 +34,5 @@ th,td{border-bottom:1px solid #334155;padding:.45rem .5rem;text-align:left;verti
 #toast{white-space:pre-wrap;color:var(--warn)}
 a{color:var(--acc)}
 .timeline li{margin:.3rem 0}
+
+.steps li{margin:.55rem 0;font-size:1.02rem}
