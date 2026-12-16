@@ -927,3 +927,89 @@ fn c8_ttl_keeper_bounded_and_per_request() {
     f.client.extend_request_ttl_entry(&vault_id, &request_id);
     f.client.extend_vault_ttl(&vault_id);
 }
+
+#[test]
+fn m1_expired_unapproved_rotation_auto_cleared_by_request_release() {
+    // M1 regression: a hostile owner proposes a rotation nobody approves.
+    // In v2 this blocked every release until the owner cancelled, even
+    // after the proposal expired. In v3 the block ends at expiry.
+    let f = Fixture::new();
+    let vault_id = f.funded(500_000);
+    let new_g = acct(&f.env, NEW_GUARDIAN_G);
+    f.client.propose_rotation(&vault_id, &f.owner, &f.g3, &new_g);
+    // Live proposal (zero approvals) still blocks requests.
+    assert_err(
+        f.client.try_request_release(
+            &vault_id, &f.g1, &f.recipient, &50_000, &safeword(&f.env),
+        ),
+        Error::RotationPending,
+    );
+    // Boundary: at expires_at the proposal is still live and blocking.
+    f.set_time(NOW + ROTATION_EXPIRY_SECS);
+    assert_err(
+        f.client.try_request_release(
+            &vault_id, &f.g1, &f.recipient, &50_000, &safeword(&f.env),
+        ),
+        Error::RotationPending,
+    );
+    // One second past expiry a guardian request succeeds with no owner
+    // cancel, and the dead proposal is cleared atomically with it.
+    f.set_time(NOW + ROTATION_EXPIRY_SECS + 1);
+    let rid = f.request(vault_id, 50_000);
+    let vault = f.client.get_vault(&vault_id);
+    assert!(vault.rotation.is_empty());
+    assert_eq!(vault.active_request, Some(rid));
+    assert!(vault.guardians.contains(&f.g3));
+    // The release then proceeds normally (approve + delay + execute).
+    f.client.approve(&vault_id, &rid, &f.g2);
+    f.set_time(NOW + ROTATION_EXPIRY_SECS + 1 + DELAY);
+    f.client.execute(&vault_id, &rid);
+    assert_eq!(f.balance(&f.recipient), 50_000);
+}
+
+#[test]
+fn m1_expire_rotation_permissionless() {
+    let f = Fixture::new();
+    let vault_id = f.funded(500_000);
+    let new_g = acct(&f.env, NEW_GUARDIAN_G);
+    // No proposal: nothing to expire.
+    assert_err(f.client.try_expire_rotation(&vault_id), Error::NoRotationPending);
+    assert_err(f.client.try_expire_rotation(&99), Error::VaultNotFound);
+    // One guardian griefs with an unapproved proposal.
+    f.client.propose_rotation(&vault_id, &f.g3, &f.g1, &new_g);
+    // A live rotation cannot be expired away, including at the boundary.
+    assert_err(f.client.try_expire_rotation(&vault_id), Error::RotationNotExpired);
+    f.set_time(NOW + ROTATION_EXPIRY_SECS);
+    assert_err(f.client.try_expire_rotation(&vault_id), Error::RotationNotExpired);
+    // Past expiry anyone may clear it (no caller/auth argument at all),
+    // without the owner and without a release request.
+    f.set_time(NOW + ROTATION_EXPIRY_SECS + 1);
+    f.client.expire_rotation(&vault_id);
+    assert!(f.client.get_vault(&vault_id).rotation.is_empty());
+    assert_err(f.client.try_expire_rotation(&vault_id), Error::NoRotationPending);
+    // Releases work again immediately afterwards.
+    let rid = f.request(vault_id, 50_000);
+    assert_eq!(f.client.get_vault(&vault_id).active_request, Some(rid));
+}
+
+#[test]
+fn m1_expired_approved_rotation_cannot_block_or_execute() {
+    // Even a fully approved proposal is dead after expiry: it cannot
+    // execute, and it must not keep blocking releases (v2 did both).
+    let f = Fixture::new();
+    let vault_id = f.funded(500_000);
+    let new_g = acct(&f.env, NEW_GUARDIAN_G);
+    f.client.propose_rotation(&vault_id, &f.g1, &f.g3, &new_g);
+    f.client.approve_rotation(&vault_id, &f.g1);
+    f.client.approve_rotation(&vault_id, &f.g2);
+    f.set_time(NOW + ROTATION_EXPIRY_SECS + 1);
+    assert_err(f.client.try_execute_rotation(&vault_id), Error::RotationExpired);
+    let rid = f.request(vault_id, 50_000);
+    let vault = f.client.get_vault(&vault_id);
+    assert!(vault.rotation.is_empty());
+    assert_eq!(vault.active_request, Some(rid));
+    // Guardian set unchanged: the expired rotation never took effect.
+    assert!(vault.guardians.contains(&f.g3));
+    assert!(!vault.guardians.contains(&new_g));
+    assert_eq!(vault.accepted_guardians.len(), 3);
+}

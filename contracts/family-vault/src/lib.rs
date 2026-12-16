@@ -1,11 +1,13 @@
 #![no_std]
 
 //! Family SafeWord Vault — delayed 2-of-3 guardian emergency release
-//! (Soroban v2, testnet). Hero use-case on the TitipTuntas machine; this is
+//! (Soroban v3, testnet). Hero use-case on the TitipTuntas machine; this is
 //! a separate contract and does not touch the escrow contract or its state.
-//! v2 closes QC findings C1–C8 (docs/family-qc.md) against the v1 contract
-//! `CB4YFKQIW4LNKT6TBB2LSXQDNJWCZGTBAVGZR2G7OAPJ5DYAEPRZ7S4H`, which stays
-//! deployed and untouched as the kill-gate fallback.
+//! v2 closed QC findings C1–C8 (docs/family-qc.md) against the v1 contract
+//! `CB4YFKQIW4LNKT6TBB2LSXQDNJWCZGTBAVGZR2G7OAPJ5DYAEPRZ7S4H`; v3 closes
+//! QC finding M1 (docs/family-v2-qc-qa.md) against the v2 contract
+//! `CAARZDP6Q5XUUM56ZU72LZTAGATW3B3TAWDA67DHWT63QLKJRYCJVDCH`. Both prior
+//! deployments stay untouched as fallbacks.
 //!
 //! Threat model (honest): the primary defenses are the mandatory delay,
 //! the guardian veto, and the 2-of-3 approval rule. The safeword is only an
@@ -20,7 +22,7 @@
 //! phrase. After the first request the safeword layer must be assumed gone;
 //! delay + veto + 2-of-3 + caps are what still stand.
 //!
-//! v2 defenses, by QC finding:
+//! Defenses, by QC finding:
 //! - C1 anti-salami: `emergency_cap` is also a rolling-24h cumulative cap.
 //!   Executed releases inside the last `PERIOD_SECS` plus a new request may
 //!   not exceed the cap (checked at request and again at execute).
@@ -30,6 +32,18 @@
 //!   One lost/griefing guardian is recoverable; two lost keys still lock
 //!   the vault (no admin, by design). The owner cannot rotate or move
 //!   funds alone — cancel is the owner's only rotation power.
+//! - M1 rotation-griefing liveness (v3): a rotation proposal expires 7
+//!   days after proposal. In v2 an expired (or never-approved) proposal
+//!   still blocked `request_release` until the owner cancelled it, so one
+//!   guardian — or a hostile owner spamming proposals — could hold
+//!   emergency releases indefinitely. In v3 an expired proposal blocks
+//!   nothing: `request_release` auto-clears it atomically in the same
+//!   transaction that creates the request, and anyone may clear it with
+//!   the permissionless `expire_rotation`. A still-live proposal (even
+//!   with zero approvals) still blocks requests until it expires, is
+//!   cancelled by the owner, or executes — that bound is 7 days, and a
+//!   griefer would have to land a fresh proposal before a guardian's
+//!   post-expiry request to extend it.
 //! - C3 accept gate: every guardian must `accept_guardian` (proving key
 //!   control) before the vault can be funded or a release requested. A
 //!   rotated-in guardian must accept again before funding/requests resume.
@@ -58,8 +72,10 @@
 //!   is the immutable token allowlist (XLM SAC + USDC SAC constructor args).
 //! - Every mutator `require_auth`s the named party AND checks membership /
 //!   role against stored state. Permissionless entrypoints (`execute`,
-//!   `execute_rotation`, `expire_request`, TTL keepers) cannot redirect
-//!   funds: payouts and rotations are fixed by prior guardian approvals.
+//!   `execute_rotation`, `expire_request`, `expire_rotation`, TTL keepers)
+//!   cannot redirect funds: payouts and rotations are fixed by prior
+//!   guardian approvals, and `expire_rotation` only clears a proposal that
+//!   is already past its expiry (it can never cancel a live rotation).
 //! - Status + accounting are saved before any token transfer
 //!   (checks-effects-interactions); `Vetoed`, `Executed`, and `Expired`
 //!   are terminal.
@@ -67,7 +83,9 @@
 //!   re-checks balance and the rolling period cap before paying.
 //! - Rotation and releases are mutually exclusive: no rotation proposal
 //!   while a request is Pending, no new request while a rotation is
-//!   pending, so guardian sets never change mid-request.
+//!   pending and unexpired, so guardian sets never change mid-request.
+//!   An expired proposal is dead state: it cannot be approved or executed
+//!   and is auto-cleared by the next request (M1).
 
 use soroban_sdk::{
     contract, contracterror, contractevent, contractimpl, contracttype, token, Address, Bytes,
@@ -159,6 +177,9 @@ pub enum Error {
     InvalidSafewordSalt = 26,
     /// C2: rotation proposal passed its expiry.
     RotationExpired = 27,
+    /// M1: `expire_rotation` called while the proposal is still live
+    /// (now <= expires_at); a live rotation cannot be expired away.
+    RotationNotExpired = 28,
 }
 
 #[contracttype]
@@ -369,6 +390,14 @@ pub struct RotationCancelled {
     pub old_guardian: Address,
     pub new_guardian: Address,
 }
+#[contractevent(topics = ["vault", "RotationExpired"])]
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct RotationExpiredEvent {
+    #[topic]
+    pub vault_id: u64,
+    pub old_guardian: Address,
+    pub new_guardian: Address,
+}
 #[contractevent(topics = ["vault", "GuardianRotated"])]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct GuardianRotated {
@@ -549,11 +578,12 @@ impl FamilyVault {
     }
 
     /// A guardian requests an emergency release. Checks, in order: guardian
-    /// membership + auth, all guardians accepted (C3), no rotation pending
-    /// (C2), recipient is a plain account (C6), salted safeword hash (C7),
-    /// amount in (0, cap], amount <= recorded balance, rolling-24h
-    /// cumulative cap (C1), one Pending request at a time (C5; a stale
-    /// expired one is auto-expired), per-guardian cooldown (C5).
+    /// membership + auth, all guardians accepted (C3), no live rotation
+    /// pending (C2; an expired proposal is auto-cleared atomically with
+    /// this request, M1), recipient is a plain account (C6), salted
+    /// safeword hash (C7), amount in (0, cap], amount <= recorded balance,
+    /// rolling-24h cumulative cap (C1), one Pending request at a time (C5;
+    /// a stale expired one is auto-expired), per-guardian cooldown (C5).
     /// NOTE: `safeword` is plaintext in this transaction and becomes public
     /// forever — by design the defense then rests on 2-of-3 + delay + veto
     /// + caps, not on the safeword.
@@ -569,8 +599,19 @@ impl FamilyVault {
         requester.require_auth();
         Self::require_guardian(&vault, &requester)?;
         Self::require_all_accepted(&vault)?;
-        if !vault.rotation.is_empty() {
-            return Err(Error::RotationPending);
+        let now = env.ledger().timestamp();
+        // M1: only a live (unexpired) rotation blocks a release. An
+        // expired proposal is dead — it can no longer be approved or
+        // executed — so it is auto-cleared below, atomically with the
+        // request this call creates. If any later check fails the whole
+        // transaction rolls back and the proposal stays stored, where
+        // anyone can clear it via `expire_rotation`.
+        let mut expired_rotation: Option<RotationProposal> = None;
+        if let Some(proposal) = vault.rotation.get(0) {
+            if now <= proposal.expires_at {
+                return Err(Error::RotationPending);
+            }
+            expired_rotation = Some(proposal);
         }
         Self::require_account_address(&recipient)?;
         if Self::salted_hash(&env, &vault.safeword_salt, &safeword) != vault.safeword_hash {
@@ -585,7 +626,6 @@ impl FamilyVault {
         if amount > vault.balance {
             return Err(Error::InsufficientBalance);
         }
-        let now = env.ledger().timestamp();
         Self::prune_executed(&env, &mut vault, now);
         if Self::period_spent(&vault).checked_add(amount).ok_or(Error::Overflow)?
             > vault.emergency_cap
@@ -628,7 +668,19 @@ impl FamilyVault {
         vault.request_count = request_id.checked_add(1).ok_or(Error::Overflow)?;
         vault.active_request = Some(request_id);
         Self::set_cooldown(&env, &mut vault, &requester, now);
+        // M1: clear the expired rotation in the same save as the request.
+        if expired_rotation.is_some() {
+            vault.rotation = Vec::new(&env);
+        }
         Self::save_vault(&env, vault_id, &vault);
+        if let Some(proposal) = expired_rotation {
+            RotationExpiredEvent {
+                vault_id,
+                old_guardian: proposal.old_guardian,
+                new_guardian: proposal.new_guardian,
+            }
+            .publish(&env);
+        }
 
         let mut approvals = Vec::new(&env);
         approvals.push_back(requester.clone());
@@ -849,10 +901,12 @@ impl FamilyVault {
                 return Err(Error::ActiveRequestExists);
             }
         }
+        let mut replaced_expired: Option<RotationProposal> = None;
         if let Some(existing) = vault.rotation.get(0) {
             if now <= existing.expires_at {
                 return Err(Error::RotationPending);
             }
+            replaced_expired = Some(existing);
         }
         let execute_after = now.checked_add(vault.delay_secs).ok_or(Error::Overflow)?;
         let expires_at = now
@@ -869,6 +923,14 @@ impl FamilyVault {
         });
         Self::save_vault(&env, vault_id, &vault);
         Self::extend_vault_ttl_entries(&env, vault_id);
+        if let Some(old) = replaced_expired {
+            RotationExpiredEvent {
+                vault_id,
+                old_guardian: old.old_guardian,
+                new_guardian: old.new_guardian,
+            }
+            .publish(&env);
+        }
         RotationProposed {
             vault_id,
             old_guardian,
@@ -929,6 +991,30 @@ impl FamilyVault {
         Self::save_vault(&env, vault_id, &vault);
         Self::extend_vault_ttl_entries(&env, vault_id);
         RotationCancelled {
+            vault_id,
+            old_guardian: proposal.old_guardian,
+            new_guardian: proposal.new_guardian,
+        }
+        .publish(&env);
+        Ok(())
+    }
+
+    /// M1: permissionless expiry of a stale rotation proposal, freeing
+    /// the vault for release requests without needing the owner. Only
+    /// clears a proposal already past `expires_at` — a live rotation
+    /// (even with zero approvals) cannot be expired away, so this can
+    /// never cancel a legitimate in-flight rotation; the owner's
+    /// `cancel_rotation` remains the only way to stop a live one.
+    pub fn expire_rotation(env: Env, vault_id: u64) -> Result<(), Error> {
+        let mut vault = Self::load_vault(&env, vault_id)?;
+        let proposal = vault.rotation.get(0).ok_or(Error::NoRotationPending)?;
+        if env.ledger().timestamp() <= proposal.expires_at {
+            return Err(Error::RotationNotExpired);
+        }
+        vault.rotation = Vec::new(&env);
+        Self::save_vault(&env, vault_id, &vault);
+        Self::extend_vault_ttl_entries(&env, vault_id);
+        RotationExpiredEvent {
             vault_id,
             old_guardian: proposal.old_guardian,
             new_guardian: proposal.new_guardian,
