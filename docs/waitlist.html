@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar minat uji coba — Brankas Keluarga (prototipe testnet)</title>
+<meta name="description" content="Nyatakan minat mencoba prototipe testnet Brankas Keluarga. Halaman ini tidak mengumpulkan data ke server kami: teks minat disusun di peramban Anda, lalu Anda salin dan kirim sendiri lewat kanal pilihan Anda.">
+<link rel="stylesheet" href="family.css">
+<style>
+  /* Khusus halaman daftar minat. Token warna/tipografi sama persis dengan
+     family.css (redesign rumah keluarga) — tidak ada palet baru. */
+  .minat-wrap{max-width:760px;margin:0 auto;padding:0 24px}
+  .minat-hero{padding:36px 0 8px}
+  .minat-hero h1{font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.015em;line-height:1.1;text-wrap:balance}
+  fieldset{border:1.5px solid var(--line);border-radius:16px;padding:20px 22px;margin:22px 0;background:var(--surface)}
+  legend{font-family:var(--serif);font-size:1.25rem;font-weight:600;padding:0 8px}
+  .pilihan{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;border:1.5px solid var(--line);
+    border-radius:12px;margin:10px 0;cursor:pointer;background:var(--surface)}
+  .pilihan:hover{border-color:var(--line-strong)}
+  .pilihan input{width:26px;height:26px;min-height:26px;flex:none;margin:2px 0 0;accent-color:var(--green)}
+  .pilihan .pilihan-teks{font-weight:600}
+  .pilihan .pilihan-ket{display:block;font-weight:400;color:var(--ink-2);font-size:.96rem}
+  .setuju{display:flex;gap:12px;align-items:flex-start;margin:22px 0;cursor:pointer}
+  .setuju input{width:26px;height:26px;min-height:26px;flex:none;margin:3px 0 0;accent-color:var(--green)}
+  textarea{width:100%;min-height:190px;margin-top:8px;padding:14px;font:inherit;font-size:1.02rem;
+    line-height:1.55;color:var(--ink);background:var(--paper);border:1.5px solid var(--line-strong);border-radius:12px}
+  textarea:focus{border-color:var(--green);outline:3px solid var(--amber);outline-offset:1px}
+  .galat{color:var(--red);font-weight:600;margin:10px 0 0}
+  .galat:empty{display:none}
+  .status-salin{color:var(--green);font-weight:600;margin:12px 0 0}
+  .status-salin:empty{display:none}
+  .langkah{padding-left:1.35em}
+  .langkah li{margin:.6rem 0}
+  @media(max-width:640px){
+    .minat-wrap{padding:0 16px}
+    fieldset{padding:18px 16px}
+    .actions button{flex:1 1 100%}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#formulir">Lompat ke formulir minat</a>
+<div class="testnet-banner"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>Mode uji coba (testnet Stellar) — bukan uang nyata, bukan mainnet.</div>
+
+<div class="minat-wrap">
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <svg class="mark" width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M7 21 24 7l17 14" stroke="#1B4332" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="15" cy="33" r="6.5" fill="#1B4332"/>
+        <circle cx="33" cy="33" r="6.5" fill="#1B4332"/>
+        <circle cx="24" cy="24" r="6.5" fill="#FFFDF8" stroke="#1B4332" stroke-width="2.5"/>
+      </svg>
+      <div>
+        <div class="brand-name">Brankas Keluarga</div>
+        <div class="brand-sub">Family SafeWord Vault · Stellar testnet</div>
+      </div>
+    </div>
+    <nav class="topnav" aria-label="Bagian halaman">
+      <a href="index.html">Lihat brankas contoh</a>
+      <a href="index.html#batas">Batas jujur</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="minat-hero">
+    <h1>Mau dikabari kalau uji cobanya bisa dicoba keluarga Anda?</h1>
+    <p class="lead">Brankas Keluarga adalah prototipe untuk melindungi dana darurat
+    keluarga dari telepon suara palsu — suara anak atau orang tua yang ditiru
+    penipu untuk meminta transfer mendesak. Uang hanya bergerak bila
+    <strong>2 dari 3 penjaga keluarga setuju</strong>, <strong>waktu tunggu
+    selesai</strong>, dan <strong>tidak ada penjaga yang membatalkan</strong>.</p>
+  </div>
+
+  <section class="card" aria-labelledby="jujur-title">
+    <h2 id="jujur-title">Baca ini dulu, supaya tidak salah paham</h2>
+    <ul>
+      <li><strong>Ini prototipe testnet untuk hackathon, bukan produk keuangan.</strong>
+      Tidak ada uang asli, tidak ada yang dijual, tidak ada tawaran investasi,
+      dan belum tentu berlanjut jadi produk.</li>
+      <li><strong>Kami belum punya pengguna nyata.</strong> Halaman ini bukan bukti
+      orang sudah memakai atau mempercayai brankas ini — ini hanya tempat
+      menyatakan minat untuk dikabari satu kali bila uji coba keluarga dibuka.</li>
+      <li><strong>Halaman ini tidak mengumpulkan data ke server kami.</strong>
+      Tidak ada formulir yang terkirim, tidak ada pelacak. Isian Anda hanya
+      disusun menjadi teks di peramban Anda sendiri; sesudah itu Anda yang
+      menyalin dan mengirimnya lewat kanal pilihan Anda — misalnya membalas
+      pesan dari orang yang memberi Anda tautan ini.</li>
+      <li><strong>Jangan tulis data sensitif</strong> di teks minat: jangan nomor
+      rekening, kata sandi, kata sandi keluarga (<em>safeword</em>), atau kata
+      pemulihan dompet. Kami tidak pernah membutuhkannya.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="cara-title">
+    <h2 id="cara-title">Caranya</h2>
+    <ol class="langkah">
+      <li>Isi isian singkat di bawah — nama panggilan boleh samaran.</li>
+      <li>Periksa teks minat yang tersusun otomatis; ubah sesuka Anda.</li>
+      <li>Salin teks itu, lalu kirim sendiri lewat kanal yang Anda pilih.
+      Tanpa langkah ketiga ini, kami tidak menerima apa pun.</li>
+    </ol>
+  </section>
+
+  <form id="formulir" novalidate>
+    <fieldset>
+      <legend>Tentang Anda</legend>
+
+      <label for="nama">Nama panggilan
+        <span class="label-hint" id="nama-hint">Boleh samaran. Boleh dikosongkan.</span>
+      </label>
+      <input id="nama" name="nama" type="text" autocomplete="nickname"
+             aria-describedby="nama-hint" maxlength="60">
+
+      <p id="kategori-label"><strong>Anda termasuk yang mana?</strong></p>
+      <div role="radiogroup" aria-labelledby="kategori-label">
+        <label class="pilihan">
+          <input type="radio" name="kategori" value="perantau yang mengirim uang ke keluarga">
+          <span><span class="pilihan-teks">Saya merantau / bekerja jauh</span>
+          <span class="pilihan-ket">Saya rutin mengirim uang ke orang tua atau keluarga.</span></span>
+        </label>
+        <label class="pilihan">
+          <input type="radio" name="kategori" value="keluarga penerima kiriman">
+          <span><span class="pilihan-teks">Saya / keluarga saya menerima kiriman</span>
+          <span class="pilihan-ket">Orang tua atau keluarga di kampung yang menerima uang.</span></span>
+        </label>
+        <label class="pilihan">
+          <input type="radio" name="kategori" value="caregiver / pendamping lansia">
+          <span><span class="pilihan-teks">Saya mendampingi orang tua / lansia</span>
+          <span class="pilihan-ket">Saya membantu orang tua mengurus kiriman dan telepon darurat.</span></span>
+        </label>
+        <label class="pilihan">
+          <input type="radio" name="kategori" value="lainnya">
+          <span><span class="pilihan-teks">Lainnya</span>
+          <span class="pilihan-ket">Keadaan keluarga saya tidak persis seperti di atas.</span></span>
+        </label>
+      </div>
+
+      <p id="pernah-label"><strong>Pernah menerima telepon atau pesan darurat minta uang yang mencurigakan?</strong>
+      <span class="label-hint">Boleh tidak dijawab.</span></p>
+      <div role="radiogroup" aria-labelledby="pernah-label">
+        <label class="pilihan">
+          <input type="radio" name="pernah" value="pernah">
+          <span class="pilihan-teks">Pernah</span>
+        </label>
+        <label class="pilihan">
+          <input type="radio" name="pernah" value="belum pernah">
+          <span class="pilihan-teks">Belum pernah</span>
+        </label>
+        <label class="pilihan">
+          <input type="radio" name="pernah" value="tidak mau menjawab">
+          <span class="pilihan-teks">Tidak mau menjawab</span>
+        </label>
+      </div>
+
+      <label for="kanal">Kabarnya dikirim ke mana?
+        <span class="label-hint" id="kanal-hint">Satu saja: email atau nama pengguna Telegram.
+        Hanya masuk ke teks minat yang Anda kirim sendiri. Boleh dikosongkan bila
+        Anda lebih suka membalas lewat kanal yang sama.</span>
+      </label>
+      <input id="kanal" name="kanal" type="text" autocomplete="email"
+             aria-describedby="kanal-hint" maxlength="120">
+    </fieldset>
+
+    <label class="setuju" for="setuju">
+      <input id="setuju" name="setuju" type="checkbox" aria-describedby="galat-setuju">
+      <span>Saya setuju dikabari <strong>satu kali</strong> saat prototipe testnet
+      ini bisa dicoba keluarga. Teks yang saya kirim tidak dipakai untuk hal lain,
+      dan saya bisa meminta dihapus kapan saja lewat kanal yang sama.</span>
+    </label>
+    <p class="galat" id="galat-setuju" role="alert"></p>
+
+    <label for="teks">Teks minat Anda
+      <span class="label-hint" id="teks-hint">Tersusun otomatis dari isian di atas dan
+      bisa Anda ubah. Teks ini belum terkirim ke mana pun.</span>
+    </label>
+    <textarea id="teks" aria-describedby="teks-hint" rows="8"></textarea>
+
+    <div class="actions">
+      <button type="button" id="btn-salin">Salin teks minat saya</button>
+      <button type="button" id="btn-bagikan" class="secondary" hidden>Bagikan teks minat saya</button>
+      <button type="button" id="btn-email" class="secondary">Buka email dengan teks ini</button>
+    </div>
+    <p class="hint">Tombol email membuka aplikasi email Anda dengan teks terisi;
+    alamat tujuannya Anda isi sendiri. Halaman ini tidak tahu alamat Anda dan
+    tidak mengirim apa pun untuk Anda.</p>
+    <p class="status-salin" id="status-salin" role="status" aria-live="polite"></p>
+  </form>
+
+  <section class="card" aria-labelledby="sesudah-title">
+    <h2 id="sesudah-title">Sesudah Anda mengirim teks itu</h2>
+    <p>Anda hanya akan dikabari satu kali, itu pun bila uji coba keluarga
+    benar-benar dibuka. Tidak ada janji tanggal, tidak ada kewajiban mencoba,
+    dan berhenti cukup dengan membalas &ldquo;berhenti&rdquo; lewat kanal yang sama.
+    Kalau Anda tidak mengirim teksnya, tidak ada data Anda yang tersimpan di
+    mana pun oleh halaman ini.</p>
+    <p>Ingin melihat dulu cara brankasnya bekerja, tanpa dompet dan tanpa
+    mendaftar apa pun? <a href="index.html">Lihat brankas contoh</a> dan
+    <a href="index.html#batas">batas jujurnya</a>.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-links">
+    <a href="index.html">Brankas contoh</a>
+    <a href="index.html#batas">Batas jujur</a>
+    <a href="escrow.html">TitipTuntas (fondasi escrow milestone)</a>
+    <a href="https://github.com/xkreyss-arch/family-safeword-vault" target="_blank" rel="noopener">Kode sumber dan bukti uji</a>
+  </div>
+</footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var nama = document.getElementById("nama");
+  var kanal = document.getElementById("kanal");
+  var setuju = document.getElementById("setuju");
+  var teks = document.getElementById("teks");
+  var galat = document.getElementById("galat-setuju");
+  var status = document.getElementById("status-salin");
+  var btnBagikan = document.getElementById("btn-bagikan");
+  var teksDiubahSendiri = false;
+
+  function pilihan(name) {
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : "";
+  }
+
+  function susun() {
+    if (teksDiubahSendiri) return;
+    var baris = ["Halo Naufal, saya berminat dikabari satu kali bila uji coba keluarga Brankas Keluarga (prototipe testnet) dibuka."];
+    if (nama.value.trim()) baris.push("Nama panggilan saya: " + nama.value.trim() + ".");
+    var kategori = pilihan("kategori");
+    if (kategori) baris.push("Saya termasuk: " + kategori + ".");
+    var pernah = pilihan("pernah");
+    if (pernah && pernah !== "tidak mau menjawab") {
+      baris.push("Soal permintaan uang darurat mencurigakan: saya " + pernah + " menerimanya.");
+    }
+    if (kanal.value.trim()) baris.push("Kabarnya tolong ke: " + kanal.value.trim() + ".");
+    baris.push("Saya paham ini prototipe testnet, bukan produk keuangan dan bukan uang asli. Teks ini saya kirim sendiri; tolong jangan dipakai untuk hal lain, dan hapus bila saya minta.");
+    teks.value = baris.join("\n");
+  }
+
+  function wajibSetuju() {
+    if (setuju.checked) {
+      galat.textContent = "";
+      setuju.removeAttribute("aria-invalid");
+      return true;
+    }
+    galat.textContent = "Centang dulu persetujuan dikabari satu kali, supaya teks minat Anda sah dikirim.";
+    setuju.setAttribute("aria-invalid", "true");
+    setuju.focus();
+    return false;
+  }
+
+  ["input", "change"].forEach(function (ev) {
+    document.getElementById("formulir").addEventListener(ev, function (e) {
+      if (e.target === teks) { teksDiubahSendiri = true; return; }
+      if (e.target === setuju && setuju.checked) {
+        galat.textContent = "";
+        setuju.removeAttribute("aria-invalid");
+      }
+      susun();
+    });
+  });
+
+  document.getElementById("btn-salin").addEventListener("click", function () {
+    if (!wajibSetuju()) return;
+    function berhasil() {
+      status.textContent = "Teks minat tersalin. Sekarang tempel dan kirim sendiri lewat kanal pilihan Anda — misalnya membalas pesan dari orang yang memberi Anda tautan ini.";
+    }
+    function gagal() {
+      teks.focus();
+      teks.select();
+      status.textContent = "Penyalinan otomatis gagal. Teksnya sudah terpilih — salin manual, lalu kirim sendiri lewat kanal pilihan Anda.";
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(teks.value).then(berhasil, gagal);
+    } else {
+      gagal();
+    }
+  });
+
+  if (navigator.share) {
+    btnBagikan.hidden = false;
+    btnBagikan.addEventListener("click", function () {
+      if (!wajibSetuju()) return;
+      navigator.share({ title: "Minat uji coba Brankas Keluarga", text: teks.value })
+        .then(function () {
+          status.textContent = "Teks minat dibagikan lewat aplikasi pilihan Anda.";
+        })
+        .catch(function () { /* pengguna membatalkan: bukan galat */ });
+    });
+  }
+
+  document.getElementById("btn-email").addEventListener("click", function () {
+    if (!wajibSetuju()) return;
+    var href = "mailto:?subject=" + encodeURIComponent("Minat uji coba Brankas Keluarga (testnet)") +
+               "&body=" + encodeURIComponent(teks.value);
+    window.location.href = href;
+    status.textContent = "Aplikasi email Anda dibuka dengan teks terisi. Isi alamat tujuannya sendiri, periksa lagi, baru kirim.";
+  });
+
+  susun();
+})();
+</script>
+</body>
+</html>

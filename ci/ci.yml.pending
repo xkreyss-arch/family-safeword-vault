@@ -9,7 +9,13 @@
 #   git commit -m "CI: publish workflow"
 #   git push
 # Then wait for the first run to finish green before restoring any badge
-# in README.md. Exact owner steps: docs/paket-submit.md (section CI).
+# in README.md. Exact owner steps: docs/paket-submit.md (section CI)
+# and docs/ci-aktivasi-18des.md.
+# Audited 18 Dec 2026 against the post-rename layout: docs/index.html is
+# the Family Vault hero, docs/family.html is a redirect to the root,
+# docs/escrow.html is the escrow foundation page, and the primary video
+# is docs/demo-family-attack.mp4. Token scopes checked that day still
+# had no `workflow`, so this file stays pending and unrun.
 
 name: CI
 
@@ -56,8 +62,10 @@ jobs:
           node --check docs/app.js
       - name: Required static files exist and are non-empty
         run: |
-          for f in docs/index.html docs/family.js docs/escrow.html \
-                   docs/app.js docs/demo-family.mp4 docs/demo-family-v3.mp4; do
+          for f in docs/index.html docs/family.html docs/family.js \
+                   docs/family.css docs/escrow.html docs/app.js \
+                   docs/style.css docs/demo-family-attack.mp4 \
+                   docs/demo-family.mp4 docs/demo-family-v3.mp4; do
             test -s "$f" || { echo "missing or empty: $f"; exit 1; }
           done
           # .nojekyll is legitimately zero bytes; existence is the check.
@@ -66,6 +74,14 @@ jobs:
         run: |
           grep -q "CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD" docs/family.js
           grep -q "Brankas Keluarga" docs/index.html
+          grep -q 'src="family.js"' docs/index.html
+          grep -q 'family\.css' docs/index.html
+      - name: Post-rename routing (family redirect, escrow foundation)
+        run: |
+          grep -q 'rel="canonical" href="https://xkreyss-arch.github.io/family-safeword-vault/"' docs/family.html
+          grep -q "location.replace('./'" docs/family.html
+          grep -q "CD3N653PHBSCWWR7Y74IN6XYSUOJEL4QQHCVXRDB3OR4FEUXWAPWHRQV" docs/app.js
+          grep -q 'app\.js' docs/escrow.html
       # The read-only RPC probe (scripts/family-v2-e2e/probe-readonly.cjs)
       # is deliberately NOT run in CI: it depends on live testnet RPC and
       # would make CI flaky for reasons unrelated to this repo. Run it
@@ -81,13 +97,15 @@ jobs:
           fail=0
           # Stellar secret seed: S + 55 base32 chars. The pattern below is
           # written so this file does not match itself.
-          if git grep -InE 'S[A-Z2-7]{55}' -- . ':!ci/ci.yml.pending'; then
+          # Exclude this file under both its pending path and its future
+          # published path, so the scan stays correct after the git mv.
+          if git grep -InE 'S[A-Z2-7]{55}' -- . ':!ci/ci.yml.pending' ':!.github/workflows/ci.yml'; then
             echo "possible Stellar secret key in tracked files"; fail=1
           fi
-          if git grep -InE 'BEGIN [A-Z ]*PRIVATE KEY' -- . ':!ci/ci.yml.pending'; then
+          if git grep -InE 'BEGIN [A-Z ]*PRIVATE KEY' -- . ':!ci/ci.yml.pending' ':!.github/workflows/ci.yml'; then
             echo "possible PEM private key in tracked files"; fail=1
           fi
-          if git grep -InE 'gh[pousr]_[A-Za-z0-9]{36,}' -- . ':!ci/ci.yml.pending'; then
+          if git grep -InE 'gh[pousr]_[A-Za-z0-9]{36,}' -- . ':!ci/ci.yml.pending' ':!.github/workflows/ci.yml'; then
             echo "possible GitHub token in tracked files"; fail=1
           fi
           exit $fail

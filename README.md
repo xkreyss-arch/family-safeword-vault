@@ -171,6 +171,65 @@ cumulative-cap #16, fund-before-accept #17, execute-before-delay #10,
 execute-after-veto #9. Full 20-tx table: `docs/family-e2e-v3.md`;
 production-delay table: `docs/family-prod-delay-e2e.md`.
 
+## Market — who this is for, with numbers (and what we do not have)
+
+**Named first buyers (hypothesis, not traction):** (1) Indonesian migrant
+workers and their families at home — the worker abroad funds a capped
+emergency vault; parents at home cannot be rushed into releasing it by a
+fake voice; (2) adult children / caregivers of elderly parents in
+Indonesia who already coordinate family money across distance. **We have
+zero real users, zero paying customers, and zero interviews completed so
+far.** Outreach material is prepared and a waitlist page exists
+(https://xkreyss-arch.github.io/family-safeword-vault/waitlist.html — it
+collects nothing server-side; the visitor composes and sends the text
+themselves), but nothing has been sent yet. Everything below is problem
+size, not demand for this product.
+
+- **Money already moves across distance.** Bank Indonesia recorded
+  US$15.7 billion in remittances from about 3.9 million Indonesian migrant
+  workers in 2024 ([NEXT Indonesia, citing Bank Indonesia, 16 May 2025](https://nextindonesia.id/Research/2025/05/16/115/Sumbangan-Besar-Pekerja-Migran),
+  accessed 18 Dec 2026). That is the flow whose receiving end — often
+  parents — a fake emergency call targets.
+- **The receiving generation is large and growing.** People aged 60+ were
+  12% of Indonesia's population in 2024, projected to reach 19.9% by 2045
+  (BPS data via [Kemenko PMK, 4 Mar 2025](https://www.kemenkopmk.go.id/kolaborasi-lintas-sektor-untuk-memperkuat-mobilitas-penduduk-lanjut-usia),
+  accessed 18 Dec 2026).
+- **Scam losses in Indonesia are reported in trillions of rupiah.**
+  Indonesia's Anti-Scam Centre (IASC) received 343,402 fraud reports from
+  22 Nov 2024 to 11 Nov 2025, with Rp7.8 trillion in reported victim
+  losses and Rp386.5 billion blocked; the same OJK release explicitly
+  warns about AI voice cloning and deepfake impersonation
+  ([OJK / Satgas PASTI, 15 Nov 2025](https://www.ojk.go.id:443/id/berita-dan-kegiatan/info-terkini/Documents/Pages/Satgas-PASTI-Imbau-Masyarakat-Waspadai-Penipuan-Menggunakan-AI/SP-08%20Satgas%20PASTI%20November%202025.pdf),
+  accessed 18 Dec 2026). Note: Rp7.8 trillion is *all* reported fraud,
+  not deepfake-only — we do not claim otherwise.
+- **Elder fraud is the same shape elsewhere.** In the US, complainants
+  aged 60+ reported 201,266 complaints and $7.748 billion in losses to
+  the FBI's IC3 in 2025, up 59% in losses from 2024
+  ([FBI IC3 2025 Annual Report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf),
+  accessed 18 Dec 2026). US numbers do not prove Indonesian demand; they
+  show the family-emergency impersonation pattern is not local.
+
+**Unit cost, measured from our own testnet transactions (not a mainnet
+quote).** From final Horizon balance deltas in our two full Freighter
+runs (`docs/family-e2e-v3.md`, `docs/family-e2e-ui-redesign.md`), total
+network/resource fees were 1.43 XLM across the 20-transaction vault-1 run
+and 1.23 XLM across the 10-transaction vault-4 run — roughly
+**0.07–0.12 XLM per transaction** on testnet, so a request + approve +
+execute release is on the order of 0.2–0.4 XLM in fees. Testnet fees do
+not predict mainnet fees; the point is only that the defense is a handful
+of cheap contract calls, not an expensive per-release service.
+
+**Price hypothesis (untested, labelled as such):** a family subscription
+around Rp15,000–30,000/month, or free with the vault funded in USDC/XLM
+and a small release fee — to be tested in the family interviews we have
+not yet run. No one has agreed to pay anything.
+
+**What would change our mind:** if interviewed migrant-worker families
+say the emergency money already sits in a bank account a parent can drain
+in one transfer and they would not move it, or if elderly guardians
+cannot complete the accept/approve/veto flow even assisted, this is a
+good contract with no market. Those tests are prepared, not done.
+
 ## How the defense works (in this order)
 
 1. **No unilateral movement** — a release needs approvals from 2 of the 3
