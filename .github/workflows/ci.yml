@@ -1,25 +1,12 @@
-# PENDING — not yet published, never run publicly.
+# CI for Family SafeWord Vault — published 20 Dec 2026.
 #
-# This file intentionally lives outside .github/workflows/ because pushing
-# workflow files is blocked by a token without the `workflow` scope.
-# GitHub does not run it from here, and no green CI is claimed.
-#
-# Activation (needs a token/credential with `workflow` scope, repo owner):
-#   git mv ci/ci.yml.pending .github/workflows/ci.yml
-#   git commit -m "CI: publish workflow"
-#   git push
-# Then wait for the first run to finish green before restoring any badge
-# in README.md. Exact owner steps: docs/paket-submit.md (section CI)
-# and docs/ci-aktivasi-18des.md.
-# Re-audited 20 Dec 2026: waitlist page probes added (required file +
-# no server-side data collection), optional notification-watcher syntax
-# check added (skips cleanly while no watcher script exists). Still
-# pending, still never run publicly, no green CI claimed.
-# Audited 18 Dec 2026 against the post-rename layout: docs/index.html is
-# the Family Vault hero, docs/family.html is a redirect to the root,
-# docs/escrow.html is the escrow foundation page, and the primary video
-# is docs/demo-family-attack.mp4. Token scopes checked that day still
-# had no `workflow`, so this file stays pending and unrun.
+# Jobs: cargo test for all contract crates (family-vault 28 tests,
+# escrow 35, counter-skeleton), static frontend probes (syntax,
+# required files, post-rename routing, waitlist collects nothing
+# server-side, guardian-notification watcher syntax), and a
+# tracked-file secret scan. The read-only testnet RPC probe is
+# deliberately not run here (live-network flakiness); it is run
+# manually and reported in docs/family-v3-qa.md.
 
 name: CI
 
