@@ -5,18 +5,16 @@ Kemasan Submit → PM Stellar. Disusun 16 Des 2026, **difinalkan 20 Des
 https://xkreyss-arch.github.io/family-safeword-vault/waitlist.html —
 tanpa pengumpulan data server, pengunjung menyusun + mengirim teksnya
 sendiri; nol pendaftar diklaim). Nilai terakhir terukur Judgement
-**81/100 Stellar** per 20 Des malam (W29/I18/M16/C18; standar 85 belum
-tercapai tanpa pengguna nyata; nilai ulang sesudah CI hijau + prior-art
-jujur menyusul di STATUS). Keadaan terbukti:
+**82/100 Stellar** per 20 Des malam (W29/I18/M16/C19 sesudah CI publik
+hijau; standar 85 belum tercapai tanpa pengguna nyata). Keadaan terbukti:
 frontend v3 + video v3 live GitHub Pages byte-identik repo (QA
 `docs/family-v3-qa.md`), kontrak v3 testnet, E2E Freighter v3 20/20 tx
 SUCCESS (`docs/family-e2e-v3.md`), E2E delay produksi 1 jam vault #2 via
-CLI tx execute `6ea35f82…` (`docs/family-prod-delay-e2e.md`), panel
-eksternal 4/4 OK + Judgement 77/100
-(`docs/panel-judgement-v3.md`), CI publik hijau run 50622361402 (20 Des 2026, badge terpasang).
+CLI tx execute `6ea35f82…` (`docs/family-prod-delay-e2e.md`), panel eksternal malam 20 Des 2/2 model hidup OK
+(`docs/panel-judgement-20des-malam.md`, internal), CI publik hijau run 50622361402 (20 Des 2026, badge terpasang).
 
-Target submit internal **28 Des 2026**; deadline konservatif agregator
-29 Des 2026 20.00 UTC = 30 Des 03.00 WIB. **Rules resmi DoraHacks belum
+Target submit internal **28 Des 2026**; deadline 29 Des 2026 20.00 UTC
+= 30 Des 03.00 WIB (metadata resmi /detail ter-fetch; /rules masih 405). **Rules resmi DoraHacks belum
 ter-fetch langsung (HTTP 405)** — field form persis di bawah adalah
 jawaban siap tempel untuk pertanyaan yang mungkin, bukan kutipan form
 resmi. Verifikasi browser-live rules + form wajib sebelum submit
@@ -284,10 +282,10 @@ ingin melihat serangan bergerak.
    sendiri; guardian wajib accept 3/3 sebelum fund; delay 60 detik
    hanya MODE DEMO berlabel, vault keluarga ≥1 jam dipaksa kontrak.
 
-One-command run lokal (dari README):
-`cargo test --manifest-path contracts/family-vault/Cargo.toml` (28/28),
-`cargo test --manifest-path contracts/escrow/Cargo.toml` (35/35),
-`python3 -m http.server --directory docs 8000` lalu buka `/`.
+How to run (README): satu command demo
+`python3 -m http.server --directory docs 8000` lalu buka `/`;
+test kontrak terpisah: `cargo test --manifest-path contracts/family-vault/Cargo.toml` (28/28),
+`cargo test --manifest-path contracts/escrow/Cargo.toml` (35/35).
 
 ## 6. Batas klaim jujur (persis — jangan dilonggarkan di form mana pun)
 
@@ -450,11 +448,11 @@ cabut sesudah submit bila Naufal mau.
   35/35, node --check, Pages byte-identik, secret scan), judge path §5
   diklik ulang dari Pages publik, tx §4 terbuka, README tidak memuat
   klaim lebih kuat dari §6, badge CI hijau terpasang (§8),
-  angka pasar final dari divisi pasar mengganti `[MENUNGGU DIVISI
-  PASAR]` (§2/§7) atau placeholder itu diputuskan PM untuk dihapus.
+  angka pasar final sudah terintegrasi (§2/§7), verifikasi ulang
+  Lifeboat prior-art (join ZK mereka terbuka 21 Des).
 - **28 Des — submit:** tempel §1/§2/§7 sesuai field form hasil cek
   25–26 Des, verifikasi entri tampil, catat BUIDL URL ke §3 + STATUS.
-  Sisa margin ke deadline konservatif ≈2 hari untuk perbaikan form,
+  Sisa margin ke deadline ≈2 hari untuk perbaikan form,
   bukan untuk fitur baru.
 
 Checklist placeholder form yang tersisa (jangan submit dengan ini tanpa
