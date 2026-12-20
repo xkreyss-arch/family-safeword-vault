@@ -28,6 +28,7 @@
     </div>
     <nav class="topnav" aria-label="Bagian halaman">
       <a href="#panduan">Panduan penjaga</a>
+      <a href="#kabar">Kabar penjaga</a>
       <a href="#batas">Batas jujur</a>
     </nav>
   </div>
@@ -172,6 +173,53 @@
   sekaligus berarti uang terkunci selamanya — tidak ada admin yang bisa membuka.</p>
 </section>
 
+<section id="kabar" class="card" aria-labelledby="kabar-title">
+  <h2 id="kabar-title">Kabar untuk penjaga — tidak harus membuka halaman ini terus-menerus</h2>
+  <p class="notify-lead"><strong>Penjaga mendapat kabar saat ada permintaan pencairan menunggu</strong>,
+  supaya waktu tunggu benar-benar bisa dipakai untuk menelepon balik dan membatalkan bila ragu.
+  Kabar dikirim ke <strong>bot Telegram milik keluarga sendiri</strong> dan/atau alamat webhook
+  pilihan keluarga.</p>
+  <figure class="notify-example">
+    <figcaption>Contoh kabar yang diterima penjaga:</figcaption>
+    <blockquote>
+      <p>Ada permintaan pencairan menunggu di brankas keluarga.<br>
+      Jumlah: 1 XLM (mode uji coba/testnet, bukan uang nyata)<br>
+      Diminta oleh: Penjaga 1 · Persetujuan penjaga: 1 dari 2 yang dibutuhkan<br>
+      Uang paling cepat bisa cair besok pukul 09.00. Waktu tunggu tidak bisa dipotong.</p>
+      <p>Telepon peminta lewat nomor lama yang sudah dikenal — bukan nomor dari pesan ini.
+      Suara bisa dipalsukan. Yakin: tekan Setujui di halaman brankas. Ragu saja: tekan
+      Batalkan — uang tetap aman.</p>
+    </blockquote>
+  </figure>
+  <p><strong>Jujur soal cara kerjanya:</strong> ini bukan pemberitahuan bawaan dari halaman ini.
+  Halaman statis tidak bisa mengirim kabar saat tidak dibuka, dan tidak boleh memegang token bot
+  keluarga. Yang mengawasi adalah program kecil <code>scripts/guardian-notify.mjs</code> dari
+  kode sumber, dijalankan keluarga sendiri di komputer atau server kecil yang menyala. Program
+  itu mati berarti kabar berhenti — uang tetap dilindungi waktu tunggu, pembatalan, dan batas
+  darurat, tetapi penjaga kembali harus membuka halaman sendiri. Pesan kabar juga tidak bisa
+  menyetujui apa pun; setuju dan batalkan tetap di halaman ini dengan dompet penjaga.</p>
+  <h3>Menyalakan kabar, dibantu anggota keluarga yang paham teknis</h3>
+  <ol class="steps">
+    <li><strong>Buat bot Telegram keluarga sendiri</strong> lewat BotFather di Telegram, lalu
+    masukkan bot itu ke grup keluarga. Token bot hanya dipegang keluarga.</li>
+    <li><strong>Jalankan program pengawas</strong> di komputer/server keluarga dengan perintah
+    di bawah, ganti nomor brankas dan token dengan milik keluarga. Lihat dulu tanpa mengirim
+    dengan tambahan <code>--once --dry-run</code>.</li>
+    <li><strong>Uji sekali</strong> dengan tambahan <code>--test-message</code>, pastikan kabar
+    uji sampai, baru andalkan untuk permintaan sungguhan.</li>
+  </ol>
+  <p class="warn-plain"><strong>Token bot adalah kunci.</strong> Siapa pun yang memegangnya bisa
+  mengirim pesan atas nama bot keluarga. Jangan tempel token di halaman ini, repo, tangkapan
+  layar, atau chat. Bila bocor, cabut lewat BotFather dan buat token baru.</p>
+  <code id="notify-cmd" class="notify-cmd">GUARDIAN_VAULT_ID=0 GUARDIAN_TELEGRAM_BOT_TOKEN='token-bot-keluarga' GUARDIAN_TELEGRAM_CHAT_ID='id-grup-keluarga' node scripts/guardian-notify.mjs</code>
+  <div class="actions">
+    <button id="btn-copy-notify" type="button">Salin perintah menyalakan kabar</button>
+  </div>
+  <p class="hint">Tanpa Telegram pun bisa: ganti dua variabel Telegram dengan
+  <code>GUARDIAN_WEBHOOK_URL</code> alamat layanan pilihan keluarga (wajib HTTPS).
+  Penjelasan lengkap dan batasnya: <code>docs/notifikasi-guardian.md</code> di kode sumber.</p>
+</section>
+
 <section class="card">
   <h2>Buka brankas lain</h2>
   <div class="row">
@@ -313,6 +361,10 @@
     (7 hari), pencairan dengan waktu tunggu produksi jam/hari ujung ke ujung, USDC di brankas,
     dan pengguna nyata. Bukti Freighter dua jalur ada di kontrak v1 (video dan
     <code>docs/family-e2e.md</code>).</li>
+    <li><strong>Kabar penjaga bukan push bawaan:</strong> notifikasi webhook/Telegram hanya
+    terkirim selama program pengawas <code>scripts/guardian-notify.mjs</code> jalan di mesin
+    keluarga dengan bot/token keluarga sendiri; belum terbukti terkirim ke chat Telegram nyata.
+    Lihat <a href="#kabar">Kabar untuk penjaga</a>.</li>
     <li>Testnet bisa di-reset SDF; ini bukan mainnet, belum ada pengguna nyata, dan brankas
     waktu tunggu 60 detik berlabel mode contoh (demo) di kontrak dan di mana pun ia muncul.</li>
   </ul>

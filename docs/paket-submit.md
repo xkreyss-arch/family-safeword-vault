@@ -1,6 +1,12 @@
 # Paket Submit — Stellar Hacks: Full Orbit (DoraHacks)
 
-Kemasan Submit → PM Stellar. Disusun 16 Des 2026 dari keadaan terbukti:
+Kemasan Submit → PM Stellar. Disusun 16 Des 2026, **difinalkan 20 Des
+2026** (jalur tanpa interaksi manusia/outreach: waitlist publik
+https://xkreyss-arch.github.io/family-safeword-vault/waitlist.html —
+tanpa pengumpulan data server, pengunjung menyusun + mengirim teksnya
+sendiri; nol pendaftar diklaim). Nilai terakhir terukur Judgement
+**80/100 Stellar** (technical 38,4/40; standar 85 belum tercapai tanpa
+pengguna nyata). Keadaan terbukti:
 frontend v3 + video v3 live GitHub Pages byte-identik repo (QA
 `docs/family-v3-qa.md`), kontrak v3 testnet, E2E Freighter v3 20/20 tx
 SUCCESS (`docs/family-e2e-v3.md`), E2E delay produksi 1 jam vault #2 via
@@ -118,6 +124,24 @@ holds in that moment.
 | [Family Haven](https://lumenloop.com/media/stellar-vietnam-builder-series-2-inside-family-haven-apac) (APAC hackathon winner) | Non-custodial family wallet: daily payments, guardian protection, recovery + inheritance, passkey, spending policy; recovery needs ≥3 guardians + 24 h timelock + owner veto. Guardian approval was still a database record, not an on-chain signature (Aug 2026). | Family Haven is a daily wallet + recovery product with better passkey UX. Here guardian approval and veto are enforced by the contract itself, and the product is only the emergency-release moment, not daily spending. |
 | [Perch](https://theaha.co/open-source/perch/) + [Nido](https://www.nido.fyi/how-recovery-works/) | Policy layer / passkey smart wallet: spending caps, session keys, guardian or ZK recovery with a waiting period and veto. Perch contracts live on mainnet (Oct 2026); Nido wallets run on Perch accounts. | Perch/Nido are account infrastructure with real deployment we do not have. We are a consumer family flow on top of plain accounts: no passkey, no session keys — three named guardians, a delay, a veto, a cap, a safeword. |
 | [Volta Circuit](https://docs.voltacircuit.com/stellar/v2/) | Enterprise multisig vault: proposal voting, execution/config timelocks, cancel, reject threshold; audited (Zellic, Oak Security). | Volta proves delay + veto + threshold is audited commodity infrastructure for treasuries. Our difference is who it protects and when: a panicked family member, not a treasury team. |
+
+Guardian notification is a **watcher feature, not built-in push**: the
+contract itself sends no push notification. Alerts to guardians only
+happen while a watcher process is running and configured to watch the
+contract's public events; if the watcher is off, no alert is sent, and
+the delay + veto window is the protection that remains. Do not describe
+this as native/built-in push in any form answer.
+
+Market size (public data, not traction): remittances from Indonesian
+migrant workers reached about Rp288 trillion in 2025 (Bank Indonesia
+data cited by the migrant-worker ministry; about 4.2 million workers
+abroad); people aged 60+ were 11.97% of Indonesia's population in 2025
+(BPS SUPAS 2025, heading to about 20% by 2045); reports to Indonesia's
+Anti-Scam Centre (IASC) indicated as AI-assisted grew from 13 at
+end-2024 to about 2,200 by 10 Dec 2026, nearly 40% deepfake-related
+(face/voice/chatbot/trading combined, not family voice alone), while
+reported losses for **all** fraud were Rp7.8 trillion in the year to
+11 Nov 2025. Full sourced table: docs/pasar-data-publik-20des.md.
 
 Honest limits stay as stated below: two guardians fooled at once still win;
 the safeword is a shared secret, not identity proof; there are no real
@@ -238,6 +262,11 @@ cair sah `d9e2760014849974488dcf637d4a80e6febef68e2fa794963be9c82646f45626`.
 
 ## 5. Judge path 60 detik (tanpa wallet)
 
+Urutan berwaktu (total ≤60 detik baca-klik, video opsional di luar
+hitungan): **0–15 dtk** langkah 1, **15–45 dtk** langkah 2,
+**45–60 dtk** langkah 4 bila berwallet; langkah 3 video untuk yang
+ingin melihat serangan bergerak.
+
 1. Buka https://xkreyss-arch.github.io/family-safeword-vault/ — demo
    juri membaca **vault 0 kontrak v3** live dari RPC testnet: MODE DEMO
    berlabel, accept 3/3, request #0 **Executed** 1 XLM terhitung cap
@@ -301,6 +330,12 @@ One-command run lokal (dari README):
 - **CI publik belum hijau/belum ter-publish** (workflow
   `ci/ci.yml.pending`, token tanpa `workflow` scope, badge dicabut).
   Jangan tulis "CI passing" di mana pun sebelum run publik hijau pertama.
+- **Notifikasi penjaga = fitur watcher, bukan push bawaan.** Kontrak
+  tidak mengirim push apa pun; kabar ke penjaga hanya terjadi bila
+  proses watcher sedang jalan dan terkonfigurasi memantau event publik
+  kontrak. Watcher mati = tidak ada kabar; yang tetap melindungi adalah
+  waktu tunggu + jendela veto. Jangan tulis "push notification bawaan /
+  native push" di form mana pun.
 - Bukan klaim "anti-deepfake" tanpa kualifikasi; jaminan persisnya:
   panik, satu kunci curian, atau safeword bocor sendirian tidak bisa
   memindahkan uang.
@@ -341,7 +376,9 @@ description."
 
 **Traction / users (jujur):** "No real users yet — all accounts are
 Friendbot test accounts and we claim zero traction. Market materials
-are prepared but not yet sent; assisted-guardian onboarding for
+are prepared but not yet sent, and a public waitlist page collects
+nothing server-side (visitors compose and send the text themselves; we
+claim zero signups); assisted-guardian onboarding for
 non-technical parents is in the UI but not yet usability-tested with
 real families. That validation is our next gate."
 
@@ -350,6 +387,21 @@ assuming it leaks (its plaintext is public on-chain) and still
 guaranteeing safety via threshold + delay + veto + caps; closing
 rotation-liveness (an expired proposal must never block releases);
 and keeping every claim exactly as strong as the testnet proof."
+
+**Market (public data, not traction):** "Remittances from Indonesian
+migrant workers reached about Rp288 trillion in 2025 (Bank Indonesia
+data via the migrant-worker ministry; ~4.2M workers abroad); 60+ were
+11.97% of Indonesia's population in 2025 (BPS), heading to ~20% by
+2045; AI-indicated reports to Indonesia's Anti-Scam Centre grew from
+13 at end-2024 to ~2,200 by 10 Dec 2026 (~40% deepfake-related,
+combined modes), while all-fraud reported losses were Rp7.8T in the
+year to 11 Nov 2025. Sources: docs/pasar-data-publik-20des.md."
+
+**Notifications (exact boundary):** "Guardian alerts are a watcher
+feature, not built-in push: the contract sends no push; alerts happen
+only while a watcher process runs and watches the contract's public
+events. With the watcher off, the mandatory delay and veto window are
+the protection."
 
 **What's next:** "A USDC vault end-to-end run,
 publishing CI (prepared; blocked on token scope), then
@@ -373,17 +425,21 @@ Keadaan: workflow siap di **`ci/ci.yml.pending`** (di luar
 `.github/workflows/` supaya push stack utama tidak terblokir token tanpa
 `workflow` scope; GitHub tidak menjalankannya dari sana). Isi: `cargo
 test` family-vault + escrow + counter-skeleton, `node --check`
-family.js/app.js, probe statis file frontend + video + target kontrak
-v3, secret scan file ter-track. Probe RPC read-only sengaja tidak masuk
-CI (flaky jaringan testnet). **Belum pernah jalan publik; CI hijau tidak
-diklaim; badge tetap dicabut.**
+family.js/app.js (+ script watcher notifikasi bila ada, skip bersih
+bila tidak ada), probe statis file frontend + video + waitlist (label
+jujur wajib, tanpa fetch/form-action pengumpul data) + target kontrak
+v3, secret scan file ter-track. Diaudit ulang lokal hijau 20 Des 2026
+(`docs/ci-aktivasi-18des.md`) — bukti lokal, bukan run publik. Probe
+RPC read-only sengaja tidak masuk CI (flaky jaringan testnet).
+**Belum pernah jalan publik; CI hijau tidak diklaim; badge tetap
+dicabut.**
 
-Langkah Naufal (satu-satunya yang butuh dia — token/izin):
-1. Buat token GitHub baru (atau perbarui yang ada) dengan scope
-   **`workflow`** (classic PAT: centang `workflow`; fine-grained:
-   permission *Workflows: Read and write* untuk repo
-   `xkreyss-arch/family-safeword-vault`), lalu pasang sebagai kredensial push yang
-   dipakai agen — atau lakukan langkah 2 sendiri dari mesinnya.
+Langkah Naufal (satu-satunya yang butuh dia — persis satu perintah,
+detail `docs/ci-aktivasi-18des.md`):
+1. Jalankan `gh auth refresh -h github.com -s workflow` di terminal
+   yang login GitHub-nya dipakai agen (akun `xkreyss-arch`), setujui di
+   browser bila diminta, lalu kabari PM "scope workflow sudah". Jangan
+   tempel token apa pun ke chat/file. Sisanya pekerjaan tim:
 2. Pindahkan + push:
    ```bash
    cd stellar-hacks   # clone repo family-safeword-vault
@@ -398,15 +454,36 @@ Langkah Naufal (satu-satunya yang butuh dia — token/izin):
    klaim CI di README + paket ini. Sebelum itu klaim tetap "belum
    ter-publish".
 
-## 9. Checklist pra-submit (PM, 25–28 Des)
+## 9. Rundown freeze → submit + checklist pra-submit
 
-- [ ] Verifikasi browser-live rules resmi DoraHacks (deadline jam persis,
-      negara terlarang, umur, multi-entry, ukuran tim, klausul AI,
-      branding, field form persis) — fetch teks 405, jangan andalkan
-      agregator.
-- [ ] Semua placeholder §3/§7 terisi atau diputuskan kosong oleh PM.
-- [ ] Judge path §5 diklik ulang dari Pages publik; tx §4 terbuka.
-- [ ] README tidak memuat klaim lebih kuat dari §6; badge hanya bila CI
-      publik hijau (§8).
-- [ ] Freeze 27 Des + QA final fresh-clone (rundown).
-- [ ] Submit 28 Des, verifikasi tampil, catat BUIDL URL ke §3 + STATUS.
+- **25–26 Des — rules browser-live (parent/PM, bukan divisi ini):**
+  buka rules resmi DoraHacks di browser hidup (fetch teks = HTTP 405,
+  jangan andalkan agregator): deadline jam persis (pegangan konservatif
+  29 Des 20.00 UTC = 30 Des 03.00 WIB), negara terlarang, umur,
+  multi-entry, ukuran tim, klausul AI, branding, field form persis,
+  kewajiban video/YouTube, kategori/track. Hasilnya menimpa placeholder
+  kategori/YouTube di §3/§7.
+- **27 Des — freeze:** tidak ada fitur/klaim baru sesudah freeze; hanya
+  perbaikan cacat terbukti. QA final fresh-clone (cargo test 28/28 +
+  35/35, node --check, Pages byte-identik, secret scan), judge path §5
+  diklik ulang dari Pages publik, tx §4 terbuka, README tidak memuat
+  klaim lebih kuat dari §6, badge hanya bila CI publik hijau (§8),
+  angka pasar final dari divisi pasar mengganti `[MENUNGGU DIVISI
+  PASAR]` (§2/§7) atau placeholder itu diputuskan PM untuk dihapus.
+- **28 Des — submit:** tempel §1/§2/§7 sesuai field form hasil cek
+  25–26 Des, verifikasi entri tampil, catat BUIDL URL ke §3 + STATUS.
+  Sisa margin ke deadline konservatif ≈2 hari untuk perbaikan form,
+  bukan untuk fitur baru.
+
+Checklist placeholder form yang tersisa (jangan submit dengan ini tanpa
+keputusan PM):
+
+- [ ] `[BELUM ADA: BUIDL URL]` §3 — terisi sesudah submit 28 Des.
+- [ ] `[BELUM ADA: unggahan YouTube]` §3 — hanya bila form mewajibkan
+      (diputuskan cek browser-live 25–26 Des).
+- [ ] `[BELUM ADA: tim]` §7 — nama/role, keputusan Naufal/PM.
+- [ ] `[BELUM ADA: kontak/sosial]` §7 — keputusan Naufal/PM.
+- [ ] `[BELUM ADA: logo/screenshot/banner]` §7 — aset visual form.
+- [ ] `[BELUM ADA: kategori/track]` §7 — pilihan persis form.
+- [x] Angka pasar final divisi pasar terintegrasi §2 + §7 (20 Des,
+      docs/pasar-data-publik-20des.md).

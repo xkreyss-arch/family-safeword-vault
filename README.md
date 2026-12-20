@@ -174,61 +174,77 @@ production-delay table: `docs/family-prod-delay-e2e.md`.
 ## Market — who this is for, with numbers (and what we do not have)
 
 **Named first buyers (hypothesis, not traction):** (1) Indonesian migrant
-workers and their families at home — the worker abroad funds a capped
-emergency vault; parents at home cannot be rushed into releasing it by a
-fake voice; (2) adult children / caregivers of elderly parents in
-Indonesia who already coordinate family money across distance. **We have
-zero real users, zero paying customers, and zero interviews completed so
-far.** Outreach material is prepared and a waitlist page exists
+workers who already send money home — the worker abroad funds a capped
+emergency vault that parents at home cannot be rushed into releasing by
+a fake voice; (2) adult children / caregivers of elderly parents in
+Indonesia who coordinate family money across distance. **We have zero
+real users, zero paying customers, and zero interviews completed.**
+Outreach material is prepared and a waitlist page exists
 (https://xkreyss-arch.github.io/family-safeword-vault/waitlist.html — it
-collects nothing server-side; the visitor composes and sends the text
-themselves), but nothing has been sent yet. Everything below is problem
-size, not demand for this product.
+collects nothing server-side), but nothing has been sent. Everything
+below is problem size from public data, not demand for this product.
+Full sourced table, scope labels, and rejected statistics:
+`docs/pasar-data-publik-20des.md` (accessed 20 Dec 2026).
 
-- **Money already moves across distance.** Bank Indonesia recorded
-  US$15.7 billion in remittances from about 3.9 million Indonesian migrant
-  workers in 2024 ([NEXT Indonesia, citing Bank Indonesia, 16 May 2025](https://nextindonesia.id/Research/2025/05/16/115/Sumbangan-Besar-Pekerja-Migran),
-  accessed 18 Dec 2026). That is the flow whose receiving end — often
-  parents — a fake emergency call targets.
-- **The receiving generation is large and growing.** People aged 60+ were
-  12% of Indonesia's population in 2024, projected to reach 19.9% by 2045
-  (BPS data via [Kemenko PMK, 4 Mar 2025](https://www.kemenkopmk.go.id/kolaborasi-lintas-sektor-untuk-memperkuat-mobilitas-penduduk-lanjut-usia),
-  accessed 18 Dec 2026).
-- **Scam losses in Indonesia are reported in trillions of rupiah.**
-  Indonesia's Anti-Scam Centre (IASC) received 343,402 fraud reports from
-  22 Nov 2024 to 11 Nov 2025, with Rp7.8 trillion in reported victim
-  losses and Rp386.5 billion blocked; the same OJK release explicitly
-  warns about AI voice cloning and deepfake impersonation
-  ([OJK / Satgas PASTI, 15 Nov 2025](https://www.ojk.go.id:443/id/berita-dan-kegiatan/info-terkini/Documents/Pages/Satgas-PASTI-Imbau-Masyarakat-Waspadai-Penipuan-Menggunakan-AI/SP-08%20Satgas%20PASTI%20November%202025.pdf),
-  accessed 18 Dec 2026). Note: Rp7.8 trillion is *all* reported fraud,
-  not deepfake-only — we do not claim otherwise.
-- **Elder fraud is the same shape elsewhere.** In the US, complainants
-  aged 60+ reported 201,266 complaints and $7.748 billion in losses to
-  the FBI's IC3 in 2025, up 59% in losses from 2024
-  ([FBI IC3 2025 Annual Report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf),
-  accessed 18 Dec 2026). US numbers do not prove Indonesian demand; they
-  show the family-emergency impersonation pattern is not local.
+**Why now — the exact scam is officially named, and AI reports are
+climbing from a small base.** Indonesia's OJK/Satgas PASTI warned on
+15 Nov 2025 about AI voice cloning of family members and deepfakes
+([OJK](https://ojk.go.id:443/id/berita-dan-kegiatan/info-terkini/Pages/Satgas-PASTI-Imbau-Masyarakat-Waspadai-Penipuan-Menggunakan-AI.aspx));
+Komdigi repeated the family-voice warning in Oct 2026. Reports to
+Indonesia's Anti-Scam Centre (IASC) indicated as AI-assisted grew from
+13 at end-2024 to 1,379 by Jun 2026 and about 2,200 by 10 Dec 2026,
+nearly 40% deepfake-related (face/voice/chatbot/trading combined — not
+family voice alone; OJK statements via press, labelled secondary in our
+doc). For scale only: *all* IASC fraud reports reached 780,706 by
+30 Nov 2026, and reported losses for all fraud were Rp7.8 trillion in
+the year to 11 Nov 2025 — that is all fraud, not deepfake, and we do
+not claim otherwise. In the US, the FBI IC3's 2025
+report puts reported losses to grandparent/"distress" voice-cloning
+scams at over US$5 million (a small reported floor, not a total), inside
+22,364 AI-mentioning complaints with US$893 million in associated
+losses (all AI modes, mostly investment). Deloitte's often-quoted
+US$40 billion by 2027 is a projection for *all* genAI fraud in US
+banking, not a measured family-scam loss.
+
+**The money and the receiving generation are both large.** Remittances
+from Indonesian migrant workers reached about Rp288 trillion in 2025,
+up about 14% from Rp253 trillion in 2024 (Bank Indonesia data cited by
+the migrant-worker ministry; stock about 4.2 million workers abroad) —
+money already moving across distance to family at home, the exact
+geometry a fake emergency call targets. People aged 60+ were 11.97% of
+Indonesia's 284.67 million people in 2025, up from 9.93% in 2020
+(BPS SUPAS 2025), heading toward about 20% by 2045. Elder-fraud losses
+are measured in the US, not Indonesia: complainants 60+ reported
+US$7.748 billion to FBI IC3 in 2025 (+59% year on year, all internet
+crime), and the FTC recorded reported fraud losses at 60+ rising about
+fourfold from 2020 to 2024 (US$2.4 billion; separate reporting systems —
+not added together, and not proof of Indonesian demand).
 
 **Unit cost, measured from our own testnet transactions (not a mainnet
-quote).** From final Horizon balance deltas in our two full Freighter
-runs (`docs/family-e2e-v3.md`, `docs/family-e2e-ui-redesign.md`), total
-network/resource fees were 1.43 XLM across the 20-transaction vault-1 run
-and 1.23 XLM across the 10-transaction vault-4 run — roughly
-**0.07–0.12 XLM per transaction** on testnet, so a request + approve +
-execute release is on the order of 0.2–0.4 XLM in fees. Testnet fees do
-not predict mainnet fees; the point is only that the defense is a handful
-of cheap contract calls, not an expensive per-release service.
+quote).** Recomputed from final Horizon balance deltas in our two full
+Freighter runs (`docs/family-e2e-v3.md`, `docs/family-e2e-ui-redesign.md`):
+1.43 XLM in fees across the 20-transaction vault-1 run and 1.23 XLM
+across the 10-transaction vault-4 run — **0.07–0.12 XLM per transaction**
+on testnet, so a request + approve + execute release is on the order of
+0.2–0.4 XLM in fees. Testnet fees do not predict mainnet fees, and this
+excludes support/onboarding/notification costs we have not built.
 
-**Price hypothesis (untested, labelled as such):** a family subscription
-around Rp15,000–30,000/month, or free with the vault funded in USDC/XLM
-and a small release fee — to be tested in the family interviews we have
-not yet run. No one has agreed to pay anything.
+**Price hypothesis (untested, labelled as such):** Rp15,000–30,000/month
+per family, or free with a small release fee. Anchors, not proof: our
+direct rival Lifeboat hypothesises about US$1.99/month per protected
+parent (also untested, zero paying users by its own README); no public
+consumer price was found for Family Haven, Perch/Nido, or Volta; US
+family-money controls that do charge (Greenlight Family Shield
+US$19.98/month per family, True Link US$12/month per card) show the
+category can be paid for in a mature market, not that Indonesian
+families will pay us. No one has agreed to pay anything.
 
 **What would change our mind:** if interviewed migrant-worker families
-say the emergency money already sits in a bank account a parent can drain
-in one transfer and they would not move it, or if elderly guardians
-cannot complete the accept/approve/veto flow even assisted, this is a
-good contract with no market. Those tests are prepared, not done.
+say the emergency money already sits in a bank account a parent can
+drain in one transfer and they would not move it, or if elderly
+guardians cannot complete the accept/approve/veto flow even assisted,
+this is a good contract with no market. Those tests are prepared, not
+done.
 
 ## How the defense works (in this order)
 

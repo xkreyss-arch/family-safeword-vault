@@ -31,10 +31,38 @@
   .status-salin:empty{display:none}
   .langkah{padding-left:1.35em}
   .langkah li{margin:.6rem 0}
+  /* Manfaat + CTA: satu kesan dalam 3 detik, target sentuh >=48px.
+     Kontras token terhitung: ink/paper 13,3:1, ink-2/paper 7,1:1,
+     putih/tombol hijau 11,1:1, amber/banner 6,3:1 — semua di atas
+     syarat WCAG AA 4,5:1 untuk teks biasa. */
+  .manfaat{list-style:none;padding:0;margin:22px 0 6px;display:grid;
+    grid-template-columns:repeat(3,1fr);gap:14px}
+  .manfaat li{background:var(--surface);border:1.5px solid var(--line);
+    border-radius:16px;padding:18px}
+  .manfaat strong{display:block;font-family:var(--serif);font-size:1.14rem;
+    line-height:1.3;margin-bottom:6px}
+  .manfaat span{color:var(--ink-2)}
+  .cta-baris{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:20px 0 4px}
+  .cta-utama{display:inline-flex;align-items:center;justify-content:center;
+    min-height:56px;padding:14px 26px;border-radius:12px;background:var(--green);
+    color:#fff;font-weight:700;font-size:1.05rem;text-decoration:none}
+  .cta-utama:hover{background:var(--green-hover);color:#fff}
+  .cta-kedua{display:inline-flex;align-items:center;min-height:48px;
+    padding:10px 14px;font-weight:600}
+  .cta-akibat{color:var(--ink-2);margin:6px 0 0;max-width:38em}
+  .pilihan{min-height:56px}
+  .setuju{min-height:56px;padding:10px 4px}
+  footer .foot-links a{display:inline-flex;align-items:center;min-height:48px;padding:8px 4px}
   @media(max-width:640px){
     .minat-wrap{padding:0 16px}
     fieldset{padding:18px 16px}
     .actions button{flex:1 1 100%}
+    .manfaat{grid-template-columns:1fr}
+    .cta-utama{flex:1 1 100%}
+    .card{padding:22px 18px}
+  }
+  @media(prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
   }
 </style>
 </head>
@@ -59,6 +87,7 @@
     </div>
     <nav class="topnav" aria-label="Bagian halaman">
       <a href="index.html">Lihat brankas contoh</a>
+      <a href="demo-family-attack.mp4">Tonton video 74 detik</a>
       <a href="index.html#batas">Batas jujur</a>
     </nav>
   </div>
@@ -66,12 +95,35 @@
 
 <main>
   <div class="minat-hero">
-    <h1>Mau dikabari kalau uji cobanya bisa dicoba keluarga Anda?</h1>
-    <p class="lead">Brankas Keluarga adalah prototipe untuk melindungi dana darurat
-    keluarga dari telepon suara palsu — suara anak atau orang tua yang ditiru
-    penipu untuk meminta transfer mendesak. Uang hanya bergerak bila
-    <strong>2 dari 3 penjaga keluarga setuju</strong>, <strong>waktu tunggu
-    selesai</strong>, dan <strong>tidak ada penjaga yang membatalkan</strong>.</p>
+    <h1>Suara anak di telepon bisa palsu. Uang keluarga jangan bergerak karena suara.</h1>
+    <p class="lead">Penipu kini bisa meniru suara anak atau orang tua dan
+    meminta transfer mendesak. Brankas Keluarga membuat permintaan seperti
+    itu <strong>tidak bisa cair sendirian</strong>: uang darurat hanya
+    bergerak bila <strong>2 dari 3 penjaga keluarga setuju</strong>,
+    <strong>waktu tunggu selesai</strong>, dan <strong>tidak ada penjaga
+    yang membatalkan</strong>.</p>
+
+    <ul class="manfaat">
+      <li><strong>Panik tidak cukup untuk mencairkan</strong>
+        <span>Satu orang yang ketakutan — atau satu suara palsu — tidak bisa
+        memindahkan uangnya sendirian.</span></li>
+      <li><strong>Ada waktu untuk memeriksa</strong>
+        <span>Setiap pencairan wajib menunggu. Selama menunggu, penjaga mana
+        pun bisa membatalkannya.</span></li>
+      <li><strong>Jumlahnya dibatasi</strong>
+        <span>Sekali cair dan total sehari ada batasnya, jadi permintaan
+        kecil berulang tidak bisa menguras brankas.</span></li>
+    </ul>
+
+    <div class="cta-baris">
+      <a class="cta-utama" href="#formulir">Saya mau dikabari sekali</a>
+      <a class="cta-kedua" href="index.html">Lihat brankas contoh dulu</a>
+      <a class="cta-kedua" href="demo-family-attack.mp4">Tonton video serangan diveto (74 detik)</a>
+    </div>
+    <p class="cta-akibat">Tombol itu hanya menggulir ke isian singkat di
+    bawah. <strong>Tidak ada yang terkirim otomatis</strong>: teks minat
+    tersusun di peramban Anda, lalu Anda sendiri yang menyalin dan
+    mengirimnya bila mau. Tidak mengisi pun tidak apa-apa.</p>
   </div>
 
   <section class="card" aria-labelledby="jujur-title">
@@ -197,7 +249,9 @@
     Kalau Anda tidak mengirim teksnya, tidak ada data Anda yang tersimpan di
     mana pun oleh halaman ini.</p>
     <p>Ingin melihat dulu cara brankasnya bekerja, tanpa dompet dan tanpa
-    mendaftar apa pun? <a href="index.html">Lihat brankas contoh</a> dan
+    mendaftar apa pun? <a href="index.html">Lihat brankas contoh</a>,
+    <a href="demo-family-attack.mp4">tonton video serangan yang dibatalkan
+    penjaga (74 detik, mode uji coba)</a>, dan baca
     <a href="index.html#batas">batas jujurnya</a>.</p>
   </section>
 </main>
@@ -205,6 +259,7 @@
 <footer>
   <div class="foot-links">
     <a href="index.html">Brankas contoh</a>
+    <a href="demo-family-attack.mp4">Video serangan diveto</a>
     <a href="index.html#batas">Batas jujur</a>
     <a href="escrow.html">TitipTuntas (fondasi escrow milestone)</a>
     <a href="https://github.com/xkreyss-arch/family-safeword-vault" target="_blank" rel="noopener">Kode sumber dan bukti uji</a>

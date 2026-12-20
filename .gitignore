@@ -63,3 +63,9 @@ docs/sampel-16des-raw-web.md
 docs/panel-judgement-16des-sore.md
 docs/qc-qa-16des-sore.md
 docs/panel-judgement-18des.md
+
+# Guardian notification watcher — local config/state hold bot token +
+# webhook URL; never commit (scripts/guardian-notify.mjs)
+guardian-notify.local.json
+.guardian-notify-state.json
+.guardian-notify-state.json.tmp

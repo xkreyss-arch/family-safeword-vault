@@ -1087,6 +1087,12 @@ $('btn-open').addEventListener('click', () => {
   loadVault(id).catch(e => toast(translateError(e)));
 });
 $('create-form').addEventListener('submit', ev => createVault(ev).catch(e => toast(translateError(e))));
+/* kabar penjaga: salin perintah watcher (tanpa token sungguhan — placeholder) */
+const btnCopyNotify = $('btn-copy-notify');
+if (btnCopyNotify) btnCopyNotify.addEventListener('click', () =>
+  navigator.clipboard.writeText($('notify-cmd').textContent.trim())
+    .then(() => toast('Perintah tersalin. Ganti nomor brankas dan token dengan milik keluarga; jangan bagikan token ke siapa pun.'))
+    .catch(() => toast('Gagal menyalin otomatis — salin manual dari kotak perintah di atas.')));
 verifyAllowlist();
 const params = new URLSearchParams(location.search);
 loadVault(params.get('vault') !== null ? Number(params.get('vault')) : 0)

@@ -11,6 +11,10 @@
 # Then wait for the first run to finish green before restoring any badge
 # in README.md. Exact owner steps: docs/paket-submit.md (section CI)
 # and docs/ci-aktivasi-18des.md.
+# Re-audited 20 Dec 2026: waitlist page probes added (required file +
+# no server-side data collection), optional notification-watcher syntax
+# check added (skips cleanly while no watcher script exists). Still
+# pending, still never run publicly, no green CI claimed.
 # Audited 18 Dec 2026 against the post-rename layout: docs/index.html is
 # the Family Vault hero, docs/family.html is a redirect to the root,
 # docs/escrow.html is the escrow foundation page, and the primary video
@@ -60,11 +64,25 @@ jobs:
         run: |
           node --check docs/family.js
           node --check docs/app.js
+      - name: Notification watcher syntax check (optional, skips if absent)
+        run: |
+          # The guardian-notification watcher is an optional off-chain
+          # script (alerts only happen while it runs; the contract sends
+          # no push). If/when a watcher script lands under scripts/,
+          # syntax-check it; while none exists this step is a clean skip
+          # and can never break CI.
+          found=0
+          for f in scripts/*notif*.js scripts/*notif*.mjs scripts/*notif*.cjs \
+                   scripts/*watcher*.js scripts/*watcher*.mjs scripts/*watcher*.cjs; do
+            [ -e "$f" ] || continue
+            echo "node --check $f"; node --check "$f"; found=1
+          done
+          [ "$found" = 1 ] || echo "no notification watcher script yet - skipped"
       - name: Required static files exist and are non-empty
         run: |
           for f in docs/index.html docs/family.html docs/family.js \
                    docs/family.css docs/escrow.html docs/app.js \
-                   docs/style.css docs/demo-family-attack.mp4 \
+                   docs/style.css docs/waitlist.html docs/demo-family-attack.mp4 \
                    docs/demo-family.mp4 docs/demo-family-v3.mp4; do
             test -s "$f" || { echo "missing or empty: $f"; exit 1; }
           done
@@ -82,6 +100,16 @@ jobs:
           grep -q "location.replace('./'" docs/family.html
           grep -q "CD3N653PHBSCWWR7Y74IN6XYSUOJEL4QQHCVXRDB3OR4FEUXWAPWHRQV" docs/app.js
           grep -q 'app\.js' docs/escrow.html
+      - name: Waitlist collects nothing server-side
+        run: |
+          # The waitlist composes text in the browser; the visitor copies
+          # and sends it themselves. Any fetch/XHR/beacon or form action
+          # would silently turn it into data collection - fail loudly.
+          grep -q "tidak mengumpulkan data ke server" docs/waitlist.html
+          grep -q "belum punya pengguna nyata" docs/waitlist.html
+          if grep -nE 'fetch\(|XMLHttpRequest|sendBeacon|<form[^>]*action=' docs/waitlist.html; then
+            echo "waitlist must not collect data server-side"; exit 1
+          fi
       # The read-only RPC probe (scripts/family-v2-e2e/probe-readonly.cjs)
       # is deliberately NOT run in CI: it depends on live testnet RPC and
       # would make CI flaky for reasons unrelated to this repo. Run it

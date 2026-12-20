@@ -83,6 +83,35 @@ dan halaman Actions-nya. SHA-256 live `index.html`, `family.html`,
 sudah berubah belum ter-commit oleh pekerjaan divisi lain (tautan
 waitlist); yang live tetap versi ter-commit di atas.
 
+## Audit ulang 20 Des 2026 (pasca waitlist + watcher notifikasi)
+
+Workflow pending diperbarui, tetap **belum ter-publish, belum pernah
+jalan publik, badge tetap dicabut** — yang di bawah bukti lokal saja:
+
+1. `docs/waitlist.html` masuk daftar file wajib + langkah probe baru
+   "Waitlist collects nothing server-side": label jujur wajib ada
+   ("tidak mengumpulkan data ke server", "belum punya pengguna
+   nyata") dan `fetch(`/`XMLHttpRequest`/`sendBeacon`/`<form action=`
+   membuat CI merah — waitlist tidak boleh diam-diam berubah jadi
+   pengumpul data.
+2. Langkah opsional "Notification watcher syntax check": `node --check`
+   untuk `scripts/*notif*`/`*watcher*` (.js/.mjs/.cjs) bila ada, skip
+   bersih bila tidak ada — tidak bisa mematahkan CI. Saat audit ulang
+   ini script watcher divisi lain sudah mendarat
+   (`scripts/guardian-notify.mjs`) dan tertangkap pola itu:
+   `node --check` lolos. Batas klaimnya tetap: notifikasi = fitur
+   watcher yang harus sedang jalan, bukan push bawaan kontrak.
+3. Perintah inti dijalankan lokal 20 Des 2026, semua hijau: YAML valid
+   (jobs `contracts`, `frontend-static`, `secret-scan`);
+   `node --check` family.js/app.js/JS waitlist/guardian-notify.mjs OK;
+   file wajib ada + non-kosong termasuk waitlist.html; probe kontrak
+   v3/routing/waitlist lolos; secret scan 0 cocok;
+   `cargo test` family-vault **28 passed**, escrow **17+18=35 passed**,
+   counter-skeleton ok.
+
+Satu-satunya penghalang aktivasi tidak berubah: scope `workflow`
+belum ada. Langkah Naufal di bawah tetap persis satu perintah itu.
+
 ## Satu langkah Naufal (persis ini saja)
 
 Jalankan perintah ini di mesin/terminal yang login GitHub-nya dipakai
