@@ -5,15 +5,15 @@ Kemasan Submit → PM Stellar. Disusun 16 Des 2026, **difinalkan 20 Des
 https://xkreyss-arch.github.io/family-safeword-vault/waitlist.html —
 tanpa pengumpulan data server, pengunjung menyusun + mengirim teksnya
 sendiri; nol pendaftar diklaim). Nilai terakhir terukur Judgement
-**80/100 Stellar** (technical 38,4/40; standar 85 belum tercapai tanpa
-pengguna nyata). Keadaan terbukti:
+**81/100 Stellar** per 20 Des malam (W29/I18/M16/C18; standar 85 belum
+tercapai tanpa pengguna nyata; nilai ulang sesudah CI hijau + prior-art
+jujur menyusul di STATUS). Keadaan terbukti:
 frontend v3 + video v3 live GitHub Pages byte-identik repo (QA
 `docs/family-v3-qa.md`), kontrak v3 testnet, E2E Freighter v3 20/20 tx
 SUCCESS (`docs/family-e2e-v3.md`), E2E delay produksi 1 jam vault #2 via
 CLI tx execute `6ea35f82…` (`docs/family-prod-delay-e2e.md`), panel
 eksternal 4/4 OK + Judgement 77/100
-(`docs/panel-judgement-v3.md`), badge CI dicabut jujur (workflow belum
-ter-publish, token tanpa `workflow` scope).
+(`docs/panel-judgement-v3.md`), CI publik hijau run 50622361402 (20 Des 2026, badge terpasang).
 
 Target submit internal **28 Des 2026**; deadline konservatif agregator
 29 Des 2026 20.00 UTC = 30 Des 03.00 WIB. **Rules resmi DoraHacks belum
@@ -120,7 +120,7 @@ holds in that moment.
 
 | Project | What it does | How this vault differs |
 |---|---|---|
-| [Lifeboat](https://github.com/codemagician1949/lifeboat) (Full Orbit, Dec 2026) | Family smart wallet: large transfers wait 24/48/72 h and can be vetoed by guardians; duress PIN + decoy wallet; inheritance; risk copilot. Live testnet. Guardian invite flow not yet built (single-device demo, per its own README). | Lifeboat is broader (duress/inheritance/copilot). We are narrower: the deepfake-call moment, with a safeword hash as an extra layer, any-guardian veto, per-request + rolling-24 h emergency cap, 3/3 guardian accept before funding, and a 20-transaction Freighter end-to-end proof with real guardian keys. |
+| [Lifeboat](https://github.com/codemagician1949/lifeboat) (Full Orbit, Dec 2026) | Broader family smart wallet, live on testnet: large transfers wait 24/48/72 h and can be vetoed by guardians (separate-device `/join` flow), a duress PIN opens a decoy wallet that really pays while the real one freezes, rescue goes only to the owner's vault, plus recovery, an inheritance switch (contract-tested), a risk copilot, Web Push/Telegram alerts and a sourced market section. Zero outside users yet, by its own README. | Lifeboat protects against more situations, above all physical coercion. This vault is narrower on purpose: one moment — a cloned family voice demanding urgent money — defended by positive 2-of-3 guardian approval (not merely the absence of a veto), a mandatory delay, any guardian's veto, a per-request plus rolling-24 h emergency cap, and a safeword that is assumed leaked. |
 | [Family Haven](https://lumenloop.com/media/stellar-vietnam-builder-series-2-inside-family-haven-apac) (APAC hackathon winner) | Non-custodial family wallet: daily payments, guardian protection, recovery + inheritance, passkey, spending policy; recovery needs ≥3 guardians + 24 h timelock + owner veto. Guardian approval was still a database record, not an on-chain signature (Aug 2026). | Family Haven is a daily wallet + recovery product with better passkey UX. Here guardian approval and veto are enforced by the contract itself, and the product is only the emergency-release moment, not daily spending. |
 | [Perch](https://theaha.co/open-source/perch/) + [Nido](https://www.nido.fyi/how-recovery-works/) | Policy layer / passkey smart wallet: spending caps, session keys, guardian or ZK recovery with a waiting period and veto. Perch contracts live on mainnet (Oct 2026); Nido wallets run on Perch accounts. | Perch/Nido are account infrastructure with real deployment we do not have. We are a consumer family flow on top of plain accounts: no passkey, no session keys — three named guardians, a delay, a veto, a cap, a safeword. |
 | [Volta Circuit](https://docs.voltacircuit.com/stellar/v2/) | Enterprise multisig vault: proposal voting, execution/config timelocks, cancel, reject threshold; audited (Zellic, Oak Security). | Volta proves delay + veto + threshold is audited commodity infrastructure for treasuries. Our difference is who it protects and when: a panicked family member, not a treasury team. |
@@ -179,16 +179,13 @@ plaintext is public in the request transaction — assume it leaks; the
 2-of-3 + delay + veto + caps must hold without it. Two colluding (or
 simultaneously fooled) guardians can release up to the 24h cap. Two
 lost guardian keys lock funds permanently. USDC is allowlisted but not
-yet proven inside the family vault (the vault proof is XLM). Public CI
-is prepared but not yet published (token scope), so no green CI is
-claimed. This is not an unqualified "anti-deepfake" claim: what the
+yet proven inside the family vault (the vault proof is XLM). Public CI is live and green (first green run 50622361402, 20 Dec 2026). This is not an unqualified "anti-deepfake" claim: what the
 contract guarantees is narrower and provable — panic, one stolen key,
 or a leaked safeword alone cannot move the money.
 
 ## What's next
 
-A USDC vault end-to-end run,
-publishing CI, and — the real gate — putting the vault in front of
+A USDC vault end-to-end run and — the real gate — putting the vault in front of
 actual families (assisted-guardian onboarding for non-technical parents
 is already in the UI; it has not been usability-tested with them yet).
 ```
@@ -327,9 +324,9 @@ One-command run lokal (dari README):
   https://xkreyss-arch.github.io/family-safeword-vault/demo-family-v3.mp4
   byte-identik repo; frontend live = v3 byte-identik; E2E v3 dijalankan
   atas UI repo disajikan lokal (file sama persis dengan Pages).
-- **CI publik belum hijau/belum ter-publish** (workflow
-  `ci/ci.yml.pending`, token tanpa `workflow` scope, badge dicabut).
-  Jangan tulis "CI passing" di mana pun sebelum run publik hijau pertama.
+- **CI publik hijau** (workflow `.github/workflows/ci.yml`, run hijau
+  pertama 50622361402 pada 20 Des 2026, badge README terpasang sesudah
+  hijau terbukti). Klaim "CI passing" sah sebatas run itu dan sesudahnya.
 - **Notifikasi penjaga = fitur watcher, bukan push bawaan.** Kontrak
   tidak mengirim push apa pun; kabar ke penjaga hanya terjadi bila
   proses watcher sedang jalan dan terkonfigurasi memantau event publik
@@ -403,8 +400,7 @@ only while a watcher process runs and watches the contract's public
 events. With the watcher off, the mandatory delay and veto window are
 the protection."
 
-**What's next:** "A USDC vault end-to-end run,
-publishing CI (prepared; blocked on token scope), then
+**What's next:** "A USDC vault end-to-end run, then
 real-family usability validation before any mainnet discussion."
 
 **Team:** `[BELUM ADA: nama/role anggota tim untuk form — isi atas
@@ -419,40 +415,26 @@ keputusan Naufal/PM]`
 **Kategori/track:** `[BELUM ADA: pilihan persis form belum terverifikasi
 browser-live; tema Full Orbit terbuka menurut intel agregator]`
 
-## 8. CI — keadaan + langkah persis Naufal
+## 8. CI — AKTIF DAN HIJAU (20 Des 2026)
 
-Keadaan: workflow siap di **`ci/ci.yml.pending`** (di luar
-`.github/workflows/` supaya push stack utama tidak terblokir token tanpa
-`workflow` scope; GitHub tidak menjalankannya dari sana). Isi: `cargo
-test` family-vault + escrow + counter-skeleton, `node --check`
-family.js/app.js (+ script watcher notifikasi bila ada, skip bersih
-bila tidak ada), probe statis file frontend + video + waitlist (label
-jujur wajib, tanpa fetch/form-action pengumpul data) + target kontrak
-v3, secret scan file ter-track. Diaudit ulang lokal hijau 20 Des 2026
-(`docs/ci-aktivasi-18des.md`) — bukti lokal, bukan run publik. Probe
-RPC read-only sengaja tidak masuk CI (flaky jaringan testnet).
-**Belum pernah jalan publik; CI hijau tidak diklaim; badge tetap
-dicabut.**
+Keadaan: workflow terbit di **`.github/workflows/ci.yml`**, run hijau
+pertama **50622361402** pada 20 Des 2026 (commit `936a180`):
+https://github.com/xkreyss-arch/family-safeword-vault/actions/runs/50622361402
+Isi: `cargo test` family-vault 28 + escrow 35 + counter-skeleton,
+`node --check` family.js/app.js/guardian-notify.mjs, probe statis file
+frontend + video + waitlist (label jujur wajib, tanpa fetch/form-action
+pengumpul data) + target kontrak v3 + routing pasca-rename, secret scan
+file ter-track. Probe RPC read-only sengaja tidak masuk CI (flaky
+jaringan testnet). Badge README dipasang sesudah hijau terbukti
+(URL badge HTTP 200 terverifikasi).
 
-Langkah Naufal (satu-satunya yang butuh dia — persis satu perintah,
-detail `docs/ci-aktivasi-18des.md`):
-1. Jalankan `gh auth refresh -h github.com -s workflow` di terminal
-   yang login GitHub-nya dipakai agen (akun `xkreyss-arch`), setujui di
-   browser bila diminta, lalu kabari PM "scope workflow sudah". Jangan
-   tempel token apa pun ke chat/file. Sisanya pekerjaan tim:
-2. Pindahkan + push:
-   ```bash
-   cd stellar-hacks   # clone repo family-safeword-vault
-   mkdir -p .github/workflows
-   git mv ci/ci.yml.pending .github/workflows/ci.yml
-   git commit -m "CI: publish workflow"
-   git push
-   ```
-3. Tunggu run pertama di tab **Actions** selesai **hijau**. Bila merah,
-   jangan pasang badge; kirim log-nya ke PM untuk diperbaiki.
-4. Sesudah hijau pertama, PM/agen memasang badge README dan memperbarui
-   klaim CI di README + paket ini. Sebelum itu klaim tetap "belum
-   ter-publish".
+Jalur aktivasi yang benar-benar terjadi: scope `workflow` ternyata sudah
+ada di akun kedua Naufal (`NaufalFairuzZaini`), tetapi akun itu belum
+punya akses push ke repo; akun owner mengundangnya sebagai collaborator
+write, undangan diterima, workflow di-push dari akun berscope itu.
+Langkah token dari Naufal **tidak lagi dibutuhkan**. Akun kedua tetap
+collaborator sampai freeze agar perbaikan workflow masih bisa di-push;
+cabut sesudah submit bila Naufal mau.
 
 ## 9. Rundown freeze → submit + checklist pra-submit
 
@@ -467,7 +449,7 @@ detail `docs/ci-aktivasi-18des.md`):
   perbaikan cacat terbukti. QA final fresh-clone (cargo test 28/28 +
   35/35, node --check, Pages byte-identik, secret scan), judge path §5
   diklik ulang dari Pages publik, tx §4 terbuka, README tidak memuat
-  klaim lebih kuat dari §6, badge hanya bila CI publik hijau (§8),
+  klaim lebih kuat dari §6, badge CI hijau terpasang (§8),
   angka pasar final dari divisi pasar mengganti `[MENUNGGU DIVISI
   PASAR]` (§2/§7) atau placeholder itu diputuskan PM untuk dihapus.
 - **28 Des — submit:** tempel §1/§2/§7 sesuai field form hasil cek

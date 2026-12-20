@@ -56,6 +56,10 @@
         you even if the safeword leaks: no single person can move the money, every release waits, and any
         guardian can veto.</strong></span>
       </div>
+      <p class="hint" lang="en"><strong>For judges (60 seconds, no wallet):</strong>
+      <a href="demo-family-attack.mp4">attack video — real screen recording, 74.3 s</a> ·
+      <a href="https://github.com/xkreyss-arch/family-safeword-vault#prior-art--what-already-exists-and-what-is-different-here" target="_blank" rel="noopener">prior art + transaction receipts</a> ·
+      <a href="waitlist.html">waitlist</a>. Stellar testnet, no real users yet.</p>
       <p class="hint">Belum punya dompet uji coba? Pasang Freighter, buat akun, pilih jaringan
       <em>Testnet</em>, lalu isi gratis lewat <a href="https://friendbot.stellar.org" target="_blank" rel="noopener">Friendbot</a>.
       Tiga penjaga harus tiga orang berbeda dengan tiga perangkat berbeda — jangan pernah membuatkan
@@ -140,7 +144,7 @@
   demo. Uji Freighter di atas kontrak v3 sudah dijalankan 16 Desember 2026 (brankas 1:
   ketiga penjaga menerima peran, serangan dibatalkan, pencairan sah, batas total 24 jam,
   ganti penjaga sampai penjaga baru bisa mencairkan) memakai halaman repo ini yang disajikan
-  lokal, file yang sama; halaman publik mungkin masih build lama sampai perubahan ter-push.
+  lokal, file yang sama persis dengan halaman publik ini (Pages live, byte-identik repo).
   Bukti tertulis: <code>docs/family-e2e-v3.md</code>.</p>
 </section>
 
@@ -175,12 +179,12 @@
 
 <section id="kabar" class="card" aria-labelledby="kabar-title">
   <h2 id="kabar-title">Kabar untuk penjaga — tidak harus membuka halaman ini terus-menerus</h2>
-  <p class="notify-lead"><strong>Penjaga mendapat kabar saat ada permintaan pencairan menunggu</strong>,
+  <p class="notify-lead"><strong>Bila program pengawas keluarga sedang jalan, penjaga mendapat kabar saat ada permintaan pencairan menunggu</strong>,
   supaya waktu tunggu benar-benar bisa dipakai untuk menelepon balik dan membatalkan bila ragu.
   Kabar dikirim ke <strong>bot Telegram milik keluarga sendiri</strong> dan/atau alamat webhook
   pilihan keluarga.</p>
   <figure class="notify-example">
-    <figcaption>Contoh kabar yang diterima penjaga:</figcaption>
+    <figcaption>Contoh kabar yang diterima penjaga (ilustrasi waktu tunggu 24 jam):</figcaption>
     <blockquote>
       <p>Ada permintaan pencairan menunggu di brankas keluarga.<br>
       Jumlah: 1 XLM (mode uji coba/testnet, bukan uang nyata)<br>
@@ -355,12 +359,12 @@
     Uang tidak hilang bila data terarsip, tetapi tidak bisa cair sampai dipulihkan.</li>
     <li><strong>USDC:</strong> diterima kontrak v3, tetapi belum dibuktikan ujung ke ujung di
     brankas keluarga v3; butuh trustline USDC pihak terkait. Contoh terbukti memakai XLM.</li>
-    <li><strong>Belum terbukti di v3:</strong> halaman v3 langsung di Pages (uji Freighter v3
-    16 Desember 2026 memakai halaman repo yang disajikan lokal, file sama —
-    <code>docs/family-e2e-v3.md</code>), jalur kedaluwarsa ganti penjaga secara langsung
-    (7 hari), pencairan dengan waktu tunggu produksi jam/hari ujung ke ujung, USDC di brankas,
-    dan pengguna nyata. Bukti Freighter dua jalur ada di kontrak v1 (video dan
-    <code>docs/family-e2e.md</code>).</li>
+    <li><strong>Belum terbukti:</strong> jalur kedaluwarsa ganti penjaga secara langsung
+    (7 hari, baru uji unit), pencairan dengan waktu tunggu lebih dari 1 jam secara langsung
+    (1 jam produksi terbukti ujung ke ujung di brankas 2 lewat CLI, bukan Freighter),
+    USDC di brankas keluarga, kabar terkirim ke chat Telegram nyata, dan pengguna nyata.
+    Yang sudah terbukti: halaman v3 live di Pages byte-identik repo, uji Freighter v3
+    16 Desember 2026 (<code>docs/family-e2e-v3.md</code>), dan video serangan UI terbaru.</li>
     <li><strong>Kabar penjaga bukan push bawaan:</strong> notifikasi webhook/Telegram hanya
     terkirim selama program pengawas <code>scripts/guardian-notify.mjs</code> jalan di mesin
     keluarga dengan bot/token keluarga sendiri; belum terbukti terkirim ke chat Telegram nyata.

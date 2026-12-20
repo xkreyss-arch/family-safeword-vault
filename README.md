@@ -1,14 +1,12 @@
 # Family SafeWord Vault — on the TitipTuntas escrow engine
 
-> **CI status (honest):** a GitHub Actions workflow is prepared at
-> `ci/ci.yml.pending` but **not yet published** — pushing files under
-> `.github/workflows/` is blocked by a token without `workflow` scope, so
-> the badge URL returned 404 and the badge was removed rather than left
-> broken. The rest of this repo is published without it; there is **no
-> green public CI run yet**. Activation is one move + push once a token
-> with `workflow` scope exists (exact steps: `docs/paket-submit.md` §CI).
-> Restore the badge only after the first green public CI run. Local checks
-> are reported in `docs/family-frontend-v3.md` and `docs/family-v3-qa.md`.
+[![CI](https://github.com/xkreyss-arch/family-safeword-vault/actions/workflows/ci.yml/badge.svg)](https://github.com/xkreyss-arch/family-safeword-vault/actions/workflows/ci.yml)
+
+> **CI status:** public CI is live and green — first green run
+> [50622361402](https://github.com/xkreyss-arch/family-safeword-vault/actions/runs/50622361402)
+> (20 Dec 2026): cargo test for every contract crate (family-vault 28,
+> escrow 35, counter-skeleton), static frontend probes, and a
+> tracked-file secret scan.
 
 **A voice clone can sound exactly like your child. Family money must not move on a voice.**
 
@@ -142,14 +140,29 @@ holds in that moment.
 
 | Project | What it does | How this vault differs |
 |---|---|---|
-| [Lifeboat](https://github.com/codemagician1949/lifeboat) (Full Orbit, Dec 2026) | Family smart wallet: large transfers wait 24/48/72 h and can be vetoed by guardians; duress PIN + decoy wallet; inheritance; risk copilot. Live testnet. Guardian invite flow not yet built (single-device demo, per its own README). | Lifeboat is broader (duress/inheritance/copilot). We are narrower: the deepfake-call moment, with a safeword hash as an extra layer, any-guardian veto, per-request + rolling-24 h emergency cap, 3/3 guardian accept before funding, and a 20-transaction Freighter end-to-end proof with real guardian keys. |
+| [Lifeboat](https://github.com/codemagician1949/lifeboat) (Full Orbit, Dec 2026) | Broader family smart wallet, live on testnet: large transfers wait 24/48/72 h and can be vetoed by guardians (separate-device `/join` flow), a duress PIN opens a decoy wallet that really pays while the real one freezes, rescue goes only to the owner's vault, plus recovery, an inheritance switch (contract-tested), a risk copilot, Web Push/Telegram alerts and a sourced market section. Zero outside users yet, by its own README. | Lifeboat protects against more situations, above all physical coercion. This vault is narrower on purpose: one moment — a cloned family voice demanding urgent money — defended by positive 2-of-3 guardian approval (not merely the absence of a veto), a mandatory delay, any guardian's veto, a per-request plus rolling-24 h emergency cap, and a safeword that is assumed leaked. |
 | [Family Haven](https://lumenloop.com/media/stellar-vietnam-builder-series-2-inside-family-haven-apac) (APAC hackathon winner) | Non-custodial family wallet: daily payments, guardian protection, recovery + inheritance, passkey, spending policy; recovery needs ≥3 guardians + 24 h timelock + owner veto. Guardian approval was still a database record, not an on-chain signature (Aug 2026). | Family Haven is a daily wallet + recovery product with better passkey UX. Here guardian approval and veto are enforced by the contract itself, and the product is only the emergency-release moment, not daily spending. |
 | [Perch](https://theaha.co/open-source/perch/) + [Nido](https://www.nido.fyi/how-recovery-works/) | Policy layer / passkey smart wallet: spending caps, session keys, guardian or ZK recovery with a waiting period and veto. Perch contracts live on mainnet (Oct 2026); Nido wallets run on Perch accounts. | Perch/Nido are account infrastructure with real deployment we do not have. We are a consumer family flow on top of plain accounts: no passkey, no session keys — three named guardians, a delay, a veto, a cap, a safeword. |
 | [Volta Circuit](https://docs.voltacircuit.com/stellar/v2/) | Enterprise multisig vault: proposal voting, execution/config timelocks, cancel, reject threshold; audited (Zellic, Oak Security). | Volta proves delay + veto + threshold is audited commodity infrastructure for treasuries. Our difference is who it protects and when: a panicked family member, not a treasury team. |
 
-Honest limits stay as stated below: two guardians fooled at once still win;
-the safeword is a shared secret, not identity proof; there are no real
-users yet; this is testnet.
+Why narrowness is the design here, with receipts: the attack we test is a
+request made with the *correct, leaked* safeword — it still cannot move
+money alone, and a guardian veto kills it permanently (vault 1,
+tx `35d23c02…`; redesigned-UI run on vault 4, tx `fbe99a83…`; real screen
+recording, 74.3 s, DEMO delay labelled). Funding cannot open until all 3
+guardians have accepted their role on-chain (error #17 before 3/3), a
+sequence of small requests cannot drain past the 24 h cap (error #16),
+guardian rotation plus re-accept is proven end to end (tx `16809cdf…`),
+and the production delay floor is proven with a real one-hour wait, not a
+ledger-time jump (vault 2, early execute rejected #10, then exactly 1 XLM
+released, tx `6ea35f82…`; CLI run, labelled as such). The interface speaks
+plain Indonesian for the elderly parent at the centre of the call. What we
+do not have, stated plainly: no duress decoy, no inheritance, no built-in
+push (guardian alerts run through an optional watcher), and zero real
+users — the same zero our broader neighbour honestly reports. Delay, veto,
+caps and guardians are not new primitives; the claim is only that this one
+family moment is defended end to end, on testnet, with transactions anyone
+can open.
 
 ### Key end-to-end transactions (contract v3; vault 1 Freighter, vault 2 CLI)
 
@@ -333,8 +346,7 @@ owner cancel, then a normal delayed release) — `docs/family-vault-v3.md`;
 the v2 QC/QA that found the M1 liveness issue is `docs/family-v2-qc-qa.md`.
 The frontend in this repo targets v3 and is live on Pages byte-identical
 (QA above); read-only RPC/render probes pass against it
-(`scripts/family-v2-e2e/`). Public CI is not green yet (see status note
-at the top), the successful expire/auto-expire path is proven by unit
+(`scripts/family-v2-e2e/`). Public CI is green (see badge at the top), the successful expire/auto-expire path is proven by unit
 tests only (7-day proposal expiry cannot be time-travelled on testnet).
 Videos: the attack video is a real screen recording (waits cut, disclosed); v1 is a screen recording; v3 is a labelled screenshot montage
 of the real run, not a recording.
@@ -409,28 +421,31 @@ TitipTuntas does not claim to be first — its difference is the
 peer-to-peer link flow with on-chain acceptance, contract-enforced
 auto-release and dispute fallback, and no platform fee.
 
-## Run it
+## How to run
 
-Prerequisites: Rust toolchain (cargo); Stellar CLI only for building/deploying.
+One command starts the demo (zero-build static frontend in `docs/`, the
+same files GitHub Pages serves; no environment variables or secrets are
+required, Python 3 only):
 
 ```bash
-# Unit tests — both contracts (28 family-vault v3 + 35 escrow)
-cargo test --manifest-path contracts/family-vault/Cargo.toml
-cargo test --manifest-path contracts/escrow/Cargo.toml
-
-# Frontend: zero-build static files in docs/ (GitHub Pages).
-# Serve locally with any static server, e.g.:
 python3 -m http.server --directory docs 8000
-# then open http://localhost:8000/
+# then open http://localhost:8000/ — demo vault 0 reads live testnet
+# state with no wallet; Freighter (testnet) only for signing paths.
 ```
 
-CI (`ci/ci.yml.pending`, prepared but **not yet published or run
-publicly** — see status note at the top) will run `cargo test` for every
-contract crate, probe the static frontend (including the family page and
-demo video), syntax-check the JavaScript, and scan tracked files for
-Stellar secret keys, once it is moved to `.github/workflows/ci.yml` with
-a `workflow`-scoped token. Until then those same checks are run locally
-and reported in the QA docs; do not read this as a green CI claim. A read-only
+Contract tests (Rust toolchain / cargo; Stellar CLI only for
+building/deploying):
+
+```bash
+cargo test --manifest-path contracts/family-vault/Cargo.toml  # 28 tests
+cargo test --manifest-path contracts/escrow/Cargo.toml        # 35 tests
+```
+
+CI (`.github/workflows/ci.yml`, live and green — see badge at the top)
+runs `cargo test` for every contract crate, probes the static frontend
+(including the family page, waitlist and demo video), syntax-checks the
+JavaScript and guardian-notification watcher, and scans tracked files for
+Stellar secret keys. A read-only
 live probe of the frontend's contract config can be run any time with
 `node scripts/family-v2-e2e/probe-readonly.cjs` (simulations only, no
 transactions, no secrets).
