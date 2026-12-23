@@ -29,6 +29,7 @@ What the contract guarantees is narrower and provable — panic, one stolen
 key, or a leaked safeword alone cannot move the money.
 
 - **Live frontend (testnet):** https://xkreyss-arch.github.io/family-safeword-vault/
+- **Live proof check (judges, no wallet):** https://xkreyss-arch.github.io/family-safeword-vault/proof.html — verify vault state and transaction receipts live from testnet RPC + Horizon in your browser; collects nothing.
 - **Demo videos (English subtitles, Stellar testnet):**
   **attack video — real screen recording** of the redesigned-UI
   Freighter run on vault #4 (setup → accept 3/3 → fund → leaked-safeword
@@ -114,7 +115,16 @@ key, or a leaked safeword alone cannot move the money.
    This run was CLI, not Freighter popups (Freighter is proven in the
    vault 1 run above, at the labelled DEMO delay) — the two are not
    combined into a "production delay via Freighter" claim. Full table:
-   `docs/family-prod-delay-e2e.md`.
+   `docs/family-prod-delay-e2e.md`. The same production delay is now also
+   proven with **USDC** on **vault 6** (non-demo, `delay_secs=3600`, via
+   Stellar CLI: accept 3/3 → fund 2 USDC → request 1 USDC → approve 2-of-3
+   → early execute rejected #10 in simulation → after a real 1-hour wait,
+   exactly 1.0000000 USDC released, recipient 1.0000000 → 2.0000000 USDC,
+   vault 1 USDC left):
+   [USDC production-delay execute](https://stellar.expert/explorer/testnet/tx/1e72a88658dde02b66fc5df4b420a6b5f6da8c8f4b35e1d346dc8f9e7abaa283).
+   Full table: `docs/family-usdc-prod-delay-e2e.md`. USDC via the Freighter
+   popup remains unproven and is not claimed. Verify all of it live, no
+   wallet: https://xkreyss-arch.github.io/family-safeword-vault/proof.html
 4. The kill-gate vault from the video recording is **vault 1 of contract
    v1** (explorer link above): request #0 is the leaked-safeword attack,
    **Vetoed**; request #1 is **Executed** (+1 XLM exactly to the
@@ -178,13 +188,15 @@ can open.
 | Guardian rotation executed + re-accept 3/3 | [16809cdf…](https://stellar.expert/explorer/testnet/tx/16809cdf1d097759e395d401136fe2f0b6f2ec13814a8f05b0803b253c663e5c) · [9be9089a…](https://stellar.expert/explorer/testnet/tx/9be9089a983d278f4779ddfd7cbd81e792a5b3c1a2dc19df9205717d49639037) |
 | New guardian release 0.5 XLM | [49f6fd99…](https://stellar.expert/explorer/testnet/tx/49f6fd9904725b437a44d719d6ab0b9be72456ba9484a512260d14fc5ce61cb1) |
 | Production delay (vault 2, non-demo 3600 s, via Stellar CLI — not Freighter; early execute rejected #10) | [6ea35f82…](https://stellar.expert/explorer/testnet/tx/6ea35f82e071db6bbae728167ee3d681d5516b0ac96535ba7e1128dae258c980) |
-| USDC end to end (vault 5, via Stellar CLI at the labelled DEMO delay — not Freighter, not production delay; fund 3 USDC, early execute rejected #10, recipient +1.0000000 USDC exactly, vault 2 USDC left) | [b5de3880…](https://stellar.expert/explorer/testnet/tx/b5de38802848d3b1b9502180c6898ff656b41fc6efcc55d2c0d59291277437cc) |
+| USDC end to end (vault 5, via Stellar CLI at the labelled DEMO delay — not Freighter; fund 3 USDC, early execute rejected #10, recipient +1.0000000 USDC exactly, vault 2 USDC left) | [b5de3880…](https://stellar.expert/explorer/testnet/tx/b5de38802848d3b1b9502180c6898ff656b41fc6efcc55d2c0d59291277437cc) |
+| USDC at production delay (vault 6, non-demo 3600 s, via Stellar CLI — not Freighter; fund 2 USDC, early execute rejected #10, real 1-hour wait, recipient +1.0000000 USDC exactly, vault 1 USDC left) | [1e72a886…](https://stellar.expert/explorer/testnet/tx/1e72a88658dde02b66fc5df4b420a6b5f6da8c8f4b35e1d346dc8f9e7abaa283) |
 
 Rejected without a transaction (simulation): wrong safeword #8, over-cap #6,
 cumulative-cap #16, fund-before-accept #17, execute-before-delay #10,
 execute-after-veto #9. Full 20-tx table: `docs/family-e2e-v3.md`;
-production-delay table: `docs/family-prod-delay-e2e.md`; USDC table:
-`docs/family-usdc-e2e.md`.
+production-delay table: `docs/family-prod-delay-e2e.md`; USDC tables:
+`docs/family-usdc-e2e.md` (DEMO delay) and
+`docs/family-usdc-prod-delay-e2e.md` (production delay).
 
 ## Market — who this is for, with numbers (and what we do not have)
 
@@ -394,14 +406,14 @@ of the real run, not a recording.
   it mathematically. The successful expire/auto-expire path is unit-test
   proven only, not live (7-day expiry). The owner can still cancel a
   legitimate rotation — a deliberate anti-collusion counterweight.
-- **USDC is proven inside the family vault v3 only at the labelled
-  DEMO delay, via Stellar CLI** (vault 5, 23 Dec 2026: trustlines, DEX
-  acquisition, fund 3 USDC, 2-of-3 release of exactly 1 USDC after the
-  60-second DEMO delay, early execute rejected #10;
-  `docs/family-usdc-e2e.md`). USDC via the Freighter popup and USDC at
-  production delay are not proven — the Freighter proof is XLM
-  (vault 1) and the production-delay proof is XLM (vault 2); the runs
-  are not combined into stronger claims.
+- **USDC is proven inside the family vault v3 via Stellar CLI, at both
+  the labelled DEMO delay and the production delay** (vault 5, 23 Dec
+  2026: trustlines, DEX acquisition, exactly 1 USDC after 60 s;
+  vault 6, 23 Dec 2026: non-demo 3600 s, early execute rejected #10,
+  exactly 1 USDC after a real 1-hour wait;
+  `docs/family-usdc-e2e.md`, `docs/family-usdc-prod-delay-e2e.md`).
+  USDC via the Freighter popup is not proven — the Freighter proof is
+  XLM (vault 1); the runs are not combined into stronger claims.
 - Balances, requests, and vetoes are public on-chain. This is not a
   privacy product. An idle vault can be archived if nobody extends its
   TTL; archive/restore is not yet proven live.

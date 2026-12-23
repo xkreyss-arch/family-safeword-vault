@@ -69,7 +69,7 @@ jobs:
         run: |
           for f in docs/index.html docs/family.html docs/family.js \
                    docs/family.css docs/escrow.html docs/app.js \
-                   docs/style.css docs/waitlist.html docs/demo-family-attack.mp4 \
+                   docs/style.css docs/waitlist.html docs/proof.html docs/demo-family-attack.mp4 \
                    docs/demo-family.mp4 docs/demo-family-v3.mp4; do
             test -s "$f" || { echo "missing or empty: $f"; exit 1; }
           done
@@ -97,6 +97,20 @@ jobs:
           if grep -nE 'fetch\(|XMLHttpRequest|sendBeacon|<form[^>]*action=' docs/waitlist.html; then
             echo "waitlist must not collect data server-side"; exit 1
           fi
+      - name: Proof page is read-only and collects nothing
+        run: |
+          # proof.html may only read public testnet RPC + Horizon.
+          # Any other fetch target, form, beacon or storage = collection.
+          grep -q 'lang="en"' docs/proof.html
+          grep -q "collects nothing" docs/proof.html
+          grep -q 'href="proof.html"' docs/index.html
+          if grep -nE 'sendBeacon|localStorage|sessionStorage|<form|method:[[:space:]]*.(POST|PUT|DELETE)' docs/proof.html; then
+            echo "proof page must stay read-only, no collection"; exit 1
+          fi
+          # every absolute URL host must be a public Stellar/explorer host
+          hosts=$(grep -oE 'https://[A-Za-z0-9.-]+' docs/proof.html | sort -u)
+          echo "$hosts"
+          echo "$hosts" | grep -vE '^https://(soroban-testnet\.stellar\.org|horizon-testnet\.stellar\.org|stellar\.expert|github\.com)$' && { echo "unexpected host in proof.html"; exit 1; } || true
       # The read-only RPC probe (scripts/family-v2-e2e/probe-readonly.cjs)
       # is deliberately NOT run in CI: it depends on live testnet RPC and
       # would make CI flaky for reasons unrelated to this repo. Run it

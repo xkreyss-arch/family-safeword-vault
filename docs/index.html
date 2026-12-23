@@ -57,6 +57,7 @@
         guardian can veto.</strong></span>
       </div>
       <p class="hint" lang="en"><strong>For judges (start here, no wallet):</strong>
+      <a href="proof.html">live proof check — verify vaults + receipts on-chain, no wallet</a> ·
       <a href="demo-family-attack.mp4">attack video — real screen recording, 74.3 s</a> ·
       <a href="https://github.com/xkreyss-arch/family-safeword-vault#prior-art--what-already-exists-and-what-is-different-here" target="_blank" rel="noopener">prior art + transaction receipts</a> ·
       <a href="waitlist.html">waitlist</a>. Stellar testnet, no real users yet.</p>
@@ -358,14 +359,16 @@
     tiap perubahan. Brankas yang diam lebih lama butuh perpanjangan berkala oleh siapa pun
     (yang membayar biaya adalah yang menekan tombolnya, ada di detail teknis keadaan brankas).
     Uang tidak hilang bila data terarsip, tetapi tidak bisa cair sampai dipulihkan.</li>
-    <li><strong>USDC:</strong> terbukti ujung ke ujung di brankas keluarga v3 lewat CLI pada
-    waktu tunggu DEMO 60 detik (brankas 5, 23 Des 2026, cair tepat 1 USDC;
-    <code>docs/family-usdc-e2e.md</code>); butuh trustline USDC pihak terkait.
-    USDC lewat Freighter dan USDC dengan waktu tunggu produksi belum dibuktikan.</li>
+    <li><strong>USDC:</strong> terbukti ujung ke ujung di brankas keluarga v3 lewat CLI,
+    termasuk waktu tunggu produksi 1 jam penuh (brankas 6, demo mati, cair tepat 1 USDC
+    sesudah 1 jam nyata; <code>docs/family-usdc-prod-delay-e2e.md</code>) dan waktu tunggu
+    DEMO 60 detik berlabel (brankas 5; <code>docs/family-usdc-e2e.md</code>); butuh
+    trustline USDC pihak terkait. USDC lewat Freighter belum dibuktikan.
+    Periksa sendiri tanpa dompet: <a href="proof.html">halaman bukti live</a>.</li>
     <li><strong>Belum terbukti:</strong> jalur kedaluwarsa ganti penjaga secara langsung
     (7 hari, baru uji unit), pencairan dengan waktu tunggu lebih dari 1 jam secara langsung
     (1 jam produksi terbukti ujung ke ujung di brankas 2 lewat CLI, bukan Freighter),
-    USDC lewat Freighter/delay produksi, kabar terkirim ke chat Telegram nyata, dan pengguna nyata.
+    USDC lewat Freighter, kabar terkirim ke chat Telegram nyata, dan pengguna nyata.
     Yang sudah terbukti: halaman v3 live di Pages byte-identik repo, uji Freighter v3
     16 Desember 2026 (<code>docs/family-e2e-v3.md</code>), dan video serangan UI terbaru.</li>
     <li><strong>Kabar penjaga bukan push bawaan:</strong> notifikasi webhook/Telegram hanya

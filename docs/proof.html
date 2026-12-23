@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live proof check — Family SafeWord Vault (Stellar testnet)</title>
+<meta name="description" content="Verify Family SafeWord Vault claims yourself, live from Stellar testnet RPC and Horizon. No wallet needed, nothing is collected.">
+<link rel="stylesheet" href="family.css">
+<style>
+/* Proof page: a receipt ledger in the family identity (paper, deep green,
+   serif display). One memorable element: the live verdict stamp rail. */
+.proof-hero{padding:40px 0 8px;max-width:46em}
+.proof-hero h1{font-size:clamp(2rem,4.6vw,3.4rem);letter-spacing:-.015em;text-wrap:balance}
+.proof-layout{display:grid;grid-template-columns:300px 1fr;gap:36px;align-items:start;padding:24px 0 64px}
+.stamp-rail{position:sticky;top:24px;background:var(--surface);border:2px solid var(--green);
+  border-radius:16px;padding:20px;box-shadow:var(--shadow)}
+.stamp-rail h2{font-size:1.25rem;margin-bottom:8px}
+.stamp{font-family:var(--serif);font-size:1.5rem;font-weight:700;color:var(--green);
+  border:3px double var(--green);border-radius:10px;padding:10px 12px;text-align:center;
+  transform:rotate(-1.2deg);margin:14px 0}
+.stamp.waiting{color:var(--amber);border-color:var(--amber)}
+.stamp.failed{color:var(--red);border-color:var(--red)}
+.rail-note{color:var(--ink-2);font-size:.95rem}
+.check{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  padding:22px 24px;margin:0 0 18px;box-shadow:var(--shadow)}
+.check h2{font-size:1.45rem;margin-bottom:6px}
+.check .plain{max-width:38em}
+.facts{list-style:none;margin:14px 0 4px;padding:0}
+.facts li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line)}
+.facts .mark{flex:none;font-weight:700;min-width:4.6em}
+.facts .ok{color:var(--green)} .facts .bad{color:var(--red)} .facts .wait{color:var(--amber)}
+.facts code{overflow-wrap:anywhere}
+table.receipts{width:100%;border-collapse:collapse;font-size:.95rem;margin-top:12px}
+table.receipts th,table.receipts td{text-align:left;padding:9px 8px;border-top:1px solid var(--line);vertical-align:top}
+table.receipts th{font-family:var(--serif)}
+.lookup{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-top:14px}
+.lookup label{display:block;font-weight:600;margin-bottom:4px}
+.lookup input{font:inherit;padding:11px 12px;border:1.5px solid var(--line-strong);
+  border-radius:10px;background:#fff;color:var(--ink);width:9em;min-height:48px}
+.lookup button,.recheck{font:inherit;font-weight:700;min-height:48px;padding:11px 20px;
+  border-radius:10px;border:2px solid var(--green);background:var(--green);color:#fff;cursor:pointer}
+.lookup button:hover,.recheck:hover{background:var(--green-hover)}
+.recheck{background:transparent;color:var(--green);width:100%}
+.recheck:hover{background:var(--tint)}
+.guardian-dots{display:flex;gap:14px;margin:12px 0 2px;flex-wrap:wrap}
+.guardian-dots figure{margin:0;text-align:center;font-size:.88rem;color:var(--ink-2)}
+@media (max-width:860px){.proof-layout{grid-template-columns:1fr}.stamp-rail{position:static}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.stamp{transform:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#checks">Skip to the live checks</a>
+<div class="testnet-banner">Stellar testnet — play money, not mainnet. This page only reads public records; it collects nothing and needs no wallet.</div>
+<div class="wrap">
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <svg class="mark" width="44" height="44" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M7 21 24 7l17 14" stroke="#1B4332" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="15" cy="33" r="6.5" fill="#1B4332"/><circle cx="33" cy="33" r="6.5" fill="#1B4332"/>
+        <circle cx="24" cy="24" r="6.5" fill="#FFFDF8" stroke="#1B4332" stroke-width="2.5"/>
+      </svg>
+      <div>
+        <div class="brand-name">Family SafeWord Vault</div>
+        <div class="brand-sub">Brankas Keluarga · live proof check</div>
+      </div>
+    </div>
+    <nav class="topnav" aria-label="Page">
+      <a href="./">The vault</a>
+      <a href="https://github.com/xkreyss-arch/family-safeword-vault" target="_blank" rel="noopener">Source and receipts</a>
+    </nav>
+  </div>
+  <div class="proof-hero">
+    <h1>Don't take our word for it. Read the chain.</h1>
+    <p class="lead">Every claim below is checked in your browser, right now, against the
+    public Stellar testnet record (RPC + Horizon). No wallet, no sign-up, no data
+    collection — this page sends nothing anywhere except read-only questions to
+    Stellar's public testnet servers.</p>
+    <p>The safeword is a shared secret, not proof of identity. What the contract
+    guarantees is narrower and provable: no single person can move the money,
+    every release waits, and any guardian can veto.</p>
+  </div>
+</header>
+
+<main class="proof-layout" id="checks">
+  <aside class="stamp-rail" aria-labelledby="stamp-heading">
+    <h2 id="stamp-heading">Live verdict</h2>
+    <p class="stamp waiting" id="stamp">Checking…</p>
+    <p class="rail-note" id="stamp-note" role="status" aria-live="polite">Asking the testnet record…</p>
+    <p class="rail-note">Contract <code>CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD</code>
+    (<a href="https://stellar.expert/explorer/testnet/contract/CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD" target="_blank" rel="noopener">explorer</a>).
+    Checked at <span id="checked-at">—</span>.</p>
+    <button class="recheck" id="btn-recheck" type="button">Check again</button>
+    <p class="rail-note">Honest limits, unchanged by anything green here: zero real
+    users, testnet only, and a deepfake that fools two guardians at once still wins.
+    USDC through the Freighter popup is not claimed; the USDC runs below were driven
+    by Stellar CLI and are labelled as such.</p>
+  </aside>
+
+  <div>
+    <section class="check" aria-labelledby="c-usdc-prod">
+      <h2 id="c-usdc-prod">1 · USDC at the real production delay (vault 6)</h2>
+      <p class="plain">A USDC vault with <strong>demo mode off</strong> and the production
+      minimum delay of <strong>one full hour</strong>. Two of three guardians approved,
+      an early release attempt was rejected by the contract (error #10, simulation,
+      no transaction sent), and the money could only move after the hour had really passed.</p>
+      <div class="guardian-dots" id="guardian-dots" aria-label="Guardian acceptance, read live"></div>
+      <ul class="facts" id="facts-usdc-prod"><li><span class="mark wait">…</span><span>Reading vault 6 from testnet RPC…</span></li></ul>
+    </section>
+
+    <section class="check" aria-labelledby="c-attack">
+      <h2 id="c-attack">2 · The leaked-safeword attack was vetoed (vault 1)</h2>
+      <p class="plain">The attacker knew the correct safeword. It still was not enough:
+      request 0 sits <strong>Vetoed</strong> on-chain, and the legitimate release
+      (request 1) is <strong>Executed</strong> after two guardian approvals. This run
+      was through the Freighter wallet at the labelled 60-second DEMO delay.</p>
+      <ul class="facts" id="facts-attack"><li><span class="mark wait">…</span><span>Reading vault 1…</span></li></ul>
+    </section>
+
+    <section class="check" aria-labelledby="c-xlm-prod">
+      <h2 id="c-xlm-prod">3 · XLM at the production delay (vault 2)</h2>
+      <p class="plain">The first one-hour proof: a non-demo XLM vault, early release
+      rejected, then exactly 1 XLM released after a real hour's wait (Stellar CLI).</p>
+      <ul class="facts" id="facts-xlm-prod"><li><span class="mark wait">…</span><span>Reading vault 2…</span></li></ul>
+    </section>
+
+    <section class="check" aria-labelledby="c-usdc-demo">
+      <h2 id="c-usdc-demo">4 · USDC end to end at the labelled DEMO delay (vault 5)</h2>
+      <p class="plain">The first USDC run: trustlines, USDC bought on the testnet DEX,
+      funded, approved 2-of-3, exactly 1 USDC released — at the labelled 60-second
+      DEMO delay, via Stellar CLI. Vault 6 above is the same path at production delay.</p>
+      <ul class="facts" id="facts-usdc-demo"><li><span class="mark wait">…</span><span>Reading vault 5…</span></li></ul>
+    </section>
+
+    <section class="check" aria-labelledby="c-receipts">
+      <h2 id="c-receipts">5 · Transaction receipts, confirmed by Horizon</h2>
+      <p class="plain">Each row is fetched live from Horizon, Stellar's public record
+      keeper. “Success” and the ledger number come from Horizon, not from us.</p>
+      <table class="receipts">
+        <thead><tr><th scope="col">Step</th><th scope="col">Horizon says</th><th scope="col">Ledger</th><th scope="col">Time (UTC)</th></tr></thead>
+        <tbody id="receipt-rows"><tr><td colspan="4">Fetching receipts…</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="check" aria-labelledby="c-any">
+      <h2 id="c-any">Check any vault yourself</h2>
+      <p class="plain">Pick any vault number on this contract and read its state
+      straight from the chain. Nothing you type leaves your browser except the
+      read-only question to testnet RPC.</p>
+      <div class="lookup">
+        <div><label for="in-vault">Vault number</label>
+        <input id="in-vault" type="number" min="0" step="1" value="6" inputmode="numeric"></div>
+        <div><label for="in-request">Request number</label>
+        <input id="in-request" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+        <button id="btn-lookup" type="button">Read this vault</button>
+      </div>
+      <ul class="facts" id="facts-any" aria-live="polite"></ul>
+    </section>
+  </div>
+</main>
+</div>
+
+<script src="vendor/stellar-sdk.min.js"></script>
+<script>
+'use strict';
+const CONTRACT_ID='CD6NFUI6NXKPTKR5XCIKQRS3RLK57JQZHF4RUPEX6VQ6MT6HJG5CM7ZD';
+const XLM_SAC='CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC';
+const USDC_SAC='CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA';
+const USDC_ISSUER='GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5';
+const RPC_URL='https://soroban-testnet.stellar.org';
+const HORIZON_URL='https://horizon-testnet.stellar.org';
+const EXPLORER='https://stellar.expert/explorer/testnet';
+const READ_SOURCE='GAY7XDF66EBNJZRZ3QTGPMQ5NPJ6JN54NIF5S2L6Q75DNL6BBDYSFWVP';
+const RECIPIENT='GDEDK5MRS4XRVD6IHHUTJZYGRACS6QDMYCMLUNW2YJ3KQK3HZ3MQVUDD';
+const RECEIPTS=[
+ ['Vault 6 created (USDC, demo off, 3600 s)','dc7573d2c29692c6a09b04638c6ec887f1da7276fec5dd118635255e0c6fb036'],
+ ['Vault 6 funded with 2 USDC','312eb50bea5ebf3a364a707b80698cfd0dc51fdd30b67ad6f45e9a72d7fc6114'],
+ ['Vault 6 release requested (1 USDC)','54564534a2ef2fa0f5de3f7ce75b884dd4b0e2231fd3ca70f182a7b1a5b8229b'],
+ ['Vault 6 second guardian approved (2 of 3)','b6ea5f1525fe0b3543671ff537f8dd248d17b75180f506b02e9687096831247d'],
+ ['Vault 6 released after the full hour','1e72a88658dde02b66fc5df4b420a6b5f6da8c8f4b35e1d346dc8f9e7abaa283'],
+ ['Vault 1 attack vetoed (leaked safeword)','35d23c02653b7252631baaac1248d672ef2bd99b444d2fba22c7e885228a8118'],
+ ['Vault 1 legitimate release (Freighter)','b879e23357c7531f38c861c35a5c1b7960c2b004d7215faa731741e9ea56f5bc'],
+ ['Vault 2 released after one hour (XLM)','6ea35f82e071db6bbae728167ee3d681d5516b0ac96535ba7e1128dae258c980'],
+ ['Vault 5 released 1 USDC (DEMO delay)','b5de38802848d3b1b9502180c6898ff656b41fc6efcc55d2c0d59291277437cc'],
+];
+const S=window.StellarSdk, $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt7=v=>{const n=BigInt(v);const w=n/10000000n,f=String(n%10000000n).padStart(7,'0');return w+'.'+f;};
+const fmtTime=ts=>new Date(Number(ts)*1000).toISOString().replace('T',' ').slice(0,19)+' UTC';
+const short=a=>String(a).slice(0,4)+'…'+String(a).slice(-4);
+let verdicts=[];
+function fact(listId,ok,text){
+  const li=document.createElement('li');
+  li.innerHTML='<span class="mark '+(ok===null?'wait':ok?'ok':'bad')+'">'+(ok===null?'WAIT':ok?'PASS':'FAIL')+'</span><span>'+text+'</span>';
+  $(listId).appendChild(li); if(ok!==null)verdicts.push(ok); return li;
+}
+async function readCall(fn,args){
+  const srv=new S.rpc.Server(RPC_URL);
+  const acct=await srv.getAccount(READ_SOURCE).catch(()=>new S.Account(READ_SOURCE,'0'));
+  const tx=new S.TransactionBuilder(acct,{fee:'100',networkPassphrase:S.Networks.TESTNET})
+    .addOperation(new S.Contract(CONTRACT_ID).call(fn,...args)).setTimeout(60).build();
+  const sim=await srv.simulateTransaction(tx);
+  if(S.rpc.Api.isSimulationError(sim))throw new Error(sim.error);
+  return S.scValToNative(sim.result.retval);
+}
+const u64=v=>S.nativeToScVal(BigInt(v),{type:'u64'});
+const statusOf=r=>Array.isArray(r.status)?r.status[0]:r.status;
+const tokenName=t=>t===USDC_SAC?'USDC':t===XLM_SAC?'XLM':'unknown token';
+
+async function checkVault6(){
+  const [v,r]=await Promise.all([readCall('get_vault',[u64(6)]),readCall('get_request',[u64(6),u64(0)])]);
+  $('facts-usdc-prod').innerHTML='';
+  const dots=$('guardian-dots');dots.innerHTML='';
+  v.guardians.forEach((g,i)=>{
+    const accepted=v.accepted_guardians.includes(g);
+    const fig=document.createElement('figure');
+    fig.innerHTML='<svg width="54" height="54" viewBox="0 0 54 54" role="img" aria-label="Guardian '+(i+1)+' '+(accepted?'accepted':'not accepted')+'">'
+      +'<circle cx="27" cy="27" r="24" fill="'+(accepted?'#DCE8D8':'#FFFDF8')+'" stroke="#1B4332" stroke-width="2.5"/>'
+      +'<circle cx="27" cy="21" r="7" fill="#1B4332"/><path d="M13 42c3-8 8-11 14-11s11 3 14 11" fill="#1B4332"/></svg>'
+      +'<figcaption>Guardian '+(i+1)+'<br>'+(accepted?'accepted':'not yet')+'<br><code>'+short(g)+'</code></figcaption>';
+    dots.appendChild(fig);
+  });
+  fact('facts-usdc-prod',tokenName(v.token)==='USDC','Vault holds <strong>USDC</strong> (token contract <code>'+short(v.token)+'</code>), balance now <strong>'+fmt7(v.balance)+' USDC</strong>.');
+  fact('facts-usdc-prod',v.demo_mode===false&&Number(v.delay_secs)>=3600,'Demo mode is <strong>off</strong> and the mandatory delay is <strong>'+Number(v.delay_secs)+' seconds</strong> (production floor: 3600).');
+  fact('facts-usdc-prod',v.accepted_guardians.length===3,'All <strong>3 of 3 guardians</strong> accepted their role on-chain before funding could open.');
+  fact('facts-usdc-prod',r.approvals.length>=2,'Release request 0 has <strong>'+r.approvals.length+' of 3 guardian approvals</strong> for '+fmt7(r.amount)+' USDC.');
+  fact('facts-usdc-prod',Number(r.execute_after)-Number(r.created_at)===3600,
+    'The wait is exactly one hour: requested '+fmtTime(r.created_at)+', releasable only from '+fmtTime(r.execute_after)+'.');
+  const st=statusOf(r);
+  if(st==='Executed'){
+    fact('facts-usdc-prod',true,'Request 0 is <strong>Executed</strong> — the money moved only after the hour. Recipient <code>'+short(r.recipient)+'</code>.');
+  }else{
+    const left=Number(r.execute_after)-Math.floor(Date.now()/1000);
+    fact('facts-usdc-prod',null,'Request 0 is <strong>'+esc(st)+'</strong>'+(left>0?' — the hour has not finished yet ('+Math.ceil(left/60)+' min left). Come back and check again; that wait is the point.':' — the hour has passed and it can now be released.'));
+  }
+  try{
+    const acct=await(await fetch(HORIZON_URL+'/accounts/'+RECIPIENT)).json();
+    const bal=(acct.balances||[]).find(b=>b.asset_code==='USDC'&&b.asset_issuer===USDC_ISSUER);
+    fact('facts-usdc-prod',!!bal,'Horizon: recipient USDC balance is <strong>'+(bal?bal.balance:'—')+' USDC</strong> (it was 1.0000000 before this vault; +1.0000000 is this release).');
+  }catch(e){fact('facts-usdc-prod',null,'Horizon balance read failed ('+esc(e.message)+') — check again.');}
+}
+async function checkAttack(){
+  const [r0,r1]=await Promise.all([readCall('get_request',[u64(1),u64(0)]),readCall('get_request',[u64(1),u64(1)])]);
+  $('facts-attack').innerHTML='';
+  fact('facts-attack',statusOf(r0)==='Vetoed','Attack request 0 (correct leaked safeword) is <strong>'+esc(statusOf(r0))+'</strong> — permanently dead, it can never execute.');
+  fact('facts-attack',statusOf(r1)==='Executed'&&r1.approvals.length>=2,'Legitimate request 1 is <strong>'+esc(statusOf(r1))+'</strong> with '+r1.approvals.length+' approvals, '+fmt7(r1.amount)+' XLM.');
+}
+async function checkSimple(listId,vid,rid,wantDemo,wantDelayMin,symbol){
+  const [v,r]=await Promise.all([readCall('get_vault',[u64(vid)]),readCall('get_request',[u64(vid),u64(rid)])]);
+  $(listId).innerHTML='';
+  fact(listId,tokenName(v.token)===symbol&&v.demo_mode===wantDemo&&Number(v.delay_secs)>=wantDelayMin,
+    'Vault '+vid+': <strong>'+symbol+'</strong>, demo mode <strong>'+(v.demo_mode?'on (labelled)':'off')+'</strong>, delay '+Number(v.delay_secs)+' s, balance '+fmt7(v.balance)+' '+symbol+'.');
+  fact(listId,statusOf(r)==='Executed'&&r.approvals.length>=2,
+    'Request '+rid+' is <strong>'+esc(statusOf(r))+'</strong> with '+r.approvals.length+' approvals; '+fmt7(r.amount)+' '+symbol+' to <code>'+short(r.recipient)+'</code>.');
+}
+async function checkReceipts(){
+  const rows=$('receipt-rows');rows.innerHTML='';
+  for(const[label,hash]of RECEIPTS){
+    const tr=document.createElement('tr');
+    if(!/^[0-9a-f]{64}$/.test(hash)){
+      tr.innerHTML='<td>'+esc(label)+'</td><td>Waiting for the hour to finish</td><td>—</td><td>—</td>';
+      rows.appendChild(tr);continue;
+    }
+    try{
+      const tx=await(await fetch(HORIZON_URL+'/transactions/'+hash)).json();
+      const ok=tx.successful===true;verdicts.push(ok);
+      tr.innerHTML='<td>'+esc(label)+'<br><a href="'+EXPLORER+'/tx/'+hash+'" target="_blank" rel="noopener"><code>'+hash.slice(0,12)+'…</code></a></td>'
+        +'<td><strong>'+(ok?'Success':'FAILED')+'</strong></td><td>'+esc(tx.ledger)+'</td><td>'+esc(String(tx.created_at).replace('T',' ').replace('Z',''))+'</td>';
+    }catch(e){
+      tr.innerHTML='<td>'+esc(label)+'</td><td>Could not fetch — check again</td><td>—</td><td>—</td>';
+    }
+    rows.appendChild(tr);
+  }
+}
+async function runAll(){
+  verdicts=[];
+  $('stamp').className='stamp waiting';$('stamp').textContent='Checking…';
+  $('stamp-note').textContent='Asking the testnet record…';
+  try{
+    await checkVault6();
+    await Promise.all([checkAttack(),
+      checkSimple('facts-xlm-prod',2,0,false,3600,'XLM'),
+      checkSimple('facts-usdc-demo',5,0,true,60,'USDC')]);
+    await checkReceipts();
+    const fails=verdicts.filter(v=>!v).length;
+    $('checked-at').textContent=new Date().toISOString().replace('T',' ').slice(0,19)+' UTC';
+    if(fails===0){
+      $('stamp').className='stamp';$('stamp').textContent='Verified live';
+      $('stamp-note').textContent=verdicts.length+' checks passed against testnet RPC and Horizon just now. Testnet only — zero real users, as stated.';
+    }else{
+      $('stamp').className='stamp failed';$('stamp').textContent='Check failed';
+      $('stamp-note').textContent=fails+' of '+verdicts.length+' checks did not pass. The FAIL rows above say which — do not trust the claim until they pass.';
+    }
+  }catch(e){
+    $('stamp').className='stamp failed';$('stamp').textContent='Could not check';
+    $('stamp-note').textContent='The testnet record could not be read ('+e.message+'). Nothing here is verified until this passes — check your connection and press “Check again”.';
+  }
+}
+$('btn-recheck').addEventListener('click',runAll);
+$('btn-lookup').addEventListener('click',async()=>{
+  const vid=$('in-vault').value,rid=$('in-request').value,list=$('facts-any');
+  list.innerHTML='';
+  const keep=verdicts.length;
+  try{
+    const v=await readCall('get_vault',[u64(vid)]);
+    fact('facts-any',true,'Vault '+esc(vid)+': '+tokenName(v.token)+', balance '+fmt7(v.balance)+', cap '+fmt7(v.emergency_cap)
+      +', delay '+Number(v.delay_secs)+' s, demo mode '+(v.demo_mode?'on (labelled)':'off')
+      +', guardians accepted '+v.accepted_guardians.length+'/3, requests so far '+Number(v.request_count)+'.');
+    const r=await readCall('get_request',[u64(vid),u64(rid)]);
+    fact('facts-any',true,'Request '+esc(rid)+': <strong>'+esc(statusOf(r))+'</strong>, '+fmt7(r.amount)+' '+tokenName(v.token)
+      +', approvals '+r.approvals.length+'/3, requested '+fmtTime(r.created_at)+', releasable from '+fmtTime(r.execute_after)+'.');
+  }catch(e){
+    fact('facts-any',false,'Could not read vault '+esc(vid)+' request '+esc(rid)+' ('+esc(e.message)+'). It may not exist yet.');
+  }
+  verdicts.length=keep; /* a manual lookup never changes the stamp */
+});
+runAll();
+</script>
+</body>
+</html>

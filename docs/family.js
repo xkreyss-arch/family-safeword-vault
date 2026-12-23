@@ -243,7 +243,7 @@ const DISCLOSURE_HTML = `<div class="disclosure"><strong>Sebelum membuat atau me
  pemilik, atau kedaluwarsa — paling lama 7 hari per usulan. Usulan kedaluwarsa tidak menahan:
  permintaan berikutnya membersihkannya otomatis, atau siapa pun bisa membersihkannya. Kata sandi
  di-hash dengan salt acak saat pembuatan, tetapi kata sandi yang diketik saat meminta terlihat publik
- di transaksi selamanya. USDC terbukti di brankas ini via CLI pada delay DEMO 60 detik (23 Des 2026); USDC via Freighter belum dibuktikan.</div>`;
+ di transaksi selamanya. USDC terbukti di brankas ini via CLI termasuk delay produksi 1 jam penuh (brankas 6, 23 Des 2026); USDC via Freighter belum dibuktikan.</div>`;
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { CONTRACT_ID, V2_CONTRACT_ID, V1_CONTRACT_ID, XLM_SAC, USDC_SAC, ERRORS_ID, translateError,
     parseAmount7, fmtAmount, fmtAmountTrim, delayLabel, validateGuardians, validateRecipient, validateDelay,
