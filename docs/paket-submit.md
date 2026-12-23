@@ -158,6 +158,26 @@ end-2024 to about 2,200 by 10 Dec 2026, nearly 40% deepfake-related
 reported losses for **all** fraud were Rp7.8 trillion in the year to
 11 Nov 2025. Full sourced table: docs/pasar-data-publik-20des.md.
 
+Reported cases (news background, **not our users — zero real users
+remains the position**): a Malang resident transferred Rp80 million
+after a call from a new number in a cloned close friend's voice,
+disclosed by OJK Malang in Oct 2026 (OALA.id, 25 Nov 2026; friend's
+voice, adjacent pattern); OJK's 4 Aug 2026 press conference counted
+1,379 AI-indicated IASC reports to end-Jun 2026 including fake
+voice/face-cloning calls, most-reported mode still investment
+deepfakes (RCTI+). The exact family version is on record globally: a
+Scottsdale mother heard her 15-year-old daughter's crying voice
+claiming kidnapping and a US$50,000 cash demand in Jan 2023, daughter
+safe, no money moved (US Senate hearing account, Nov 2023); a
+Philadelphia father testified a call in his son's exact voice claimed
+accident and arrest, then a supposed lawyer pressed a US$9,000 bail
+wire within two hours, stopped only by his real son's FaceTime (AARP,
+updated 13 Feb 2025). FBI IC3 (3 Dec 2024) and FTC (Mar 2023) warn of
+the same loved-one-in-crisis clone pattern. Urgency + secrecy + a
+second "authority" caller is the pattern; delay + 2-of-3 + veto + cap
+is the structural answer. Full sourced table with per-case limits:
+docs/berita-latar-masalah-23des.md.
+
 Honest limits stay as stated below: two guardians fooled at once still win;
 the safeword is a shared secret, not identity proof; there are no real
 users yet; this is testnet.
@@ -415,7 +435,13 @@ data via the migrant-worker ministry; ~4.2M workers abroad); 60+ were
 2045; AI-indicated reports to Indonesia's Anti-Scam Centre grew from
 13 at end-2024 to ~2,200 by 10 Dec 2026 (~40% deepfake-related,
 combined modes), while all-fraud reported losses were Rp7.8T in the
-year to 11 Nov 2025. Sources: docs/pasar-data-publik-20des.md."
+year to 11 Nov 2025. Reported cases (news, not our users): a Malang
+resident lost Rp80M to a cloned friend's voice call (OJK Malang
+disclosure, Oct 2026); US Senate testimony records a fake kidnapping
+call in a 15-year-old's cloned voice demanding US$50,000 (Jan 2023,
+no money moved) and a father pressed to wire US$9,000 bail after a
+call in his son's exact voice. Sources:
+docs/pasar-data-publik-20des.md, docs/berita-latar-masalah-23des.md."
 
 **Notifications (exact boundary):** "Guardian alerts are a watcher
 feature, not built-in push: the contract sends no push; alerts happen

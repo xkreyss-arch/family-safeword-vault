@@ -233,6 +233,42 @@ losses (all AI modes, mostly investment). Deloitte's often-quoted
 US$40 billion by 2027 is a projection for *all* genAI fraud in US
 banking, not a measured family-scam loss.
 
+**Reported cases — this call has already happened to real people
+(news background, not our users).** None of the people below used this
+product; they prove the problem and its pattern, not demand for this
+vault. In Indonesia, a Malang resident transferred Rp80 million after
+a call from a new number in a voice exactly like a close friend asking
+for a transfer — disclosed by OJK Malang in Oct 2026, which said the
+perpetrator studied the target's speech from social media and cloned
+the friend's voice ([OALA.id, 25 Nov 2026](https://oala.id/kloning-suara-ai-warga-malang-rugi-rp80-juta/);
+adjacent pattern — a friend's voice, not family's). OJK's 4 Aug 2026
+press conference put AI-indicated IASC reports at 1,379 to end-Jun
+2026, including fake calls using voice/face cloning, while noting the
+most-reported mode was investment deepfakes of public figures
+([RCTI+](https://www.rctiplus.com/news/detail/ekonomi/5444163/ojk-terima-1-379-aduan-kasus-penipuan-berbasis-ai--modus-paling-banyak-deepfake-tokoh-publik)).
+Globally the exact family version is on record: in Jan 2023 a
+Scottsdale mother heard her 15-year-old daughter's crying voice saying
+she had been kidnapped, then a man demanded US$50,000 cash — her
+daughter was safe and no money moved (US Senate hearing account,
+Nov 2023, [Sen. Kelly](https://www.kelly.senate.gov/newsroom/press-releases/watch-sen-kelly-highlights-danger-of-ai-scams-in-senate-hearing/));
+a Philadelphia father testified a call in his son's exact voice and
+cadence claimed a car accident and arrest, after which a supposed
+lawyer pressed him to wire US$9,000 bail within two hours — he stopped
+only when his real son FaceTimed him ([AARP, updated 13 Feb 2025](https://Www.Aarp.org/money/scams-fraud/info-2019/grandparent.html?intcmp=AE-FRDSC-GCP-FRC-SS3)).
+Regulators name the same pattern: the FBI warned on 3 Dec 2024 that
+criminals clone a loved one's voice to impersonate a relative in
+crisis asking for immediate money or ransom, and advised a family
+secret word ([FBI IC3](https://www.ic3.gov/PSA/2024/PSA241203)); the
+FTC warned in Mar 2023 that a short online clip is enough to clone a
+family member's voice for a fake jail emergency ([FTC](https://consumer.ftc.gov/articles/scammers-use-fake-emergencies-steal-your-money)).
+The pattern in every case is urgency plus secrecy plus a second
+"authority" caller, so one panicked person moves money alone and
+immediately — which is why this vault answers with delay, positive
+2-of-3 approval, any-guardian veto, and a cap, with the safeword
+assumed leaked. Full sourced table with honest limits per case:
+`docs/berita-latar-masalah-23des.md`. **Zero real users remains the
+position; news is not traction.**
+
 **The money and the receiving generation are both large.** Remittances
 from Indonesian migrant workers reached about Rp288 trillion in 2025,
 up about 14% from Rp253 trillion in 2024 (Bank Indonesia data cited by
