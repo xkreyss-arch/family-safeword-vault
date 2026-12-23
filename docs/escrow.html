@@ -69,7 +69,7 @@
     <label>Token
       <select id="f-token">
         <option value="XLM" selected>XLM native testnet (default, jalur demo terbukti)</option>
-        <option value="USDC">USDC testnet — allowlisted, BELUM smoke end-to-end; butuh trustline kedua pihak</option>
+        <option value="USDC">USDC testnet — terbukti end-to-end di escrow #6 (2 USDC cair); butuh trustline kedua pihak</option>
       </select>
     </label>
     <div id="milestone-rows"></div>
@@ -95,8 +95,8 @@
     memicu split 50/50 yang sudah disepakati di muka — dana tidak bisa terkunci selamanya oleh arbiter.</li>
     <li><strong>Review window:</strong> default 72 jam. Nilai 60 detik adalah <em>mode demo</em> berlabel,
     bukan untuk proyek nyata.</li>
-    <li><strong>USDC:</strong> allowlisted di kontrak, tetapi belum dibuktikan end-to-end; butuh trustline
-    USDC kedua pihak sebelum accept/fund/pencairan. Demo terbukti memakai XLM.</li>
+    <li><strong>USDC:</strong> terbukti end-to-end di escrow #6 (2 USDC cair ke freelancer;
+    docs/inovasi-e2e.md); butuh trustline USDC kedua pihak sebelum accept/fund/pencairan.</li>
     <li><strong>TTL/keeper:</strong> data escrow diperpanjang ±60 hari tiap mutasi. Escrow berdeadline
     &gt;60 hari butuh kunjungan/keeper berkala (<code>extend_escrow_ttl</code>, permissionless; pembayar
     rent adalah pemanggil).</li>

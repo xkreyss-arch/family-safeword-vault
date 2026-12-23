@@ -395,7 +395,7 @@ function renderDetail() {
   const refunded = milestones.reduce((a, m) => a + m.refunded_to_client, 0n);
   let h = '';
   if (esc.status === 'Created') h += `<p class="warn">⏳ Menunggu freelancer menerima syarat — dana belum bergerak dan klien belum bisa fund.</p>`;
-  if (esc.token === USDC_SAC) h += `<p class="warn">Token USDC testnet: allowlisted, belum smoke end-to-end; trustline kedua pihak wajib (di-preflight sebelum accept/fund/pencairan).</p>`;
+  if (esc.token === USDC_SAC) h += `<p class="warn">Token USDC testnet: terbukti end-to-end di escrow #6 (2 USDC cair); trustline kedua pihak wajib (di-preflight sebelum accept/fund/pencairan).</p>`;
   h += `<dl class="kv">
     <dt>Status escrow</dt><dd><span class="badge ${esc.status === 'Completed' ? 'ok' : esc.status === 'Cancelled' ? 'bad' : 'warn'}">${escHtml(esc.status)}</span> · peran wallet Anda: <strong>${roleOf(esc)}</strong></dd>
     <dt>Klien</dt><dd>${acctLink(esc.client)}</dd>
