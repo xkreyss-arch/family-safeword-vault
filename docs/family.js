@@ -243,7 +243,7 @@ const DISCLOSURE_HTML = `<div class="disclosure"><strong>Sebelum membuat atau me
  pemilik, atau kedaluwarsa — paling lama 7 hari per usulan. Usulan kedaluwarsa tidak menahan:
  permintaan berikutnya membersihkannya otomatis, atau siapa pun bisa membersihkannya. Kata sandi
  di-hash dengan salt acak saat pembuatan, tetapi kata sandi yang diketik saat meminta terlihat publik
- di transaksi selamanya. USDC diterima kontrak tetapi belum dibuktikan di brankas ini.</div>`;
+ di transaksi selamanya. USDC terbukti di brankas ini via CLI pada delay DEMO 60 detik (23 Des 2026); USDC via Freighter belum dibuktikan.</div>`;
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = { CONTRACT_ID, V2_CONTRACT_ID, V1_CONTRACT_ID, XLM_SAC, USDC_SAC, ERRORS_ID, translateError,
     parseAmount7, fmtAmount, fmtAmountTrim, delayLabel, validateGuardians, validateRecipient, validateDelay,
@@ -326,7 +326,7 @@ async function requireAllowlist() {
   if (!await verifyAllowlist()) throw new Error('Kontrak belum terverifikasi — tombol ditolak demi keamanan.');
 }
 
-/* trustline USDC via Horizon — hanya jalur USDC (belum terbukti di vault) */
+/* trustline USDC via Horizon — jalur USDC (terbukti di vault via CLI, delay DEMO) */
 async function preflightUsdc(role, a) {
   const r = await fetch(`${HORIZON_URL}/accounts/${a}`);
   if (r.status === 404) throw new Error(`${role} (${shortAddr(a)}) belum ada di testnet atau belum punya trustline USDC. Diblokir sebelum tanda tangan.`);

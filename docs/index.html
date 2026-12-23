@@ -268,11 +268,12 @@
     lewat, penjaga baru menerima peran); <strong>dua kunci hilang berarti uang terkunci
     selamanya</strong>, tidak ada admin.</p>
     <label>Jenis uang
-      <span class="label-hint">XLM adalah jalur contoh yang terbukti. USDC uji coba diterima
-      kontrak tetapi belum dibuktikan di brankas ini dan butuh trustline.</span>
+      <span class="label-hint">XLM adalah jalur contoh yang terbukti lewat Freighter. USDC uji coba
+      terbukti ujung ke ujung di brankas ini lewat CLI pada waktu tunggu DEMO 60 detik
+      (23 Des 2026) dan butuh trustline.</span>
       <select id="f-token">
         <option value="XLM" selected>XLM testnet (pilihan utama, jalur contoh terbukti)</option>
-        <option value="USDC">USDC testnet — diterima kontrak, belum dibuktikan di brankas ini; butuh trustline</option>
+        <option value="USDC">USDC testnet — terbukti di brankas ini via CLI (delay DEMO); butuh trustline</option>
       </select>
     </label>
     <label>Batas darurat sekali cair
@@ -357,12 +358,14 @@
     tiap perubahan. Brankas yang diam lebih lama butuh perpanjangan berkala oleh siapa pun
     (yang membayar biaya adalah yang menekan tombolnya, ada di detail teknis keadaan brankas).
     Uang tidak hilang bila data terarsip, tetapi tidak bisa cair sampai dipulihkan.</li>
-    <li><strong>USDC:</strong> diterima kontrak v3, tetapi belum dibuktikan ujung ke ujung di
-    brankas keluarga v3; butuh trustline USDC pihak terkait. Contoh terbukti memakai XLM.</li>
+    <li><strong>USDC:</strong> terbukti ujung ke ujung di brankas keluarga v3 lewat CLI pada
+    waktu tunggu DEMO 60 detik (brankas 5, 23 Des 2026, cair tepat 1 USDC;
+    <code>docs/family-usdc-e2e.md</code>); butuh trustline USDC pihak terkait.
+    USDC lewat Freighter dan USDC dengan waktu tunggu produksi belum dibuktikan.</li>
     <li><strong>Belum terbukti:</strong> jalur kedaluwarsa ganti penjaga secara langsung
     (7 hari, baru uji unit), pencairan dengan waktu tunggu lebih dari 1 jam secara langsung
     (1 jam produksi terbukti ujung ke ujung di brankas 2 lewat CLI, bukan Freighter),
-    USDC di brankas keluarga, kabar terkirim ke chat Telegram nyata, dan pengguna nyata.
+    USDC lewat Freighter/delay produksi, kabar terkirim ke chat Telegram nyata, dan pengguna nyata.
     Yang sudah terbukti: halaman v3 live di Pages byte-identik repo, uji Freighter v3
     16 Desember 2026 (<code>docs/family-e2e-v3.md</code>), dan video serangan UI terbaru.</li>
     <li><strong>Kabar penjaga bukan push bawaan:</strong> notifikasi webhook/Telegram hanya

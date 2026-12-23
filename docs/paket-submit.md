@@ -91,6 +91,13 @@ SACs on testnet) is immutable from the constructor.
   rejected (error #10, simulation, 0 tx sent), then after a real
   1-hour wait execute released exactly 1 XLM (recipient +1.0000000 XLM
   exactly): https://stellar.expert/explorer/testnet/tx/6ea35f82e071db6bbae728167ee3d681d5516b0ac96535ba7e1128dae258c980
+- USDC end-to-end run on vault 5 (23 Dec 2026, via Stellar CLI at the
+  labelled 60-second DEMO delay — not Freighter, not production delay):
+  trustlines, 5 USDC via DEX path payment, fund 3 USDC, early execute
+  rejected (#10, simulation), execute released exactly 1.0000000 USDC
+  (recipient 0 → 1.0000000, vault 2 USDC left):
+  https://stellar.expert/explorer/testnet/tx/b5de38802848d3b1b9502180c6898ff656b41fc6efcc55d2c0d59291277437cc
+  (full table docs/family-usdc-e2e.md)
 - 28/28 family-vault + 35/35 escrow unit tests; fresh-clone QA
   reproduced the deployed WASM hash from this source; the live Pages
   frontend is byte-identical to the repo.
@@ -176,14 +183,16 @@ The safeword is not identity proof and its
 plaintext is public in the request transaction — assume it leaks; the
 2-of-3 + delay + veto + caps must hold without it. Two colluding (or
 simultaneously fooled) guardians can release up to the 24h cap. Two
-lost guardian keys lock funds permanently. USDC is allowlisted but not
-yet proven inside the family vault (the vault proof is XLM). Public CI is live and green (first green run 50622361402, 20 Dec 2026). This is not an unqualified "anti-deepfake" claim: what the
+lost guardian keys lock funds permanently. USDC is proven inside the
+family vault only at the labelled 60-second DEMO delay via Stellar CLI
+(vault 5, 23 Dec 2026, exactly 1 USDC released; docs/family-usdc-e2e.md)
+— not via Freighter and not at production delay. Public CI is live and green (first green run 50622361402, 20 Dec 2026). This is not an unqualified "anti-deepfake" claim: what the
 contract guarantees is narrower and provable — panic, one stolen key,
 or a leaked safeword alone cannot move the money.
 
 ## What's next
 
-A USDC vault end-to-end run and — the real gate — putting the vault in front of
+The real gate — putting the vault in front of
 actual families (assisted-guardian onboarding for non-technical parents
 is already in the UI; it has not been usability-tested with them yet).
 ```
@@ -303,8 +312,11 @@ test kontrak terpisah: `cargo test --manifest-path contracts/family-vault/Cargo.
   frasa lemah. Anggap bocor.
 - Kolusi/tertipu bersama 2 guardian menang sampai cap 24 jam; 2 kunci
   guardian hilang = terkunci permanen; rotasi menyelamatkan 1, bukan 2.
-- USDC allowlisted, **belum terbukti di family vault v3** (bukti vault =
-  XLM; USDC terbukti di escrow, klaim tidak dipindah antar-kontrak).
+- USDC **terbukti di family vault v3 sebatas delay DEMO 60 detik via
+  CLI** (vault 5, 23 Des 2026: trustline, perolehan DEX, fund 3 USDC,
+  cair tepat 1 USDC sesudah delay, execute dini ditolak #10;
+  docs/family-usdc-e2e.md). USDC via Freighter dan USDC delay produksi
+  belum terbukti; jangan digabung dengan bukti XLM vault 1/2.
 - Expire/auto-expire rotasi terbukti unit test saja (ekspirasi 7 hari
   tidak bisa time-travel testnet); proposal rotasi hidup belum disetujui
   tetap memblokir cair maks 7 hari per proposal, griefer bisa
@@ -364,7 +376,8 @@ a 20-transaction Freighter end-to-end run on vault 1 (attack vetoed,
 delayed release, cumulative-cap block, guardian rotation), a
 production-delay (1 hour, non-demo) end-to-end run on vault 2 via
 Stellar CLI (early execute rejected, real wait, exactly 1 XLM released,
-tx 6ea35f82…), 28/28 +
+tx 6ea35f82…), a USDC end-to-end run on vault 5 via CLI at the labelled
+DEMO delay (exactly 1 USDC released, tx b5de3880…), 28/28 +
 35/35 unit tests, fresh-clone QA reproducing the deployed WASM hash,
 Pages frontend byte-identical to the repo. Links and tx hashes in the
 description."
@@ -398,8 +411,8 @@ only while a watcher process runs and watches the contract's public
 events. With the watcher off, the mandatory delay and veto window are
 the protection."
 
-**What's next:** "A USDC vault end-to-end run, then
-real-family usability validation before any mainnet discussion."
+**What's next:** "Real-family usability validation
+before any mainnet discussion."
 
 **Team:** `[BELUM ADA: nama/role anggota tim untuk form — isi atas
 keputusan Naufal/PM; jangan karang]`

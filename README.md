@@ -178,11 +178,13 @@ can open.
 | Guardian rotation executed + re-accept 3/3 | [16809cdf…](https://stellar.expert/explorer/testnet/tx/16809cdf1d097759e395d401136fe2f0b6f2ec13814a8f05b0803b253c663e5c) · [9be9089a…](https://stellar.expert/explorer/testnet/tx/9be9089a983d278f4779ddfd7cbd81e792a5b3c1a2dc19df9205717d49639037) |
 | New guardian release 0.5 XLM | [49f6fd99…](https://stellar.expert/explorer/testnet/tx/49f6fd9904725b437a44d719d6ab0b9be72456ba9484a512260d14fc5ce61cb1) |
 | Production delay (vault 2, non-demo 3600 s, via Stellar CLI — not Freighter; early execute rejected #10) | [6ea35f82…](https://stellar.expert/explorer/testnet/tx/6ea35f82e071db6bbae728167ee3d681d5516b0ac96535ba7e1128dae258c980) |
+| USDC end to end (vault 5, via Stellar CLI at the labelled DEMO delay — not Freighter, not production delay; fund 3 USDC, early execute rejected #10, recipient +1.0000000 USDC exactly, vault 2 USDC left) | [b5de3880…](https://stellar.expert/explorer/testnet/tx/b5de38802848d3b1b9502180c6898ff656b41fc6efcc55d2c0d59291277437cc) |
 
 Rejected without a transaction (simulation): wrong safeword #8, over-cap #6,
 cumulative-cap #16, fund-before-accept #17, execute-before-delay #10,
 execute-after-veto #9. Full 20-tx table: `docs/family-e2e-v3.md`;
-production-delay table: `docs/family-prod-delay-e2e.md`.
+production-delay table: `docs/family-prod-delay-e2e.md`; USDC table:
+`docs/family-usdc-e2e.md`.
 
 ## Market — who this is for, with numbers (and what we do not have)
 
@@ -392,9 +394,14 @@ of the real run, not a recording.
   it mathematically. The successful expire/auto-expire path is unit-test
   proven only, not live (7-day expiry). The owner can still cancel a
   legitimate rotation — a deliberate anti-collusion counterweight.
-- **USDC is allowlisted but not yet proven inside the family vault v3.**
-  The vault proof above is XLM. (USDC *is* proven end to end in the
-  escrow engine below — claims are not transferred between contracts.)
+- **USDC is proven inside the family vault v3 only at the labelled
+  DEMO delay, via Stellar CLI** (vault 5, 23 Dec 2026: trustlines, DEX
+  acquisition, fund 3 USDC, 2-of-3 release of exactly 1 USDC after the
+  60-second DEMO delay, early execute rejected #10;
+  `docs/family-usdc-e2e.md`). USDC via the Freighter popup and USDC at
+  production delay are not proven — the Freighter proof is XLM
+  (vault 1) and the production-delay proof is XLM (vault 2); the runs
+  are not combined into stronger claims.
 - Balances, requests, and vetoes are public on-chain. This is not a
   privacy product. An idle vault can be archived if nobody extends its
   TTL; archive/restore is not yet proven live.
